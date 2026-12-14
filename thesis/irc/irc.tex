@@ -1,0 +1,1268 @@
+% set the full compilation for the top level document.
+\providecommand{\setfullcompile}{\newif \iffullcompile \fullcompilefalse}
+\setfullcompile
+
+% If we are compiling the entire thesis skip this part; otherwise declare the
+% documentclass and continue.
+\iffullcompile\else
+    \input{../header.tex}
+    \input{../includes.tex}
+    \input{../definitions.tex}
+    
+\newlabel{cha-gap}{{5}{1}}
+
+
+\setcounter{chapter}{2}  
+    \begin{document}
+    \tableofcontents    
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% In this chapter we talk about the new generalisation, Interpart
+% Compositions.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Interpart Restricted Compositions}
+\label{cha-irc}
+In \sectionRef{sec-irc-an-algorithmic-framework} we define the interpart
+restricted compositions framework and demonstrate, via examples from
+the combinatorial literature, how this framework can be instantiated and
+the
+types of restriction we can impose on partitions. In
+\sectionRef{sec-irc-enumeration} we develop the first concrete application
+of this framework and provide a simple, general means of counting interpart
+restricted compositions. Finally, in \sectionRef{sec-irc-summary} we
+summarise the content of this chapter. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{An Algorithmic Framework}
+\label{sec-irc-an-algorithmic-framework}
+In this section we develop an algorithmic framework for generating
+partitions with a flexible class of restrictions placed on the parts. For
+reasons that will become apparent, we refer to this framework and the
+objects defined under its formalisms as \scarequote{interpart restricted
+compositions}. Several other generic approaches to defining classes of
+restricted partition and composition have been proposed, each of which is
+unsuitable for our 
+purposes~\cite{martinez-efficient,bacchelli-exhaustive,corteel-partitions,%
+bender-locally}. The framework proposed by 
+\twoAuthor{\Martinez}{Molinero}~\cite{martinez-efficient}
+provides a general means of generating combinatorial classes including
+trees, permutations and set partitions. As such, their framework is more
+general than we require since we wish to defend a particular thesis
+specific to classes of partition. Similarly, the specifications of
+combinatorial objects used by Bacchelli et al.~\cite{bacchelli-exhaustive}
+are not limited to partitions and compositions and are therefore more
+general than we require. The means of specifying general restrictions on
+partitions and compositions proposed by \twoAuthor{Corteel}{Savage}
+explicitly encode partitions as descending
+compositions~\cite{corteel-partitions}. Since we are defending the thesis
+that it is more difficult to generate all descending compositions than it
+is to generate all ascending compositions, we cannot base our general
+algorithms on their framework. Finally, \twoAuthor{Bender}{Canfield}'s
+framework~\cite{bender-locally} allows us to specify a flexible class of
+restriction on compositions but is not immediately amenable to defining
+classes of restriction on \emph{partitions}, and therefore also falls
+outside the scope of this dissertation.
+
+Interpart restricted compositions allow us to easily specify classes of
+restricted partition. The restrictions are defined by an integer function
+which provides us with both a concise and efficiently implementable
+representation format. The framework is designed specifically with the
+efficiency of generation in mind and, as we shall see in the next chapter,
+the algorithms that arise are both simple and efficient. Before we define
+generation algorithms we must develop a concrete foundation for the
+framework and demonstrate the type of restriction that we may impose.
+
+In \sectionRef{sec-irc-an-algorithmic-framework-%
+definitions-and-notational-conventions} we develop the basic definitions
+required for the framework, and establish the notational conventions we
+shall be utilising for the remainder of this dissertation. Then, 
+in \sectionRef{sec-irc-an-algorithmic-framework-fundamental-results} we
+develop the fundamental results that are the basis of all our subsequent
+work with interpart restricted compositions. Finally, in 
+\sectionRef{sec-irc-an-algorithmic-framework-examples} we demonstrate how
+the framework may be instantiated to describe important classes of
+restricted partition from the literature.
+
+
+\subsection{Definitions and Notational Conventions}
+\label{sec-irc-an-algorithmic-framework-%
+definitions-and-notational-conventions}
+In this subsection we shall define the fundamental concepts necessary for
+the
+interpart restricted compositions framework. Before  defining the concepts in question we  discuss the notational and terminological conventions used in the remainder of the dissertation. The most fundamental notation we require concerns sequences of integers and as we shall be performing many operations over sequences
+we require some specific notation. 
+
+Ordinarily, we denote a sequence of integers as $\sequence{a}{k}$, which
+denotes a sequence of $k$ integers indexed $a_1$, $a_2$, etc. When 
+referring to short specific sequences it is convenient to enclose
+each element using $\langle$ and $\rangle$. Thus, if we let
+$\sequence{a}{k} = \twoPartSequence{3}{23}$, we have $k = 2$, $a_1 = 3$
+and $a_2 = 23$. We will also use the idea of prepending a particular value
+to the head of a sequence: thus, the notation
+$3\prepend\singletonSequence{23}$ is the same sequence as given in the
+preceding example. 
+
+In defining the classes of partition and composition which we are 
+interested in we shall often use Iversonian 
+brackets~\cite[\pageNumber{24}]{graham-concrete}, as this technique 
+allows us state some of the restrictions we wish to impose very 
+concisely. An Iversonian condition
+consists of some logical statement $\arbitraryLogicalStatement$
+encapsulated in brackets. Then, if $\arbitraryLogicalStatement$ is 
+true, $\iverson{\arbitraryLogicalStatement} = 1$
+and if $\arbitraryLogicalStatement$ is false, 
+$\iverson{\arbitraryLogicalStatement} = 0$. For 
+example, $\iverson{x\mbox{ even}} = 0$  and 
+$\iverson{x\mbox{ prime}} = 1$ when $x = 3$.
+
+
+Other notational devices will be utilised throughout the dissertation,
+which we shall introduce where necessary. We begin the development
+of interpart restricted compositions by formally defining the basic property
+of interpart restriction and then define the required enumeration and set 
+functions. We then define the concept of initial part feasibility, providing us with sufficient formal concepts
+to develop the basic theory of interpart restricted compositions.
+
+
+\begin{definition}[Composition]\label{def-composition}
+A sequence of positive integers $\sequence{a}{k}$ is a \emph{composition}
+of the positive integer $n$ if $\longsum{a}{k} = n$. A composition 
+$\sequence{a}{k}$ with a fixed number of parts $k$ is known as a
+\emph{$k$-composition}.
+\end{definition}
+
+\begin{definition}[Interpart Restricted Sequence]
+\label{def-interpart-restriction}
+A sequence of positive integers $\sequence{a}{k}$ is \emph{interpart
+restricted} by the function $\interrfType$ if $\interrf(a_j) \leq a_{j +
+1}$ for $1 \leq j < k$. 
+\end{definition}
+
+Then, combining Definitions~\ref{def-composition}
+and~\ref{def-interpart-restriction}, we can see that a composition
+$\sequence{a}{k}$ of $n$ is interpart restricted by the function
+$\interrf$ (or equivalently, $\sequence{a}{k}$ is an interpart restricted
+composition of $n$ and $\interrf$) if the sum of all the parts is $n$, and
+$\interrf(a_j) \leq a_{j + 1}$ for $1\leq j < k$.
+This definition is the key definition of the interpart restricted
+compositions framework, and specifies a set of $k - 1$ inequalities on each
+composition with $k$ parts. Each inequality states that for a given part
+$a_j$, the value $\interrf(a_j)$ must be less than or equal to the part
+$a_{j + 1}$. This system of $k - 1$ inequalities can be viewed figuratively
+as follows:
+\begin{equation}\label{eqn-inequalities}
+\begin{array}{rcl}
+\interrf(a_1) &\leq& a_2 \\
+\interrf(a_2) &\leq& a_3 \\
+&\vdots& \\
+\interrf(a_{k - 1}) &\leq& a_k \\
+\end{array}.
+\end{equation}
+As we shall see  in the next section, this model of embedding an integer
+function into a system of inequalities can represent many classes
+of restricted partition from the literature.  
+
+We shall also regularly refer to the set of all compositions of $n$
+interpart restricted by $\interrf$ and, correspondingly, the number of
+compositions of $n$ interpart restricted by $\interrf$. Formally, we have
+the following definitions.
+
+\begin{definition}[Set of Interpart Restricted
+Compositions]\label{def-sirc}
+For some positive integer $n$ and a function $\interrfType$,
+let $\sirc$  be a function such that $\sequence{a}{k} \in \sirc(n)$ iff
+$\sequence{a}{k}$ is composition of $n$ which is interpart restricted by 
+$\interrf$.
+\end{definition}
+
+Determining if a given sequence $\sequence{a}{k}$ is an element of the
+set $\sirc(n)$ is an important problem, and so we shall codify the 
+requirements of \definitionRef{def-sirc} into three necessary and
+sufficient conditions:
+\begin{enumerate}
+\item $a_j \in \positiveIntegers$ for $1 \leq j \leq k$;
+\item $\longsum{a}{k} = n$;
+\item $\interrf(a_j) \leq a_{j + 1}$ for $1\leq j < k$.
+\end{enumerate}
+Thus, if all three of these conditions hold true, we know that a given
+sequence must be an element of the set $\sirc(n)$.
+
+\begin{definition}[Number of Interpart Restricted
+Compositions]\label{def-nirc}
+For some positive integer $n$ and a function $\interrfType$, let
+$\nirc$ be a function such that  $\nirc(n) = \cardinality{\sirc(n)}$.
+\end{definition}
+
+Thus, the function $\sirc(n)$ is defined as the set of all compositions of
+$n$ interpart restricted by $\interrf$ and $\nirc(n)$ is the number of
+compositions of $n$ interpart restricted by $\interrf$.
+
+Given a sequence $\sequence{a}{k}$, its \emph{initial part} is $a_1$, and
+so every nonempty sequence has an initial part. For computational purposes
+we  require an overloaded version of set and enumeration functions
+in which  we restrict the value of the initial part of all compositions
+$\sequence{a}{k}$ in $\sirc(n)$. Thus, we let $\sirc(n, m)$ be the set of
+all compositions of $n$ interpart restricted by $\interrf$ where the
+initial part is at least $m$. Formally, 
+\[
+\sirc(n, m) = \{\sequence{a}{k} \suchthat \sequence{a}{k} \in \sirc(n)
+\wedge a_1 \geq m \},
+\]
+and then define $\nirc(n, m)$ as the number of compositions of $n$
+interpart restricted by $\interrf$ where the initial part is at least $m$,
+i.e.\ $\nirc(n, m) = \cardinality{\sirc(n, m)}$.
+
+The final formal device we require is the concept of \emph{initial part
+feasibility}, which we shall define in a specific technical sense.
+\begin{definition}[Feasible Initial Part]
+Let $n$ be a positive integer and $\interrfType$ be some function. A
+positive integer $x$ is a \emph{feasible initial part} for $n$ and
+$\interrf$ if and only if there exists some $\sequence{a}{k}\in \sirc(n)$
+such that $a_1 = x$.
+\end{definition}
+Thus, a positive integer $x$ is a feasible initial part for $n$ and
+$\interrf$ if and only if there is some composition of $n$ interpart
+restricted by $\interrf$ such that the initial part is equal to $x$.
+Correspondingly, a positive integer $x$ is an \emph{infeasible initial
+part} for $n$ and $\interrf$ if and only if there is no $\sequence{a}{k}$
+in the set $\sirc(n)$ such that $a_1 = x$. Determining the feasibility of a
+given $x$ for some $n$ and $\interrf$ is an important aspect of both our
+enumeration and generation techniques. Intuitively, if we can efficiently
+determine whether a given $x$ is infeasible, we can be assured that no
+\scarequote{dead ends} will be explored when enumerating and generating
+interpart restricted compositions.
+
+\subsection{Fundamental Results}
+\label{sec-irc-an-algorithmic-framework-fundamental-results}
+In this subsection we develop some fundamental results that are
+the basis of our enumerative and generative techniques. Three 
+fundamental results are proved here. We prove that the set $\sirc(n)$
+always contains the singleton composition $\singletonSequence{n}$. We
+then develop necessary and sufficient conditions, which can be evaluated
+efficiently, to determine if a value $x$ is a feasible initial part for
+some $n$ and $\interrf$. Finally, we prove the fundamental bijection which
+allows us to decompose problems in terms of the interpart restricted
+compositions of $n$ into a corresponding problem consisting of a feasible
+initial part $x$ and the interpart restricted compositions of $n - x$ with
+initial part at least $\interrf(x)$.
+
+The most basic property of the set of interpart restricted compositions is
+that it is nonempty --- irrespective of the value of $n$ or the restriction
+function $\interrf$, there is always at least one composition in the set.
+This composition is the singleton composition $\singletonSequence{n}$. We
+formally prove the existence of the singleton composition in the following
+lemma.
+\begin{lemma}\label{lem-n-feasible}
+For all $n\in \positiveIntegers$ and $\interrfType$,
+$\singletonSequence{n} \in \sirc(n)$.
+\end{lemma}
+\begin{proof}
+Let $n\in \positiveIntegers$ and $\interrfType$ be arbitrary, and let 
+$\sequence{a}{k} = \singletonSequence{n}$. Using the three necessary and
+sufficient conditions for membership of the set $\sirc(n)$, we now
+demonstrate that $\sequence{a}{k} \in \sirc(n)$:
+\begin{enumerate}
+\item $a_j \in \positiveIntegers$ for $1 \leq j \leq k$;
+\item $\longsum{a}{k} = n$;
+\item $\interrf(a_j) \leq a_{j + 1}$ for $1\leq j < k$.
+\end{enumerate}
+Properties (1) and (2) follow immediately as $k = 1$ and $n$ is a positive
+integer. Property (3) is vacuously true as $k = 1$.
+\end{proof}
+
+\lemmaRef{lem-n-feasible} shows that $n$ is always a feasible initial part
+for any function $\interrfType$, and so there is always at least one
+composition in the set $\sirc(n)$. We also require a means of determining
+whether a positive integer $x < n$ is a feasible initial part. The
+following lemmas show that $x + \interrf(x) \leq n $ is a necessary and
+sufficient condition for $x < n$ to be a feasible initial part for $n$ and
+$\interrf$.
+
+\begin{lemma}\label{lem-x-feasible-forward}
+For all positive integers $x$ and $n$ such that $x < n$ and all functions 
+$\interrfType$, 
+\[
+\exists \sequence{a}{k}(\sequence{a}{k} \in \sirc(n)
+\wedge a_1 = x) \implies x + \interrf(x) \leq n.
+\]
+\end{lemma}
+\begin{proof}
+Let $x < n$ be arbitrary positive integers and  $\interrfType$ be an
+arbitrary function. Suppose $\exists \sequence{a}{k}(\sequence{a}{k} \in
+\sirc(n) \wedge a_1 = x)$. As $x < n$ and all parts of $\sequence{a}{k}$
+must be positive integers, we conclude that $k \geq 2$. Then as $a_1 = x$
+and $\longsum{a}{k}= n$, we get $a_2 = n - x - (\longsum[3]{a}{k})$.
+Furthermore, as $\interrf(a_j) \leq a_{j + 1}$ for $1 \leq j <k$, we see
+that $\interrf(x) \leq a_2$. Combining this information, we get
+$\interrf(x) \leq n - x - (\longsum[3]{a}{k})$, or $x + \interrf(x) \leq n
+-(\longsum[3]{a}{k})$. Thus, we see that $x + \interrf(x) \leq n
+-(\longsum[3]{a}{k}) \leq n$, and $x +\interrf(x) \leq n$, as required.
+\end{proof}
+
+\begin{lemma}\label{lem-x-feasible-backward}
+For all positive integers $x$ and $n$ and all functions  $\interrfType$, 
+\[x + \interrf(x) \leq n \implies \exists
+\sequence{a}{k}(\sequence{a}{k} \in \sirc(n) \wedge a_1 = x).
+\]
+\end{lemma}
+\begin{proof}
+Let $n$ and $x$ be arbitrary positive integers and  $\interrfType$ be an
+arbitrary function. Suppose $x + \interrf(x) \leq n$, or $\interrf(x) 
+\leq n - x$. Then, as the codomain of $\interrf$ is $\positiveIntegers$,
+we know that $1 \leq \interrf(x)$, and so $1 \leq \interrf(x) \leq n - x$.
+Thus, $x < n$. Suppose that $b_1b_2 = (x)(n - x)$. By the preceding
+argument $n - x \geq 1$ and $x$ is a positive integer. Clearly, $x + n - x
+= n$, and furthermore, as $\interrf(x) \leq n - x$, $b_1b_2$ fulfils the
+three necessary and sufficient conditions for membership of the set
+$\sirc(n)$.
+\end{proof}
+
+In \lemmaRef{lem-x-feasible-forward} we showed that if there exists some
+$\sequence{a}{k} \in \sirc(n)$ where the initial part is $x$, and $x <
+n$, then the condition $x + \interrf(x) \leq n$ must hold true. Then, in
+\lemmaRef{lem-x-feasible-backward} we showed that if $x + \interrf(x) \leq
+n$ then there must exist some $\sequence{a}{k}$ in the set $\sirc(n)$ such
+that the initial part is equal to $x$. 
+Note that in \lemmaRef{lem-x-feasible-backward} the requirement that $x < n$ is
+directly implied by the premise ($x +
+\interrf(x) \leq n$). In \lemmaRef{lem-x-feasible-forward}, on the other 
+hand, we must assert that $x < n$ if the premise (there exists some
+$\sequence{a}{k}$ in  $\sirc(n)$ where $a_1 = x$) is to imply
+that $x + \interrf(x) \leq n$. This slight asymmetry is caused by the
+singleton composition, and we shall now develop necessary and sufficient
+conditions for a positive integer $x$ to be a feasible initial part for
+$n$ and $\interrf$.
+
+\begin{theorem}[Feasible Initial Parts]\label{the-feasible-initial-parts}
+If $n$ and $x$ are positive integers and $\interrfType$ is a function, then
+\begin{equation}\label{eqn-feasible-initial-parts}
+\exists \sequence{a}{k}(\sequence{a}{k} \in \sirc(n) \wedge a_1 = x) \iff x
++ \interrf(x) \leq n \vee x = n.
+\end{equation}
+\end{theorem}
+\begin{proof}
+By Lemmas~\ref{lem-x-feasible-forward} and~\ref{lem-x-feasible-backward}
+the biconditional
+\begin{equation}\label{eqn-oooo-aaaa-eeee}
+\exists \sequence{a}{k}(\sequence{a}{k} \in \sirc(n) \wedge a_1 = x) \iff x
++ \interrf(x) \leq n
+\end{equation}
+holds for all positive integers $x < n$. By \lemmaRef{lem-n-feasible} we
+know that $n$ is always a feasible initial part, but if $x = n$, then $x +
+\interrf(x) > n$, as the codomain of $\interrf$ is the positive integers.
+Thus, combining this with \equationRef{eqn-oooo-aaaa-eeee} we get 
+\equationRef{eqn-feasible-initial-parts}, as required.
+\end{proof}
+
+Thus, by \theoremRef{the-feasible-initial-parts} we know that for any
+sequence $\sequence{a}{k}$ in the set $\sirc(n)$ the initial part
+$a_1$ either obeys the condition $a_1 + \interrf(a_1) \leq n$ or $a_1 = n$.
+Stated another way, if we are given a value $x$ such that $x\neq n$ and 
+$x + \interrf(x)> n$ then we know that there cannot be any compositions in
+the set $\sirc(n)$ such that the initial part is equal to $x$.
+
+\theoremRef{the-feasible-initial-parts} provides us with an efficient
+means of determining what values may be initial parts for a given value of
+$n$ and $\interrf$. For our enumeration and generation techniques we
+require one further fundamental result: although we now know how to
+determine whether a given value is a feasible initial part, we still do not
+know how to proceed with solving the rest of the problem. The following
+theorem shows that if we are given an interpart restricted composition
+$\sequence{a}{k}$ of $n$ and $\interrf$, then the sequence
+$\sequence[2]{a}{k}$ is an interpart restricted compositions of $(n - a_1)$
+and $\interrf$, where the initial part is at least $\interrf(a_1)$. 
+
+\begin{theorem}[Fundamental Bijection]\label{the-sirc-bijection}
+Let $x$ and $n$ be positive integers and $\interrfType$ be some function.
+Then, if $x + \interrf(x) \leq n$, 
+\begin{multline*}
+\{x\prepend\sequence{a}{k} \suchthat 
+\sequence{a}{k} \in \sirc(n - x, \interrf(x))\} \\ 
+ = \{\sequence{b}{l} \suchthat \sequence{b}{l} \in \sirc(n) \wedge b_1 = x
+\}.
+\end{multline*}
+\end{theorem}
+\begin{proof}
+Suppose $x$ and $n$ are positive integers and $\interrfType$ is an
+arbitrary function. Suppose  $x + \interrf(x) \leq n$, and let $A =
+\{x\prepend\sequence{a}{k} \suchthat  \sequence{a}{k} \in \sirc(n - x,
+\interrf(x))\}$ and $B = \{\sequence{b}{l} \suchthat \sequence{b}{l} \in
+\sirc(n) \wedge b_1 = x \}$. We now demonstrate that $A \subseteq B$ and
+$B \subseteq A$.
+
+Let $\sequence{a}{k}$ be an arbitrary element of $A$. Since
+$\sequence[2]{a}{k} \in \sirc(n - x, \interrf(x))$, we know that
+$\longsum[2]{a}{k} = n - x$ and $\interrf(a_j) \leq a_{j + 1}$ for $2 \leq
+j < k$. Then, as $a_1 = x$ and $\interrf(x) \leq a_2$, we known that 
+$\longsum{a}{k} = n$ and $\interrf(a_j) \leq a_{j + 1}$ for $1 \leq j <
+k$, and hence $\sequence{a}{k} \in \sirc(n)$. Furthermore, as $a_1 = x$,
+we know that $\sequence{a}{k} \in B$, and thus, as $\sequence{a}{k}$ is
+and arbitrary element of $A$, $A \subseteq B$.
+
+Let $\sequence{b}{l}$ be an arbitrary element of $B$. Since
+$\sequence{b}{l} \in \sirc(n)$ and $b_1 = x$, we know that
+$\longsum[2]{b}{l} = n - x$, $\interrf(b_j) \leq b_{j + 1}$ for $2 \leq j
+< l$ and $\interrf(x) \leq b_2$. Thus, $\sequence[2]{b}{l} \in \sirc(n -
+x, \interrf(x))$ and furthermore, as $b_1 = x$, $\sequence{b}{l} \in A$.
+Therefore, as $\sequence{b}{l}$ is an arbitrary element of $B$, $B
+\subseteq A$. Thus, as $A  \subseteq B$ and $B \subseteq A$, $A = B$, as
+required.
+\end{proof}
+
+\theoremRef{the-sirc-bijection} is essential as it shows that there is a
+bijection between the sets of interpart restricted compositions of $n 
+- x$ where the initial part is at least $\interrf(x)$ and the set of
+interpart restricted compositions of $n$  where the initial part is
+\emph{exactly} $x$. Thus, when we have a value $x$ that we know is a
+feasible initial part (from \theoremRef{the-feasible-initial-parts}) we can
+assign this value and operate recursively on the set $\sirc(n - x,
+\interrf(x))$. 
+
+The results of this section show that we can determine whether a given
+value is a feasible initial part in constant time, and indicate how we may
+proceed with solving the remainder of our problems. Therefore, when given a
+value $x$ we do not have to attempt to build a composition matching the
+required criteria, only to find after some unspecified time that the
+composition we have been constructing does not meet our requirements.
+Computing the feasibility of a given value allows us make a backtrack-free
+guarantee: we can \emph{always} ascertain in constant time whether a given
+value can be extended to a complete composition.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Examples}
+\label{sec-irc-an-algorithmic-framework-examples}
+In this subsection we illustrate some of the possible instantiations of
+interpart restricted compositions by examining some classes of restricted
+partition from the literature, and how they may be represented by different
+functions. This is not an exhaustive list of all possible instantiations of
+the framework and is perhaps not even a representative subset of the
+different types of restriction that may be imposed. In the interest of
+keeping the examples relevant to previous work in the area we have
+restricted the examples chosen to classes of restricted partition and
+composition that have been previously studied in the literature.
+
+
+\subsubsection{Unrestricted Compositions}
+An unrestricted composition of $n$ is the simplest instance of an
+interpart restricted composition. Using the function $\interrf(x) = 1$,
+the set of interpart restricted compositions of $n$ will contain the
+unrestricted compositions of $n$. If we substitute this function into
+\equationRef{eqn-inequalities}, we  obtain
+
+\[
+1 \leq a_2, 1 \leq a_3, \dots, 1 \leq a_k 
+\]
+which makes the relationship plain: no restriction other
+than the requirement that all parts must be positive integers is
+stipulated. 
+Computing the feasibility of initial parts for the unrestricted
+compositions is trivial --- substituting $\interrf(x) = 1$ into the
+conditions of \theoremRef{the-feasible-initial-parts}, we see that a
+positive integer $x$ is a feasible initial part if $x + 1 \leq n$ or $x =
+n$. Therefore, all values $1 \leq x \leq n$ are feasible initial parts, and
+this corresponds to our condition $1 \leq a_2$ above.
+
+\subsubsection{Unrestricted Partitions}
+\label{sec-unrestricted-partitions-example}
+An unrestricted partition of $n$ is an unordered collection of positive
+integers whose sum is $n$. As we shall explore in detail in
+\chapterRef{cha-gap}, partitions encoded as ascending compositions can be
+generated more efficiently that partitions encoded as descending
+compositions. We shall therefore use ascending compositions to encode
+partitions in preference to the standard convention of encoding partitions
+as descending compositions~\cite[\pageNumber{xiii}]{andrews-theory}, and
+defer our justification of this practice to \chapterRef{cha-gap}. Thus, the
+unrestricted partitions of $5$ are represented by the ascending
+compositions
+\[
+1+1+1+1+1 =
+1+1+1+2 =
+1+1+3 =
+1+2+2 =
+1+4 =
+2+3 =
+5.
+\]
+We can, therefore, represent the partitions of $n$ by instantiating 
+the interpart restriction framework to ensure that the compositions
+specified are arranged in ascending order. We can achieve this 
+using the  interpart restriction function $\interrf(x) = x$, which,
+when substituted into \equationRef{eqn-inequalities} gives the 
+system of inequalities
+\[
+a_1 \leq a_2, a_2 \leq a_3, \cdots, a_{k - 1} \leq a_k 
+\]
+which clearly specify that parts are arranged in ascending order.
+Evaluating our conditions for initial part feasibility in this instance
+(\theoremRef{the-feasible-initial-parts}), we see that a positive integer
+$x$ is a feasible initial part if $2x \leq n$ or $x = n$. We can see this
+in the example of the partitions of $5$
+above, where $1$, $2$ and $5$ are the only initial parts: $2\times 3
+\not \leq 5$ and $2\times 4 \not \leq 5$, so $3$ and $4$ are infeasible
+initial parts.
+
+\subsubsection{Partitions into Distinct Parts}
+\label{sec-partitions-into-distinct-parts-example}
+One of the first results in the theory of partitions
+demonstrates that the number of partitions of $n$ where all parts are
+different (or partitions into distinct parts) is equal to the number of
+partitions of $n$ where all parts are
+odd~\cite[\sectionNumber{2}]{bjorner-combinatorial}. 
+Partitions into distinct parts can also be seen as sets of
+positive integers whose sum is $n$, and are a fundamental combinatorial
+quantity. Similarly to the one-to-one correspondence between the
+unrestricted  partitions of $n$ and the ascending compositions of $n$,
+there 
+is also a one-to-one correspondence between the distinct partitions 
+of $n$ and the compositions of $n$ whose parts are in strictly 
+increasing order. Thus, the partitions into distinct parts of 
+$8$ are represented by the compositions 
+\[
+1+ 2+ 5=
+1+ 3+ 4=
+1+ 7=
+2+ 6=
+3+ 5=
+8.
+\]
+The rule that parts must be arranged in strictly increasing order 
+can easily be seen as requiring that any composition
+$\sequence{a}{k}$ must have $a_j < a_{j + 1}$ for $1 \leq j < k$. This
+system of inequalities can be represented using the restriction 
+function $\interrf(x) = x + 1$, because when we substitute 
+into \equationRef{eqn-inequalities} we get the inequalities
+\[
+a_1 + 1 \leq a_2, a_2  + 1\leq a_3, \dots , a_{k - 1} + 1 \leq a_k
+\]
+which clearly require that all parts be distinct.
+ 
+Using the function $\interrf(x) = x + 1$ in our conditions for
+initial part feasibility in \theoremRef{the-feasible-initial-parts}, we see
+that a positive integer $x$ is a feasible initial part for $n$ and
+$\interrf(x) = x + 1$, if $2x + 1 \leq n$ or $x = n$. Thus, we can see from
+the example above that $4$ is not a feasible initial part for the distinct
+partitions of $8$. 
+
+\subsubsection{Rogers-Ramanujan Partitions}
+\label{sec-rogers-ramanujan-partitions-example}
+The first Rogers-Ramanujan
+identity~\cite[\sectionNumber{2}]{bjorner-combinatorial} states that the
+number of partitions of $n$ where the difference between parts is at least
+$2$  is equal to the number of partitions of $n$ where 
+all parts are $\congruent{\pm 1}{5}$ --- that is, all parts leave a
+remainder of  either $1$ or $4$ when divided by $5$. The second
+Rogers-Ramanujan 
+identity~\cite[\sectionNumber{2}]{bjorner-combinatorial} demonstrates that
+the number of partitions of $n$ where the difference between parts is at
+least $2$, and all parts are at least $2$, is equal to 
+the number of partitions of $n$ where all parts are $\congruent{\pm 2}{5}$.
+The Rogers-Ramanujan identities have many applications in
+mathematics~\cite{fulman-rogers} and in physics~\cite{andrews-motivated}
+where, as  Andrews~\cite{andrews-partitions} explains,
+\inlinequote{in simple terms, the Rogers-Ramanujan identities are crucial
+in studying the behaviour of helium on a graphite plate.} These identities
+are of central importance in almost all treatments  of
+integer partitions (see
+Andrews~\cite[\chapterNumber{7}]{andrews-theory}, 
+\twoAuthor{Andrews}{Eriksson}~\cite[\chapterNumber{4}]{andrews-integer},
+\twoAuthor{Hardy}{Wright}~\cite[\sectionNumber{19.13}]{hardy-introduction},
+Wilf~\cite[\pageNumber{11}]{wilf-lectures} and others) and represent an
+extensive field of study in their own right. (See
+Fulman~\cite{fulman-rogers} and \twoAuthor{Berkovich}
+{McCoy}~\cite{berkovich-rogers}
+for further references and Hardy~\cite{hardy-ramanujan} or
+Andrews~\cite{andrews-partitions} for an account of the history of these
+identities.)
+
+The Rogers-Ramanujan identities are an important part of the
+theory of partitions, and are concerned with partitions where the
+difference between parts is at least $2$, which we shall call
+\scarequote{Rogers-Ramanujan} partitions for convenience. Once again, there
+is a one-to-one correspondence between the Rogers-Ramanujan partitions 
+and a class of ascending composition. In this case the requirement 
+that the difference between parts be at least $2$ can be translated
+into the requirement that the difference between \emph{adjacent} parts
+be at least $2$, as parts must be arranged in ascending order. Therefore,
+the Rogers-Ramanujan partitions of $12$ are represented by the compositions
+\[
+1+3+8 =
+1+4+7 =
+1+11 =
+2+4+6 =
+2+10 =
+3+9 =
+4+8 =
+5+7 =
+12,
+\]
+and, in general, a composition $\sequence{a}{k}$ of $n$ represents a
+Rogers-Ramanujan partition of $n$ if $a_j + 2 \leq a_{j + 1}$ for $1\leq j
+< k$. The interpart  restriction function $\interrf(x) = x + 2$
+encapsulates these conditions. 
+
+Solving the initial part feasibility 
+conditions of \theoremRef{the-feasible-initial-parts} is quite simple
+when we are dealing with Rogers-Ramanujan partitions. Substituting
+$\interrf(x) = x + 2$ into these conditions shows that a positive integer
+$x$ is a feasible initial part if $2x + 2 \leq n$ or $x = n$. In the
+example above, we see that $6, \dots, 11$ are all infeasible initial parts
+for $12$ and $\interrf(x) = x + 2$, which follows directly from this
+condition. 
+
+\subsubsection{Conditional Restrictions on Partitions}
+\label{sec-conditional-restrictions-example}
+The first \Gollnitz-Gordon identity~\cite{alder-partition}
+states that the number of partitions of $n$ where the difference
+between parts is at least $2$ and no contiguous  even values 
+appear (thus, if $2j$ is a part, $2j+ 2$ is 
+not~\cite[\pageNumber{33}]{andrews-integer}) is equal to the number 
+of partitions of $n$ where all parts are $\congruent{\pm 1, 4}{8}$.
+Following  \twoAuthor{Alladi}{Berkovich}~\cite{alladi-gollnitz}, we 
+refer to partitions of the former class as \scarequote{\Gollnitz-Gordon}
+partitions.
+If we encode the  \Gollnitz-Gordon partitions of $13$ as ascending
+compositions we get 
+\[
+1+ 3+ 9=
+1+ 4+ 8=
+1+ 5+ 7=
+1+ 12=
+2+ 11=
+3+ 10=
+4+ 9=
+5+ 8=
+13.
+\]
+A composition $\sequence{a}{k}$ represents a \Gollnitz-Gordon partition
+if $a_j + 2 + \iverson{a_j\mbox{ even}} \leq a_{j + 1}$ for $1 \leq j <
+k$.
+This condition ensures that there is a difference of at least $2$ between
+consecutive parts, but also that the difference is at least $3$ if the part
+is even, ensuring that consecutive multiples of $2$ do not appear. 
+Therefore, we can represent the 
+\Gollnitz-Gordon partitions using the restriction function 
+$\interrf(x) = x + 2 +  \iverson{x\mbox{ even}}$.
+
+Substituting the restriction function $\interrf(x) = x + 2 + 
+\iverson{x\mbox{ even}}$ into the conditions
+of \theoremRef{the-feasible-initial-parts} we see that a positive integer
+$x$ is a feasible initial part for $n$ and $\interrf$ if $2x + 2 +
+\iverson{x\mbox{ even}} \leq n$. Thus, we see, in the example of $n =
+13$ above, that $5$ is a feasible initial part because $2\times5 + 2 +
+\iverson{5\mbox{ even}} = 12 \leq 13$. On the other hand, $6$ is not a
+feasible initial part because $2\times6 + 2 + \iverson{6\mbox{ even}} = 15
+\not\leq 13$.
+
+A similar class of partition was studied by Schur~\cite{alladi-schur}. 
+In the partitions of interest in Schur's theorem, the difference between
+parts is at least $3$ and no contiguous multiples of $3$ appear. We can
+represent such \scarequote{Schur} partitions using the restriction
+function  $\interrf(x) = x + 3 + \iverson{x \congruent{0}{3}}$. 
+\Gollnitz's Big Theorem~\cite{alladi-gollnitz} is concerned with 
+partitions where the difference between parts is at least $6$, 
+or $7$ if the part is $\congruent{0, 1\mbox{ or $3$}}{6}$;
+these partitions are represented using the restriction function 
+$\interrf(x) = x + 6 + \iverson{x \congruent{0,1,3}{6}}$.
+
+\Gollnitz-Gordon, Schur, and \Gollnitz\ partitions are all  examples
+of what we refer to as \scarequote{conditional} restrictions --- that 
+is, the restriction function contains a conditional additive factor.
+In the next chapter we develop generation algorithms for any class of
+partition or composition in which the corresponding restriction function
+is nondecreasing. While the restriction functions for the
+unrestricted compositions, unrestricted partitions, distinct partitions
+and Rogers-Ramanujan partitions are clearly nondecreasing, it is not
+immediately obvious that the conditional restriction functions we examine
+here are nondecreasing. We will therefore examine a generalisation of these
+functions, and show that it must be nondecreasing.
+
+\begin{lemma}\label{lem-conditional-restriction-functions-nondecreasing}
+If $\functionDefinition{f}{\positiveIntegers}{\positiveIntegers}$ is an
+increasing function and $\arbitraryLogicalStatement(x)$ is an arbitrary
+logical statement in terms of a positive integer $x$, then the function
+$\interrfType$ such that $\interrf(x) = f(x)
++ \iverson{\arbitraryLogicalStatement(x)}$ is nondecreasing.
+\end{lemma}
+
+\begin{proof}
+Suppose $\functionDefinition{f}{\positiveIntegers}{\positiveIntegers}$ is
+an increasing function and $\arbitraryLogicalStatement(x)$ is an arbitrary
+logical statement in terms of a positive integer $x$. Let 
+$\interrf(x) = f(x) + \iverson{\arbitraryLogicalStatement(x)}$ and suppose
+$y$ is an arbitrary positive integer. Consider the following inequalities
+(which correspond to  possibilities for $\arbitraryLogicalStatement(y)$ and
+$\arbitraryLogicalStatement(y + 1)$) 
+\begin{equation}\label{eqn-conditional-restrictions-three-cases}
+f(y) + 0 < f(y + 1) + 0, \quad
+f(y) + 0 < f(y + 1) + 1, \quad
+f(y) + 1 < f(y + 1) + 1
+\end{equation}
+each of which is an obvious consequence of $f$ being an increasing
+function. Only one possibility remains in the \scarequote{truth-table},
+that is, where $\iverson{\arbitraryLogicalStatement(y)} = 1$ and
+$\iverson{\arbitraryLogicalStatement(y + 1)} = 0$. Since $f$ is an
+increasing function, $f(y) < f(y + 1)$ and it follows that 
+\begin{equation}\label{eqn-conditional-restrictions-one-case}
+f(y) + 1 \leq f(y + 1) + 0. 
+\end{equation}
+We know from \equationRef{eqn-conditional-restrictions-three-cases}
+and \equationRef{eqn-conditional-restrictions-one-case}
+that $\interrf(y) \leq \interrf(y + 1)$ for an arbitrary integer 
+$y$ and all possible values of $\arbitraryLogicalStatement(y)$
+and $\arbitraryLogicalStatement(y + 1)$, and $\interrf$ is 
+therefore nondecreasing.
+\end{proof}
+
+Thus, by \lemmaRef{lem-conditional-restriction-functions-nondecreasing} we
+are assured that any conditional restriction function of the type given
+above can be correctly generated using the algorithms of the next chapter.
+(The techniques of this chapter make no assumption about the properties of
+the restriction function other than its type signature; it is for the
+purposes of efficient generation that we require the nondecreasing
+property.)
+
+\subsubsection{Multiplicative Restrictions}
+\twoAuthor{\BousquetMelou}{Eriksson}~\cite{bousquet-lecture-2} generalised
+Euler's
+theorem (the number of partition into distinct parts $=$ the number of
+partitions into odd parts), by noting that the
+requirements of distinctness can \inlinequote{be perceived as
+demanding that the \emph{quotient} between consecutive parts be greater
+than one}~\cite[\sectionNumber{1}]{bousquet-lecture-2}.
+One of \twoAuthor{\BousquetMelou}{Eriksson}'s results asserts that the
+number of 
+partitions in which the quotient between parts is greater than 
+$\gamma$, where $\gamma = (r + \sqrt{r^2 - 4})  / 2$ for some integer
+$r \geq 2$,
+is equal to the number of partitions of $n$ into parts from the set $\{e_1,
+e_2, \dots \}$, with $e_1 = 1$, $e_2 = r + 1$ and $e_j = re_{j - 1} - e_{j
+- 2}$ for $j > 2$.
+For example, if we set $r = 3$ we obtain the partitions of $n$
+where the quotient of consecutive parts is
+greater than $(3 + \sqrt{5}) / 2$; and when we express
+these as ascending compositions we get
+\[
+1+ 3+ 12=
+1+ 4+ 11=
+1+ 15=
+2+ 14=
+3+ 13=
+4+ 12=
+16.
+\]
+In general, we may require compositions $\sequence{a}{k}$ such
+that $\gamma a_j < a_{j + 1}$
+for $1 \leq j < k$, where $\gamma$ is some real value $\geq 1$.
+Representing such compositions as interpart restricted compositions is quite
+simple, complicated only by the fact that strict inequality is required 
+and that the quotient is real valued. To ensure that $\gamma a_j < a_{j +
+1}$ for $1 \leq j < k$ we use the restriction function 
+\begin{equation}\label{eqn-minimum-real-quotient}
+\interrf(x) = \lceil\gamma x \rceil + 
+\iverson{\lceil \gamma \rceil =  \gamma}.
+\end{equation}
+It is straightforward to see that, if $\gamma$ is not an integer, then
+we can enforce the required inequality using $\interrf(x) = \gamma x
+$. The Iversonian expression $\iverson{\lceil \gamma \rceil =  \gamma}$ is
+required when $\gamma$ is an integer, as parts must be strictly
+greater than $\gamma$ times the previous.  We can also see that 
+\equationRef{eqn-minimum-real-quotient} is a nondecreasing function 
+as the logical condition is in terms of the multiplicative factor
+$\gamma$ and not of the parameter $x$. Therefore, for an arbitrary
+positive integer $y$, we will have $\interrf(y) \leq \interrf(y + 1)$.
+
+In the example above we can see that the integers $1,\dots, 4$ and $16$ are
+the feasible initial parts for $n = 16$ and $\interrf(x) = \ceiling{x(3 +
+\sqrt{5}) / 2}$. This can be verified from
+\theoremRef{the-feasible-initial-parts}
+which shows that that a positive integer $x$ is a feasible initial part in
+this instance when $x +  \ceiling{x(3 + \sqrt{5})/2} \leq n$ or $x = n$.
+Thus, for example, $6$ is not a feasible initial part because $6 +
+\ceiling{6\times(3 + \sqrt{5})/2} = 22 \not \leq 16$.
+
+A similar class of restricted partition was studied by
+Hickerson~\cite{hickerson-partition}, who investigated partitions where
+the ratio between consecutive parts is at least some positive integer
+$r$. More precisely, Hickerson studied the partitions $\sequence{a}{k}$
+where $ra_j \leq a_{j + 1}$ for $1\leq j < k$; such partitions can be
+represented using the restriction function $\interrf(x) = rx$. 
+
+\subsubsection{Discussion}
+\label{sec-discussion}
+The examples of restricted partition we have just reviewed are
+chosen from the literature to reflect both the type of restriction we can
+impose using interpart restricted compositions and the classes of
+restricted partition that have been previously studied. We have seen that
+we can impose a rich class of restriction on partitions with our framework.
+The classes of partition we have examined in this section are of
+combinatorial importance and a large literature exists on the
+mathematical aspects of these partitions. For example, we considered the
+partitions into distinct parts and Rogers-Ramanujan partitions,
+both of which are an instance of the restriction  function $\interrf(x) = x
++ d$. Partitions with general difference conditions of this type are the
+subject of an open conjecture under active
+investigation~\cite{yee-partitions}. We also saw more general conditional
+restrictions and multiplicative restrictions, but these are a small subset
+of the restrictions that can be imposed. Rather than propose contrived
+examples, we have examined instances of the framework which have been
+studied previously. We could, for example, specify partitions in which
+each part is at least the cube of the previous part ($\interrf(x) = x^3$),
+or where the minimum relationship between parts is given by some polynomial
+--- e.g., $\interrf(x) = x^2 + 2x + 3$. \emph{Any} function can be
+used to specify a class of interpart restricted composition and there is
+therefore a large number of classes of restriction that can be
+imposed.
+
+We can therefore imagine the set of all restriction functions arranged on
+a \scarequote{number-line}, arranged in increasing order of 
+\scarequote{restrictiveness}. In this illustration we show the restriction
+functions and corresponding asymptotic formulas for the
+unrestricted~\cite[\pageNumber{825}]{abramowitz-handbook} and
+distinct~\cite[\pageNumber{825--826}]{abramowitz-handbook} partitions.
+\begin{equation*}\label{eqn-restriction-function-number-line}
+\begin{array}{c}
+\mbox{\inputGraphicsFile{restriction-function-number-line.tex}}
+\end{array}
+\end{equation*}
+(This illustration is a purely figurative device, and no implications of
+scale should be drawn.) On the left-hand extreme of the continuum we have
+the unrestricted
+compositions of $n$, specified by the restriction function $
+\interrf(x) = 1$, and of which there are $2^{n - 1}$. On the other extreme
+we have the restriction function $\interrf(x) = n$, and there is only
+one composition that satisfies the interpart restriction criteria for
+this function. These are the bounds between which all other restriction
+functions  must be placed, as there cannot be any functions either more or
+less restrictive than these functions. Between these functions then lie
+all the restriction functions we have considered in this section.
+
+We have concentrated on classes of restricted partition, but we may also
+represent classes of restricted composition.  The restrictions we can
+impose on compositions, however, are relatively limited. It is much more
+difficult to impose restrictions on the values of compositions because we
+cannot enforce a global ordering over the parts, and so we only retain
+information about adjacent parts. Thus, while it is easy to enforce
+distinctness on partitions,  we cannot define compositions with distinct
+parts within the framework we have defined.
+
+We can, however, impose a lower-bound on the value of each individual part
+in compositions~\cite[\pageNumber{63}]{andrews-theory}. If we let $d$
+be the  minimum value allowed in compositions, then each composition 
+$\sequence{a}{k}$ must have $d \leq a_j$ for $1 \leq j \leq k$. We can
+represent such compositions using the restriction function $\interrf(x) =
+d$. Substituting this function into \equationRef{eqn-inequalities} we get
+the inequalities
+\[
+d \leq a_2, d \leq a_3, \dots, d \leq a_k 
+\]
+We can see that $d \leq a_2$, but no restriction is made
+on the initial part --- therefore, if we wish to obtain only the 
+compositions where \emph{all} parts are at least $d$, then we 
+must also restrict the minimum value of the initial part to be $d$.
+Fortunately, it is trivial for us to enforce a minimum value on the initial
+part of the compositions we require, as this is the means by which all of
+our algorithms decompose the problem of enumerating or generating
+interpart restricted compositions. Thus, if we define the
+restriction function as $\interrf(x) = 2$, the set $\sirc(6, 2)$ is given
+by 
+\[
+2+ 2+ 2=
+2+ 4=
+3+ 3=
+4+ 2=
+6
+\]
+which are all the compositions of $6$ where all parts are at least $2$.
+(These may alternatively be referred to as compositions with no occurrence
+of $1$, the properties of which have been studied by
+Cayley~\cite{cayley-theorem} and Grimaldi~\cite{grimaldi-compositions}.)
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Enumeration}
+\label{sec-irc-enumeration}
+Enumeration, or \inlinequote{counting the number of elements
+of a finite set}~\cite[\pageNumber{1}]{stanley-enumerative}, is
+fundamental to the study of combinatorics. Many techniques exist to
+enumerate classes of partition and composition, the most common being
+recurrence relations, generating functions and direct formulas. Exact
+formulas are not known for all of the examples we considered in the
+previous section, and some of those that are known 
+are extremely complex: see, for instance, the Hardy-Ramanujan-Radamacher
+formula for the unrestricted partitions of
+$n$~\cite[\chapterNumber{5}]{andrews-theory}. Generating
+functions~\cite{wilf-generatingfunctionology} are known for all 
+of the classes of restricted partition we have used to exemplify
+interpart restricted compositions and are a fundamental tool in the study
+of enumerative combinatorics~\cite{stanley-enumerative}. Our topic of
+study in this dissertation is not enumeration per se, and so we shall
+not investigate the possibility of a generalised generating function to
+enumerate interpart restricted compositions. For the purposes of this
+dissertation a general recurrence equation to enumerate interpart
+restricted compositions is sufficient, and is, at any rate, a useful
+starting point for a more in-depth enumerative study of the framework.
+\newpage
+
+Thus, in \sectionRef{sec-irc-enumeration-a-general-recurrence-equation} we
+develop a recurrence equation which enumerates the interpart restricted
+compositions of $n$ for any restriction function $\interrfType$. In the
+interest of completeness, we also provide a simple dynamic programming
+implementation of this recurrence, allowing us to enumerate the
+interpart restricted compositions for all $1 \leq j \leq n$ in
+$\bigoh{n^2}$ time and space. Then, in
+\sectionRef{sec-irc-enumeration-integer-sequences} we demonstrate a simple
+application of this algorithm in computing integer sequences from the
+Online Encyclopedia of Integer Sequences~\cite{sloane-online}, and provide
+formulas to compute some sequences of interest from the literature.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{A General Recurrence Equation}
+\label{sec-irc-enumeration-a-general-recurrence-equation}
+In this section we develop two recurrence equations to enumerate interpart
+restricted compositions. These recurrences are equivalent but presented
+in alternative forms, suitable for applications to generation (as we shall
+see in the next chapter) and enumeration (which we use to implement a
+dynamic programming enumeration algorithm in this section). Recurrence
+relations are crucial for the development and analysis of
+recursive generation algorithms for combinatorial
+objects~\cite[\sectionNumber{4.11}]{ruskey-combinatorial}. Recurrence
+relations to enumerate classes of restricted partition have also been used
+to develop efficient parallel enumeration
+algorithms~\cite{sanchis-parallel} and in applications to percolation
+theory and nuclear physics~\cite{desesquelles-calculation}. 
+
+The first recurrence we shall consider operates by summing
+$\nirc(n - x, \interrf(x))$ over all feasible initial parts $x$ for $n$
+and $\interrf$. By \theoremRef{the-sirc-bijection} we know  that $\nirc(n -
+x, \interrf(x))$ is equal to the number of compositions of $n$ interpart
+restricted by $\interrf$ where the initial part is exactly $x$, and so the
+summation outlined above will correctly compute $\nirc(n, m)$. We shall
+now prove the validity of this approach. For the purposes of the following
+theorem it is useful to define the function $\nirci(n, m)$ as the number of
+elements of $\sirc(n)$ where the initial
+part is exactly $m$; thus, $\nirci(n, m) = \cardinality{
+\{ \sequence{a}{k} \suchthat \sequence{a}{k} \in \sirc(n) \wedge a_1 =
+m\}}$.
+\newpage
+\begin{theorem}\label{the-nirc-sum}
+For all positive integers $m \leq n$ and all functions
+$\interrfType$, $\nirc(n, m)$ satisfies the recurrence
+\begin{equation}\label{eqn-nirc-sum}
+\nirc(n, m) = 1 +  \stacksum{x \geq m}{x + \interrf(x) \leq n}{\nirc(n -x,
+\interrf(x))}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Let $m \leq n$ be arbitrary positive integers and $\interrfType$ be an 
+arbitrary function. By \theoremRef{the-feasible-initial-parts}, a positive
+integer $x$ is a feasible initial part for $n$ and $\interrf$ if $x +
+\interrf(x) \leq n$ or $x = n$. Clearly, we can compute $\nirc(n, m)$ by
+summing $\nirci(n, x)$ over all feasible initial parts that are $\geq m$,
+and therefore we have 
+\[
+\nirc(n, m) = \nirci(n, n) + \stacksum{x \geq m}{x + \interrf(x) \leq
+n}{\nirci(n, x)}.
+\]
+By \theoremRef{the-sirc-bijection} we know that $\nirci(n, x) = \nirc(n -
+x, \interrf(x))$, and clearly $\nirci(n, n) = 1$, giving us the required
+result.
+\end{proof}
+
+Recurrence \equationRef{eqn-nirc-sum} is an example of what Ruskey refers
+to as \emph{positive
+recurrences}~\cite[\sectionNumber{1.2}]{ruskey-combinatorial}: it is 
+stated in a form that involves no division or subtraction and involves only
+positive values. This recurrence will prove useful in the next chapter
+when we examine the problem of recursively generating all interpart
+restricted compositions; as the recurrence is positive, we can expect that
+this algorithm will be
+efficient~\cite[\sectionNumber{1.2}]{ruskey-combinatorial}.
+
+For the purposes of enumeration, however, it is useful to have a
+recurrence that does not require a summation over an indeterminate number
+of values. In particular, to develop an efficient dynamic
+programming~\cite[\chapterNumber{16}]{cormen-introduction} enumeration
+algorithm, we require a recurrence which involves
+a constant number of terms. We can reduce the number of recursive terms
+involved in computing $\nirc(n, m)$ by noting that if we extract the first
+term from the summation in \equationRef{eqn-nirc-sum} then the remaining
+terms are equivalent to $\nirc(n, m + 1)$. This observation then reduces
+the number of terms in the equation to two and requires the introduction
+of a base case, making the resulting recurrence ideal for dynamic
+programming.
+
+
+\begin{theorem}\label{the-nirc}
+For all positive integers $m \leq n$ and all functions  $\interrfType$,
+$\nirc(n, m)$ satisfies the recurrence
+\begin{equation}\label{eqn-nirc}
+\nirc(n, m) =  \nirc(n - m,\interrf(m)) +  \nirc(n, m + 1),
+\end{equation}
+with the initial conditions $\nirc(n, n) = 1$ and $\nirc(n, m) = 0$ when
+$m > n$.
+\end{theorem}
+\begin{proof}
+We begin by examining the initial conditions. Suppose $m > n$. Then, as the
+codomain of $\interrf$ is $\positiveIntegers$, $m +\interrf(m) > n$, so 
+$m$ is not a feasible initial part by
+\theoremRef{the-feasible-initial-parts}. Suppose, alternatively, that $m
+= n$. Then, by \theoremRef{the-nirc-sum} above $\nirc(n, m) = 1$. 
+
+More generally, suppose that $1 \leq m < n$. From
+\equationRef{eqn-nirc-sum} we have
+\begin{align*}
+\nirc(n, m) & =
+1 + \stacksum{x \geq m}{x + \interrf(x) \leq n}{\nirc(n -x, \interrf(x))}
+\\
+& = \nirc(n - m , \interrf(m)) + 1 +
+\stacksum{x \geq m + 1}{x + \interrf(x) \leq n}{\nirc(n -x, \interrf(x))}
+\\
+& = \nirc(n - m , \interrf(m)) + \nirc(n, m + 1)
+\end{align*}
+Therefore, since we have verified each of the base cases and the general
+case, the recurrence is valid.
+\end{proof}
+
+Informally we can see that the general case of recurrence
+\equationRef{eqn-nirc} works because the first term counts all of the
+compositions in which the first part is equal to $m$ and we therefore have
+$n - m$ left to assign, and the  first part of the compositions of $n - m$
+must be at least $\interrf(m)$
+to maintain the inequalities required for the interpart restrictions. The
+second term then counts the compositions in which the initial part is
+greater than $m$, giving us the total number of compositions in question.
+This idea is illustrated in \figureRef{fig-nirc-illustration}, where we
+examine the evaluation of $\nirc(11, 1)$ when $\interrf(x) = x + 2$. On
+the left-hand side of this illustration we see the set of
+Rogers-Ramanujan partitions of $11$ where the initial part is exactly $1$;
+and these are enumerated by $\nirc(11 - 1, \interrf(1)) = \nirc(10, 3)$.
+On the right-hand side of \figureRef{fig-nirc-illustration} we then see
+the Rogers-Ramanujan partitions of $11$ where the initial part is at least
+$2$, and these are enumerated recursively by the same method.
+
+
+\begin{figure}
+\begin{center}
+\inputGraphicsFile{recurrence-illustration.tex}
+\end{center}
+\renewcommand{\thisCaptionSummary}[0]{Illustration of recurrence to count
+interpart restricted compositions for $\interrf(x) = x + 2$.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ We can construct the
+Rogers-Ramanujan partitions of $11$ by prefixing $1$ to all
+Rogers-Ramanujan partitions of $10$ with initial part at least $3$. The
+remaining partitions, where the initial part  is at least $2$, are found
+recursively.\label{fig-nirc-illustration}}
+\end{figure}
+
+
+It is useful to have an algorithm to compute
+$\nirc(n, m)$ efficiently  for an arbitrary instance of the
+restriction function. A simple recursive implementation of
+\equationRef{eqn-nirc} is inefficient, but using dynamic
+programming it can be used to good effect. By storing a lower-triangular
+matrix of values for the $\nirc(n,m)$
+function we  avoid recursively recomputing the values $\nirc(n -
+m, \interrf(m))$ and $\nirc(n,m + 1)$. If we compute each row of the
+matrix from right-to-left we ensure that the value of $\nirc(n,m + 1)$ is
+available; and if we begin at $n = 1$ and calculate each row completely
+before moving on to the next, we know that $\nirc(n - m,\interrf(m))$
+must also be at hand. \algorithmRef{alg-tabulate} is a straightforward
+application of this technique. The operation of the algorithm is
+similar to partition enumeration
+algorithms~\cite{mckay-number,white-number,beyer-number}
+from the literature, and has similar time and space complexity: we
+require $\bigoh{n^2}$ time and space to fully compute the
+tabulation of $\nirc(j, m)$ for all values of $j \leq n$.
+
+
+\begin{algorithm}[t]
+\caption{\tabulateHandle{N}}
+\begin{algorithmic}
+\label{alg-tabulate}
+\REQUIRE $N > 0$ \textbf{and} $\interrfType$
+\FOR {$n \leftarrow 1$ \textbf{up to} $N$}
+    \STATE $c_{n, n} \leftarrow 1$   
+    \FOR {$m \leftarrow n - 1$ \textbf{down to} $1$ }             
+        \IF {$m  +  \interrf(m)  \leq n$}
+            \STATE $c_{n,m} \leftarrow
+                c_{n - m, \interrf(m)} + c_{n,m + 1}$
+        \ELSE
+            \STATE $c_{n, m} \leftarrow c_{n,m + 1}$
+        \ENDIF
+    \ENDFOR
+\ENDFOR
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Integer Sequences}
+\label{sec-irc-enumeration-integer-sequences}
+Integer sequences relating to partitions and compositions have been
+studied extensively, and the Online Encyclopedia
+of Integer Sequences~\cite{sloane-online} contains many entries relating to
+these combinatorial objects.  For example, if we set
+$\interrf(x) = x + 2$ and $m = 2$, we compute the sequence
+\[
+0,1,1,1,1,2,2,3,3,4,4,6,6,8,9,11,12,15,16,20
+\]
+when we evaluate $\nirc(n,m)$ for $1 \leq n \leq 20$,
+and this is sequence A003106 in Sloane's encyclopedia. We know that
+this sequence counts the number of partitions with minimum interpart
+distance of $2$ where the initial part is at least $2$, but the second
+Rogers-Ramanujan
+identity (see \sectionRef{sec-rogers-ramanujan-partitions-example}) tells
+us that this sequence also counts the partitions of $n$ into parts
+$\congruent{\pm 2}{5}$. If enumeration of a particular class of composition
+is all that we require then we can use the framework on many more classes
+of partition and composition using the numerous
+partition identities~\cite{alder-partition,pak-partition}. 
+An overview of these identities and the types of congruence condition we
+can enumerate is given in \tableRef{tab-enumerative-dualities}.
+
+\newcommand{\distinctAbbrv}[0]{\ensuremath{\lozenge}}
+\newcommand{\sequenceTabMidrule}[0]
+{\addlinespace[2mm]\cmidrule(l{2mm}r{2mm}){1-6}\addlinespace[2mm]}
+%\cmidrule(l{2mm}r{2mm}){1-6}}
+\begin{sidewaystable}
+\begin{tabularx}{\textwidth}{lLlllr}
+\toprule
+\headerFormat{Restriction Function} & \headerFormat{Formula} & & 
+\headerFormat{Congruence} & \headerFormat{Sequence} & 
+\headerFormat{Proof} \\
+\cmidrule(l{2mm}r{2mm}){1-6}
+% Partitions into distinct parts
+$x + 1$ & $\nirc(n)$ &  & $\congruent{1}{2}$ & 
+A000009 & \cite[\pageNumber{5}]{andrews-theory} 
+\\ 
+\sequenceTabMidrule
+% Rogers-Ramanujan partitions
+$x + 2$ & $\nirc(n)$ &  & $\congruent{\pm 1}{5}$ & 
+A003114 & \cite[\chapterNumber{7}]{andrews-theory} 
+\\
+    & $\nirc(n, 2)$ &  & $\congruent{\pm 2}{5}$ & 
+A003106 & \cite[\chapterNumber{7}]{andrews-theory} 
+\\ 
+\sequenceTabMidrule
+% Even parts do not repeat
+$x +  \iverson{x\mbox{ even}} $ & $\nirc(n)$ &
+ & $\not\congruent{0}{4}$ & A001935  & 
+\cite[\pageNumber{68}]{honsberger-mathematical}
+\\
+\sequenceTabMidrule
+% Odd parts do not repeat
+$x +  \iverson{x\mbox{ odd}} $ & $\nirc(n)$ &
+ & $\not\congruent{2}{4}$ & A006950  & 
+\\
+\sequenceTabMidrule
+% Gollnitz-Gordon partitions
+$x + 2  + \iverson{x\mbox{ even}} $ & $\nirc(n)$ &
+ & $\congruent{\pm 1, 4}{8}$ & A036016  & \cite{alladi-gollnitz}
+\\
+& $\nirc(n,3)$ &
+ & $\congruent{\pm 3, 4}{8}$ & A036015  & \cite{alladi-gollnitz}
+\\
+\sequenceTabMidrule
+% Gollnitz partitions
+$x + 2  + \iverson{x\mbox{ odd}} $ & $\nirc(n)$ &
+\distinctAbbrv  & $\not\congruent{3}{4}$ &  & \cite{alladi-gollnitz}
+\\
+& $\nirc(n,2)$ &
+\distinctAbbrv & $\not\congruent{1}{4}$ & & \cite{alladi-gollnitz}
+\\
+\sequenceTabMidrule
+% Schur partitions
+$x + 3 + \iverson{x \congruent{0}{3}}$ &  
+$\nirc(n)$ & 
+& $\congruent{\pm 1}{6}$
+& A003105 & \cite[\pageNumber{36}]{andrews-integer}
+\\
+& $\nirc(n)$ & 
+\distinctAbbrv & $\congruent{\pm 1}{3}$
+& A003105 &  \cite{alladi-schur}  
+\\\sequenceTabMidrule
+
+% Alladi's theorem equating partitions into distinct odd
+% parts with x + 6 + [x even]
+$x + 6 + \iverson{x\mbox{ even}}$ &  
+$\nirc(n, 2) - \nirc(n, 1) + \nirc(n,3)$ & 
+\distinctAbbrv & $\congruent{1}{2}$
+& A000700 &  \cite{alladi-variation} 
+\\ 
+\sequenceTabMidrule
+% One of Gollnitz's theorems.
+$x +6 + \iverson{x\congruent{0, 1, 3}{6}}$ & 
+$\nirc(n, 3) - \nirc(n, 2) + \nirc(n,4)$
+& \distinctAbbrv & $\congruent{2,4,5}{6}$ 
+& A056970& \cite{alladi-variation} \\ 
+\bottomrule
+\end{tabularx}
+\renewcommand{\thisCaptionSummary}[0]{
+Table of restriction functions and partitions with parts satisfying
+certain congruence conditions which are enumerable via a partition 
+identity.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ 
+The restriction function  required to enumerate the class of partition
+specified is provided along 
+with the corresponding formula in terms of $\nirc(n, m)$. The class of
+partitions specified by the congruence condition are of the form ``all
+partitions of $n$ with all parts satisfying $\alpha$" where
+$\alpha$ is the specified congruence condition. Conditions marked with 
+$\distinctAbbrv$ are partitions with distinct parts only. For each class
+the appropriate sequence from the online encyclopedia
+of integer sequences~\cite{sloane-online} is
+provided, as is a reference to the literature where the identity in
+question is proved.\label{tab-enumerative-dualities}}
+\end{sidewaystable}
+
+
+We can also compute sequences which are not directly enumerable, but can
+be obtained more tangentially. Alladi~\cite{alladi-variation} studied the
+\inlinequote{number partitions
+of $n$ into parts $\neq 2$ and differing by $\geq 6$, where the inequality
+is strict whenever a part is even}, which he proves to be equal to the
+number of partitions into distinct odd parts. We can enumerate such
+partitions using our recurrence with minimal difficulty, using the
+restriction function $\interrf(x) = x + 6 + \iverson{x\mbox{ even}}$. 
+As $2$ is excluded, however, we cannot simply evaluate $\nirc(n, 1)$ for
+$n = 1, 2 \dots$. This difficulty is easily circumvented by noting that
+if the part $2$ is to occur, it must be the initial part, as all
+subsequent parts must differ from the initial by at least $6$. Thus, we can
+compute the number of such partitions by setting the restriction function
+to the aforementioned value and evaluating
+$ \nirc(n, 2) - \nirc(n, 1) + \nirc(n, 3)$ for $n = 1, 2 \dots$.
+\Gollnitz's Big Theorem~\cite[\sectionNumber{3}]{alladi-variation} is of a
+similar form, and requires that the partitions involved do not include the
+value $3$, which we can again safely remove by reasoning about the initial 
+part.
+
+
+\section{Summary}
+\label{sec-irc-summary}
+In this chapter we have introduced the concept of \emph{interpart
+restricted compositions}, an economically expressive means of specifying
+classes of restricted partition and composition. We have seen that many
+classes of restricted partition studied in the literature can be
+expressed within this framework using a simple integer function. The
+function used to describe the restrictions, known as the restriction
+function, can then be used as a parameter to general-purpose computational
+routines. The first application of this framework was also developed in
+this chapter, where we demonstrate that a general recurrence equation can
+be used to enumerate restricted partitions, by specifying only the
+restriction function in question. We also saw how this recurrence can be
+used to efficiently compute integer sequences from the Online Encyclopedia
+of Integer Sequences~\cite{sloane-online}, via a simple dynamic
+programming algorithm. In the next chapter we shall consider, in depth,
+the problem of \emph{generating} interpart restricted compositions.
+
+
+
+\iffullcompile\else
+    \bibliographystyle{alpha}
+    \bibliography{../thesis}
+    \end{document}
+\fi

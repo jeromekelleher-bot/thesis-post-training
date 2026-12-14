@@ -1,0 +1,76 @@
+
+\begin{tabular}{cc}
+\setlength{\unitlength}{\boxDiagramUnitlength}
+\begin{picture}(7,4)(-3,-1)
+\linethickness{\boxDiagramLinethickness}
+
+% Dashbox for column 1
+% This dashbox is inexplicably throwing an overfull \hbox warning.
+% Can't figure out why for the life of me, so I'm ignoring it.
+\put(0,0){\dashbox{0.25}(1,3)}
+
+%vertical lines
+\put(1,0){\line(0,1) {3}}
+\put(2,0){\line(0,1) {3}}
+\put(3,1){\line(0,1) {2}}
+
+%horizontal lines
+\put(1,0){\line(1,0) {1}}
+\put(1,1){\line(1,0) {2}}
+\put(1,2){\line(1,0) {2}}
+\put(1,3){\line(1,0) {2}}
+
+ % column 1
+\put(0.33,0.33){$1$}
+\put(0.33,1.33){$1$}
+\put(0.33,2.33){$1$}
+ % column 2
+\put(1.15,0.33){$10$}
+\put(1.33,1.33){$4$}
+\put(1.33,2.33){$3$}
+
+ % column 3
+\put(2.33,1.33){$6$}
+\put(2.33,2.33){$7$}
+
+
+\put(-3, 1.3){$\nirc(10, 3)$}
+\put(-2, 1){\vector(0,-1){1}}
+\put(-2, 2){\vector(0,1){1}}
+
+\put(-1, -1){$\nirc(n - m,\interrf(m))$}
+\end{picture}
+&
+\setlength{\unitlength}{\boxDiagramUnitlength}
+\begin{picture}(10,5)(-3,-1)
+\linethickness{\boxDiagramLinethickness}
+%vertical lines
+\put(0,0){\line(0,1) {4}}
+\put(1,0){\line(0,1) {4}}
+\put(2,1){\line(0,1) {3}}
+
+%horizontal lines
+\put(0,0){\line(1,0) {1}}
+\put(0,1){\line(1,0) {2}}
+\put(0,2){\line(1,0) {2}}
+\put(0,3){\line(1,0) {2}}
+\put(0,4){\line(1,0) {2}}
+
+ % column 1
+\put(0.15,0.33){$11$}
+\put(0.33,1.33){$4$}
+\put(0.33,2.33){$3$}
+\put(0.33,3.33){$2$}
+
+ % column 2
+\put(1.33,1.33){$7$}
+\put(1.33,2.33){$8$}
+\put(1.33,3.33){$9$}
+
+\put(2.5, 1.75){$\nirc(11,2)$}
+\put(3.5, 1.5){\vector(0,-1){1.5}}
+\put(3.5, 2.5){\vector(0,1){1.5}}
+
+\put(-1, -1){$\nirc(n, m + 1)$}
+\end{picture}
+\end{tabular}

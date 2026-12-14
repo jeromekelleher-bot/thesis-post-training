@@ -1,0 +1,440 @@
+% set the full compilation for the top level document.
+\providecommand{\setfullcompile}{\newif \iffullcompile \fullcompilefalse}
+\setfullcompile
+
+% If we are compiling the entire thesis skip this part; otherwise declare the
+% documentclass and continue.
+\iffullcompile\else
+    \input{../header.tex}
+    \input{../includes.tex}
+    \input{../definitions.tex}
+    \begin{document}
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% In this chapter we talk about ...
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Introduction}\label{cha-intro}
+This dissertation is concerned with the problem of systematically
+generating all partitions of a positive integer $n$. We shall argue in
+favour of a particular method of encoding partitions for this purpose and
+demonstrate that this encoding leads to algorithms that are
+significantly more efficient than those that currently exist. We conduct
+this argument by
+comparing existing algorithms with commensurable algorithms we develop 
+using the new encoding. The algorithms are compared by performing an
+indepth theoretical analysis, and using these analyses to make qualitative
+and quantitative predictions about the relative efficiencies of the
+algorithms. The accuracy of these predictions (and the validity of the
+chosen theoretical model) is then assessed by empirical observation. In
+each case the algorithm using the encoding we propose is significantly
+more efficient than the existing algorithm. 
+Furthermore, the  increase in efficiency is not obtained at the cost of
+increased complexity of algorithmic expression: in each case the algorithms
+we propose are simpler and more concise.
+ 
+In \sectionRef{sec-intro-compositions-and-partitions} we discuss
+partitions and their importance in mathematics and 
+concrete applications. The subject of  systematically generating 
+combinatorial objects is an active research area and in
+\sectionRef{sec-intro-combinatorial-generation} we discuss some 
+applications and provide references to the literature. In
+\sectionRef{sec-intro-thesis-and-dissertation-overview} we precisely state
+the thesis we shall be defending and provide a brief outline of the
+dissertation.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Partitions}
+\label{sec-intro-compositions-and-partitions}
+A partition of a positive integer $n$ is an unordered collection
+of positive integers whose sum is $n$. For example, there are five
+partitions of $4$ and these can be represented as $1+1+1+1$, $1+1+2$, $1 +
+3$, $2 + 2$ and $4$. Partitions have been the subject of
+extensive study for many years and the theory of partitions is a large and
+diverse body of knowledge. Partitions are a fundamental mathematical
+concept and have connections with 
+number theory~\cite{andrews-theory},
+elliptic modular functions~\cite[\pageNumber{224}]{schroeder-number},
+Schur algebras and representation
+theory~\cite[\pageNumber{13}]{martin-schur},
+derivatives~\cite{yang-derivatives},
+symmetric groups~\cite{comet-notations,bivins-characters},
+Gaussian polynomials~\cite[\chapterNumber{7}]{andrews-integer} and several
+other mathematical fields~\cite{ahlgren-addition}.
+
+The theory of partitions has many applications. For example,
+partitions can be used to model the possible outcomes of
+nuclear fission, where the resulting fragments of the
+nucleus~\cite{desesquelles-calculation} correspond to a partition of the
+total number of protons and neutrons in the
+nucleus~\cite[\sectionNumber{1.3.6}]{skiena-algorithm}. 
+Partitions have also been used to develop a model of
+frequency fluctuations in a quartz crystal resonator~\cite{planat-thermal},
+and several other physical
+applications~\cite{kubasiak-fermi,tran-on,grossmann-from,actor-infinite,%
+temperley-statistical}.
+The Rogers-Ramanujan
+identities~\cite[\sectionNumber{2}]{bjorner-combinatorial}, an
+important component in the theory of partitions, have seen several
+significant applications in physics~\cite{berkovich-rogers}. 
+For instance, \inlinequote{the
+Rogers-Ramanujan identities are crucial in studying the behaviour of liquid
+helium on a graphite plate}~\cite[\sectionNumber{4}]{andrews-partitions}.
+Concepts closely related to partitions also have applications in physics,
+such as group theory~\cite[\pageNumber{65}]{tung-group} and 
+Young tableaux~\cite{fulton-young}, which are essential 
+\inlinequote{in the analysis of the symmetries of many electron
+systems}~\cite[\pageNumber{226}]{schroeder-number}.
+Applications for partitions also arise in biology. In population
+genetics partitions are used in \inlinequote{models for the
+genetic variation of a set of gametes from a large
+population}~\cite{kingman-random}, and related models apply in
+Brownian motion~\cite{pitman-partition} and other important
+applications~\cite{feng-large,hwang-measures}. 
+
+\section{Combinatorial Generation}
+\label{sec-intro-combinatorial-generation}
+Combinatorial generation algorithms allow us to systematically traverse 
+all possibilities in some combinatorial universe and have many
+applications in the study of \inlinequote{organised
+complexity}~\cite[\pageNumber{xi}]{beckenbach-applied}. For instance, 
+combinatorial generation algorithms are currently used to develop and
+elaborate theoretical models for biological data (arising, for example,
+from genome sequencing)~\cite{sagot-combinatorial}. Combinatorial
+generation has also been suggested as a means of simplifying the search for
+drug-like compounds~\cite{bacchelli-exhaustive}, along with other
+applications in computational chemistry~\cite{sawada-generating}. 
+
+Combinatorial generation algorithms are also valuable from a mathematical
+perspective. Generation algorithms are useful to researchers investigating
+the
+properties of some class of combinatorial object. By having a systematic
+and reliable procedure to generate all of the patterns of interest,
+we can test hypotheses over much larger sets of data than otherwise
+possible. If a particular hypothesis holds when applied to a large number
+of objects, we may then begin the process of deriving a formal proof.
+The study of generation algorithms may also provide new mathematical
+insights and proofs. For example, \twoAuthor{Nijenhuis}{Wilf} use a
+random selection algorithm to prove an enumeration formula for Young
+tableaux~\cite[\pageNumber{118--119}]{nijenhuis-combinatorial}. (There is
+an example of such interplay between algorithms and mathematics in
+this dissertation. In
+\sectionRef{sec-gap-succession-rules-ascending-compositions}
+we develop a new algorithm to generate ascending compositions and the
+analysis of this algorithm allows us to prove an enumeration formula for  partitions  on page~\pageref{the-ak-pn}.)
+
+
+\newcommand{\gproc}[0]{\ensuremath{\mathbb{G}}}
+\newcommand{\cproc}[0]{\ensuremath{\mathbb{C}}}
+
+To allow us to be more concrete about what we mean by a
+\scarequote{combinatorial generation} algorithm let us take a specific
+example. In \figureRef{fig-generation-example} we 
+give an example of a generation procedure and a consumer procedure. 
+These examples are  clearly trivial, but serve to illustrate the general
+points that we shall be making. In this example we have a generation
+procedure $\gproc$ which generates the sequences $1111, 112,
+13, 22$ and $4$. The consumer procedure $\cproc$, using $\gproc$ to provide
+the values in question, then computes the product of all parts in
+partitions of $4$. (The product of all parts in partitions of $n$ is equal
+to the determinant of the character table of a symmetric group on $n$
+elements~\cite{schmidt-on};
+see also the corresponding sequence in the Online Encyclopedia of Integer
+Sequences~\cite[\sequenceNumber{A007870}]{sloane-online}.) Thus, $\cproc$
+will receive the sequences $1111, 112, 13, 22, 4$ in that order,
+and will compute the value $96$.
+
+
+\begin{figure}
+\begin{tabular}{ll}
+\begin{minipagealg}{60mm}{\textbf{Procedure} $\cproc(\;)$}
+\STATE $p \leftarrow 1$
+\FORALL {$\sequence{a}{k}$ \textbf{in} $\gproc(\;)$}
+    \FOR {$j\leftarrow 1$ \textbf{to} $k$}
+        \STATE $p \leftarrow p \times a_j$
+    \ENDFOR
+\ENDFOR
+\STATE $\return$ $p$
+\end{minipagealg}
+&
+\begin{minipagealg}{60mm}{\textbf{Procedure} $\gproc(\;)$}
+\STATE $a_j \leftarrow 1$ \textbf{for} $j$ \textbf{in} $\{1, \dots, 4\}$
+\STATE \visit\ $\sequence{a}{4}$
+\STATE $a_3 \leftarrow 2$
+\STATE \visit\ $\sequence{a}{3}$
+\STATE $a_2 \leftarrow 3$
+\STATE \visit\ $\sequence{a}{2}$
+\STATE $a_j \leftarrow 2$ \textbf{for} $j$ \textbf{in} $\{1, \dots, 2\}$
+\STATE \visit\ $\sequence{a}{2}$
+\STATE $a_1 \leftarrow 4$
+\STATE \visit\ $\sequence{a}{1}$
+\end{minipagealg}
+\end{tabular}
+\renewcommand{\thisCaptionSummary}[0]{Example generation and consumer
+procedures.}
+\caption{\thisCaptionSummary\ The generation
+procedure generates all ascending compositions of $4$ in lexicographic
+order, and the consuming procedure uses these to compute the product of
+all parts in partitions of $n$.\label{fig-generation-example}}
+\end{figure}
+
+
+The generation algorithm $\gproc$ successively populates the array $a$
+with the aforementioned sequences and each time a complete
+sequence is present in the array, $\gproc$ makes it available to
+$\cproc$. This is done using the $\visit$
+keyword~\cite[\pageNumber{1}]{knuth-generating-all-n-tuples}, which makes
+the appropriate portion of the array available to $\cproc$. Each time
+the $\visit$ keyword is invoked control is handed over to $\cproc$, which
+performs the relevant calculations. Then, each time $\cproc$ requests
+another element from $\gproc$, execution of $\gproc$ is resumed from the
+point that the last visit statement was executed.
+
+Digressing, for a moment, from the particular case of \emph{combinatorial}
+generation, there are some software design advantages of the
+framework we have just outlined. The consuming procedure $\cproc$
+illustrates the advantages of using generator algorithms in a more
+general sense. In the pseudocode description we treat $\gproc$
+\emph{exactly} as if it were a data structure holding a set of
+sequences, which we consider one at a time. Thus, using generator
+algorithms we can simulate an arbitrarily large data structure using 
+a finite amount of memory. This is an extension of the
+well-known Iterator Pattern of object oriented software
+design~\cite[\pageNumber{257}]{gamma-design}. 
+Weihe~\cite[\sectionNumber{7.2}]{weihe-software} has discussed the
+advantages and disadvantages of algorithmic generators, and efforts have
+been made to integrate the necessary language features into programming
+languages such as Sather~\cite{murer-iteration} and
+Python~\cite{python-pep-255}. 
+
+Returning to combinatorial generation, according to \threeAuthor{Flajolet}
+{Nebel}{Prodinger}, the \inlinequote{subject of random generation and
+exhaustive
+listing of combinatorial structures is currently an active
+one}~\cite{flajolet-scientific}. Most recently, 
+\twoAuthor{\Martinez}{Molinero} have developed a generic means of
+generating a range of combinatorial objects~\cite{martinez-efficient},
+building on the work of \threeAuthor{Flajolet}{Zimmerman}
+{Van Cutsem}~\cite{flajolet-calculus} on the random generation
+and enumeration of general combinatorial
+structures. In a forthcoming volume of
+\emph{The Art of Computer Programming}, Knuth provides algorithms to
+generate all of the basic combinatorial patterns, including
+$n$-tuples~\cite{knuth-generating-all-n-tuples}, 
+permutations~\cite{knuth-generating-all-permutations},
+combinations~\cite{knuth-generating-all-combinations}, set and integer
+partitions~\cite{knuth-generating-all-partitions}, and
+trees~\cite{knuth-generating-all-trees}, along with providing a
+history of the subject of combinatorial generation~\cite{knuth-history}.
+In some cases, many different algorithms exist to generate the same object.
+Indeed, in the case of permutations, Knuth notes that \inlinequote{almost
+as many algorithms have been
+published for unsorting as 
+sorting}~\cite[\pageNumber{1}]{knuth-generating-all-permutations}.
+Sedgewick performed a survey of all known permutation generation
+methods in 1977, when there were more than thirty known
+algorithms~\cite{sedgewick-permutation}.
+
+Generating the fundamental combinatorial patterns efficiently is an
+important problem, but it is also important to have efficient algorithms to
+generate specific subsets of these patterns. For example, a subset of the
+binary $n$-tuples known as necklaces have been used to classify certain DNA
+sequences~\cite{chen-necklaces}. A necklace of $n$
+beads of $k$ colours is an equivalence class of $n$-tuples under
+rotation, and efficient algorithms have been published to generate
+necklaces~\cite{ruskey-generating}. Furthermore, algorithms exist to
+generate restricted classes of necklace such as binary unlabelled
+necklaces~\cite{cattell-fast}, fixed density
+necklaces~\cite{ruskey-efficient} and bracelets~\cite{sawada-generating}.
+We can generate alternating permutations~\cite{bauslaugh-alternating}
+and permutations with a specified number of inversions~\cite{effler-cat}.
+Generating binary trees has also been well studied: more than thirty
+algorithms exist to  accomplish this task~\cite{akl-generating}. Many more
+algorithms exist to generate
+classes of restricted tree, including free trees~\cite{wright-constant},
+rooted trees~\cite{beyer-constant},
+plane trees~\cite{nakano-efficient}, ordered
+trees~\cite{skarbek-generating},  non-regular trees~\cite{er-simple},
+$t$-ary trees~\cite{ruskey-generating-t-ary,trojanowski-ranking},
+2-3 trees~\cite{gupta-ranking}, AVL trees~\cite{li-ranking}
+and B-trees~\cite{gupta-ranking-B,belbaraka-on}.
+There are algorithms to generate formally specified
+languages~\cite{kemp-generating} and for more specific cases such as
+generalised Dyck languages~\cite{liebehenschel-lexicographical}. This list
+is far from exhaustive, and only a selection of the available algorithms
+has been mentioned here.
+
+The point of the previous paragraphs is to establish that it is considered
+important not only to have efficient generation algorithms for the basic
+combinatorial patterns, but also to be able to efficiently generate
+restricted classes of these basic patterns. We attend to both of these
+problems in this dissertation: we design the most efficient known
+algorithm to generate \emph{all} partitions, and also algorithms to
+generate a large class of restricted partition, for which no generation
+algorithm currently exists.
+
+\section{Thesis and Dissertation Overview}
+\label{sec-intro-thesis-and-dissertation-overview}
+To generate partitions efficiently we must encode these unordered
+collections of positive integers as an \emph{ordered} sum. For example,
+the ordered sums $1+1+2$, $1+2+1$ and $2+1+1$ all represent the same
+partition of $4$ but are unique when the order of the parts is taken into
+consideration. Such ordered sums are known as \scarequote{compositions},
+and we shall refer to compositions in which the summands are arranged in
+nondecreasing order (e.g.\ $1+1+2$) as \scarequote{ascending} compositions
+and those in which the summands are in nonincreasing order (e.g.\ $2+1+1$)
+as \scarequote{descending} compositions. Clearly, generating all ascending
+or descending compositions of $n$ will also provide us with all partitions
+of $n$. Thus, we shall speak of encoding partitions as ascending or
+descending compositions.
+
+One goal of this dissertation is to demonstrate that it is fundamentally
+easier to generate all ascending compositions than it is to generate all
+descending compositions. This is an important result because all known
+algorithms to generate partitions in lexicographic order actually generate
+\emph{descending compositions}. We have seen that partitions are a
+foundational mathematical concept used to model a wide variety of natural
+processes and that generation algorithms are a valuable tool in the
+process of accumulating reliable knowledge. An increase in the efficiency
+of generation algorithms widens the range of the problems they may be
+applied to, and the theoretical insights gained by the detailed study of
+ascending and descending compositions deepens our knowledge of partitions
+themselves.
+
+There is currently a noticeable lack of efficient algorithms to generate
+classes of restricted partition. Ad hoc methods exist to generate
+partitions with a limited set of restrictions, but no unified approach to
+the problem has been presented. By encoding partitions as ascending
+compositions, however, we open up the possibility of efficiently
+generating a wide variety of restricted partition. In this dissertation we
+develop a coherent theoretical framework within which we can concisely
+specify and efficiently generate partitions with a flexible class of
+restriction imposed on the relationship between parts. We call 
+partitions defined within this framework \scarequote{interpart
+restricted compositions} and we provide a simple means of enumerating these
+partitions and several algorithms to efficiently generate them.
+
+These are the high-level aims of this dissertation: to demonstrate that 
+generating all ascending compositions of $n$ is less computationally 
+intensive than generating all
+descending compositions of $n$, and to provide a useful theoretical
+framework for defining classes of restricted partition. In the interest of
+rigour we
+shall be defending a particular thesis in the dissertation.
+We now state this thesis and make our specific claims more precisely.
+
+\subsection{Thesis}
+The thesis defended in this dissertation is the conjunction
+of the following subtheses.  We discuss each of these in turn
+and refer to the sections of the dissertation where the most pertinent
+evidence supporting each claim is assembled. 
+\newpage
+\begin{subthesis}
+Important classes of restricted partition can be expressed
+concisely by a function $\interrfType$.
+\end{subthesis}
+\begin{discussion}
+ In \chapterRef{cha-irc} we develop the theory
+of interpart restricted compositions, a framework within which we
+can describe classes of restricted partition using an integer function
+$\interrfType$. Combinatorially important classes of restricted partition
+can be concisely described within this framework. For example, the
+partitions into distinct parts are defined by the function $\interrf(x) =
+x + 1$; the Rogers-Ramanujan partitions by $\interrf(x) = x + 2$; and the
+\Gollnitz-Gordon partitions by $\interrf(x) = x + 2 +  \iverson{x\mbox{
+even}}$. The theory of interpart restricted compositions is fully
+developed and exemplified in \sectionRef{sec-irc-an-algorithmic-framework}.
+\end{discussion}
+
+\begin{subthesis}
+It is possible to define an efficient algorithm to enumerate
+partitions with restrictions expressed by such a function. 
+\end{subthesis}
+\begin{discussion}
+In \sectionRef{sec-irc-enumeration} we develop
+a general purpose recurrence equation to enumerate interpart restricted
+compositions for any instance of the restriction function. We then
+define a dynamic programming enumeration algorithm that computes the
+number of interpart restricted compositions for all positive integers $n
+\leq N$ in $\bigoh{N^2}$ time and space. 
+\end{discussion}
+
+
+\begin{subthesis}
+It is possible to efficiently generate all restricted partitions
+where the corresponding restriction function is nondecreasing.
+\end{subthesis}
+\begin{discussion}
+In \chapterRef{cha-girc} we develop algorithms
+to generate all interpart restricted compositions of $n$ for any
+nondecreasing instance of the restriction function. In
+\sectionRef{sec-girc-recursive-algorithm} we define a recursive algorithm;
+in \sectionRef{sec-girc-succession-rule} we define an abstract succession
+rule for interpart restricted compositions and implement it as an
+iterative generation algorithm; and in
+\sectionRef{sec-girc-accelerated-algorithm} we develop some auxiliary
+theory and use this to improve the performance of the direct succession
+rule. For each of the algorithms defined we prove its correctness
+and prove that it has the required constant amortised time property. 
+\end{discussion}
+
+
+\begin{subthesis}
+It is possible to define algorithms to generate ascending
+compositions that are more efficient than the most efficient
+known commensurable algorithms to generate descending compositions.
+\end{subthesis}
+\begin{discussion}
+In \chapterRef{cha-gap} we systematically
+compare the most efficient known algorithms to generate the unrestricted
+partitions of $n$ with concrete instantiations of the algorithms we
+developed in \chapterRef{cha-girc}. In each case, the existing algorithms
+encode partitions as \emph{descending} compositions (see
+\sectionRef{sec-litrev-compositions-and-partitions-encoding-partitions}
+for a discussion of encoding and descending compositions) because of the
+current convention of concretely defining a partition as a descending
+composition. We trace the origins of this convention in
+\sectionRef{sec-litrev-compositions-and-partitions-partitions}. The
+algorithms we describe all generate \emph{ascending} compositions, which
+encode unordered partitions with equal validity. In
+\sectionRef{sec-gap-recursive-algorithms-comparison} we compare Ruskey's
+recursive descending composition
+generator~\cite[\sectionNumber{4.8}]{ruskey-combinatorial} with our
+commensurable ascending composition generator. In
+\sectionRef{sec-gap-succession-rules-comparison} we compare direct
+implementations of the succession rules for ascending and descending
+compositions. Finally, in \sectionRef{sec-gap-accelerated-algorithms} we
+compare the most efficient examples of ascending and descending composition
+generation algorithms (our accelerated algorithm and 
+\twoAuthor{Zoghbi}{\Stojmenovic}'s algorithm~\cite{zoghbi-fast}
+respectively). In each case
+our ascending composition generation algorithm is significantly more
+efficient, as is demonstrated in
+\sectionRef{sec-gap-accelerated-algorithms-comparison}.
+\end{discussion}
+
+
+\subsection{Dissertation Overview}
+\chapterRef{cha-litrev} serves to establish the background for the results
+we shall derive by examining the basic ideas of combinatorial generation
+and  
+reviewing all known partition and composition generation algorithms.
+\chapterRef{cha-irc} begins the process of defending our thesis by
+introducing and exemplifying interpart restricted compositions and
+establishing some fundamental results. \chapterRef{cha-girc} proceeds by
+developing, analysing and  proving the correctness of  three algorithms
+to generate interpart restricted compositions: a recursive algorithm, a
+succession-rule and an \scarequote{accelerated} generation algorithm.
+\chapterRef{cha-gap} proceeds by comparing the most efficient known
+examples of descending composition generation algorithms with concrete
+instances of the algorithms developed in \chapterRef{cha-girc}.
+\chapterRef{cha-cfw} concludes this dissertation by defending the above
+thesis and outlining some possibilities for future work.
+
+\iffullcompile\else
+    \bibliographystyle{alpha}
+    \bibliography{../thesis}
+    \end{document}
+\fi

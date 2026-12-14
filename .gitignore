@@ -1,0 +1,17 @@
+# LaTeX build outputs
+*.aux
+*.log
+*.dvi
+*.ps
+*.pdf
+*.bbl
+*.blg
+*.toc
+*.lof
+*.lot
+*.loa
+*.idx
+*.ilg
+*.ind
+*.out
+*~

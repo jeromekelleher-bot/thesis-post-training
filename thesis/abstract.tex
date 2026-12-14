@@ -1,0 +1,42 @@
+% set the full compilation for the top level document.
+\providecommand{\setfullcompile}{\newif \iffullcompile \fullcompilefalse}
+\setfullcompile
+
+
+\iffullcompile\else
+    \documentclass[a4paper,12pt]{report}
+
+% We want one-and-a-half spacing for UCC requirements.
+\usepackage{setspace}
+\onehalfspacing
+
+    \begin{document}
+    \begin{abstract}   
+
+\fi
+Existing algorithms to generate all partitions of $n$ 
+(unordered collections of positive integers whose sum is $n$) in
+lexicographic order encode partitions as \emph{descending} compositions
+(sequences of positive integers $d_1 \geq \dots \geq d_k$ such that $d_1 +
+\dots + d_k = n$). We develop algorithms using the alternative encoding,
+\emph{ascending} compositions (sequences of
+positive integers $a_1 \leq \dots \leq a_k$ such that $a_1 + \dots + a_k =
+n$). By encoding partitions as ascending
+compositions we significantly improve on the efficiency and generality of
+existing partition generation techniques. The new algorithms are compared
+with their descending composition counterparts by an extensive theoretical
+and empirical analysis. In each case the ascending composition encoding
+leads to a significantly more efficient (yet simpler) algorithm. Using
+ascending compositions to encode partitions also allows us to define
+efficient algorithms to generate a wide variety of restricted partition.
+We develop a theoretical framework that concisely defines
+important classes of restricted partition (e.g.\ Rogers-Ramanujan
+and G\"ollnitz-Gordon partitions) using an integer function. We develop
+efficient generation and enumeration algorithms in which the required
+restriction is specified by supplying the relevant function as a parameter.
+
+
+\iffullcompile\else
+    \end{abstract}
+    \end{document}
+\fi

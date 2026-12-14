@@ -1,0 +1,379 @@
+% This command is deliberately empty --- reuse each time we have 
+% a table of figure caption to summarise
+\newcommand{\thisCaptionSummary}[0]{}
+
+% Sequence of  values, and corresponding extended sum:
+\newcommand{\sequence}[3][1]{\ensuremath{#2_{#1}\dots #2_{#3}}}
+\newcommand{\twoPartSequence}[2]
+   {\ensuremath{\langle#1\rangle\langle#2\rangle}}
+\newcommand{\singletonSequence}[1]{%
+   {\ensuremath{\langle#1\rangle}}}
+
+
+\newcommand{\longsum}[3][1]{\ensuremath{#2_{#1} + \dots + #2_{#3}}}
+\newcommand{\append}[0]{\ensuremath{DEPRECATED}}
+\newcommand{\prepend}[0]{\ensuremath{\cdot}}
+\newcommand{\concatenate}[0]{} %\ensuremath{\oplus}}
+\newcommand{\emptySequence}[0]{\ensuremath{\epsilon}}
+
+% Restriction function:
+\newcommand{\interrf}[0]{\ensuremath{\sigma}}
+
+% Functions:
+% Interpart restricted compositions
+\newcommand{\sirc}[0]{\ensuremath{\mathcal{C}_\interrf}}
+\newcommand{\nirc}[0]{\ensuremath{C_\interrf}}
+\newcommand{\nirci}[0]{\ensuremath{C_{\interrf}^{*}}}
+% Terminal and nonterminal interpart restricted compositions.
+\newcommand{\ntirc}[0]{\ensuremath{T_\interrf}}
+\newcommand{\stirc}[0]{\ensuremath{\mathcal{T}_\interrf}}
+\newcommand{\nnirc}[0]{\ensuremath{N_\interrf}}
+\newcommand{\snirc}[0]{\ensuremath{\mathcal{N}_\interrf}}
+
+\newcommand{\lexmin}[0]{\ensuremath{\mathrm{M}_\interrf}}
+\newcommand{\lexsucc}[0]{\ensuremath{\mathrm{S}_\interrf}}
+
+% functions for Ascending compositions
+\newcommand{\sac}[0]{\ensuremath{\mathcal{A}}}
+\newcommand{\nac}[0]{\ensuremath{A}}
+\newcommand{\lexminA}[0]{\ensuremath{\mathrm{M}_\mathcal{A}}}
+\newcommand{\lexsuccA}[0]{\ensuremath{\mathrm{S}_\mathcal{A}}}
+
+\newcommand{\ntac}[0]{\ensuremath{T_\mathcal{A}}}
+\newcommand{\stac}[0]{\ensuremath{\mathcal{T_A}}}
+\newcommand{\nnac}[0]{\ensuremath{N_\mathcal{A}}}
+\newcommand{\snac}[0]{\ensuremath{\mathcal{N_A}}}
+
+\newcommand{\sdc}[0]{\ensuremath{\mathcal{D}}}
+\newcommand{\ndc}[0]{\ensuremath{D}}
+\newcommand{\sdcf}[0]{\ensuremath{\mathcal{D}^*}}
+\newcommand{\ndcf}[0]{\ensuremath{D^*}}
+\newcommand{\lexsuccD}[0]{\ensuremath{\mathrm{S}_\mathcal{D}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Partition functions
+% Total number of partitions
+\newcommand{\nump}[0]{\ensuremath{p}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Miscellaneous maths functions
+\newcommand{\positiveIntegers}[0]{\ensuremath{\mathbb{Z}^{+}}}
+\newcommand{\nonnegativeIntegers}[0]{\ensuremath{\mathbb{Z}^{*}}}
+\newcommand{\integers}[0]{\ensuremath{\mathbb{Z}}}
+\newcommand{\setOfOneToN}[0]{\ensuremath{\{1,\dots, n\}}}
+\newcommand{\setOfAllSequences}[0]{\ensuremath{\mathcal{S}}}
+\newcommand{\zeroAndOne}[0]{\ensuremath{\{0, 1\}}}
+
+\newcommand{\arbitraryLogicalStatement}[0]{\mathbf{s}}
+\newcommand{\arbitrarySet}[0]{\mathfrak{\mathcal{A}}}
+
+\newcommand{\iverson}[1]{\ensuremath{[#1]}}
+\newcommand{\lexless}[0]{\ensuremath{\prec}}
+\newcommand{\congruent}[2]{\ensuremath{\equiv #1\pmod{#2}}}
+\newcommand{\cardinality}[1]{\ensuremath{|#1|}}
+\newcommand{\suchthat}[0]{\ensuremath{\mid}}
+\newcommand{\floor}[1]{\ensuremath{\lfloor #1 \rfloor}}
+\newcommand{\ceiling}[1]{\ensuremath{\lceil #1 \rceil}}
+\newcommand{\equivalent}[0]{\iff}
+
+% Kemp's regular language
+\newcommand{\lang}{\ensuremath{\mathcal{L}}}
+
+% For proofs by induction.
+\newenvironment{basecase}[1]{\paragraph{Base case: #1.}}{}
+\newenvironment{inductivecase}{\paragraph{Induction step:}}{}
+
+% Delcare a functions type. #1 is the name of the function,
+% #2 is it's domain and #3 the range. This assumes a single 
+% input parameter
+\newcommand{\functionDefinition}[3]{\ensuremath{#1:#2\rightarrow#3}}
+\newcommand{\functionDefinitionTwo}[4]{%
+    \ensuremath{#1:#2\rightarrow#3\rightarrow#4}}
+
+% Definition for the Restriction function
+\newcommand{\interrfType}{\functionDefinition{\interrf}{\positiveIntegers}
+    {\positiveIntegers}}
+
+% Stacked sum with 2 conditions. 
+\newcommand{\stacksum}[3]{\sum_{\substack{#1\\#2}}#3}
+
+% Macros for sytematising page and chapter references
+\newcommand{\pageNumber}[1]{p.#1}
+\newcommand{\chapterNumber}[1]{ch.#1}
+\newcommand{\sectionNumber}[1]{\S#1}
+\newcommand{\exerciseNumber}[1]{ex.#1}
+\newcommand{\volumeNumber}[1]{Vol.#1}
+\newcommand{\majorSectionNumber}[1]{Sec.#1}
+\newcommand{\sequenceNumber}[1]{Seq.#1}
+
+% Macros for systematising cross references.
+\newcommand{\chapterRef}[1]{Chapter~\ref{#1}}
+\newcommand{\pageRef}[1]{page~\pageref{#1}}
+\newcommand{\sectionRef}[1]{Section~\ref{#1}}
+\newcommand{\figureRef}[1]{Figure~\ref{#1}}
+\newcommand{\subfigureRef}[2]{Figure~\ref{#1}(#2)}
+\newcommand{\tableRef}[1]{Table~\ref{#1}}
+\newcommand{\equationRef}[1]{\eqref{#1}} 
+\newcommand{\lemmaRef}[1]{Lemma~\ref{#1}}
+\newcommand{\theoremRef}[1]{Theorem~\ref{#1}}
+\newcommand{\corollaryRef}[1]{Corollary~\ref{#1}}
+\newcommand{\definitionRef}[1]{Definition~\ref{#1}}
+\newcommand{\algorithmRef}[1]{Algorithm~\ref{#1}}
+\newcommand{\propositionRef}[1]{Proposition~\ref{#1}}
+
+\newcommand{\etal}{et al.}
+\newcommand{\etc}{etc.}
+\newcommand{\ie}{i.\e.}
+
+\newcommand{\twoAuthor}[2]{#1 \& #2}
+\newcommand{\threeAuthor}[3]{#1, #2 \& #3}
+
+% Sytematise quoting and quotations
+\newcommand{\scarequote}[1]{`#1'}
+\newcommand{\inlinequote}[1]{``#1"}
+% Quotes within a quotes
+\newcommand{\secondLevelQuote}[1]{`#1'}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Box diagram macros
+\newcommand{\boxDiagramUnitlength}[0]{6mm}
+\newcommand{\boxDiagramLinethickness}[0]{0.2mm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Algorithm analysis functions
+\newcommand{\bigoh}[1]{\ensuremath{O(#1)}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Theorem and theorem-like environments
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{corollary}{Corollary}[chapter]
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+\newtheorem{subthesis}{Subthesis}
+
+\newenvironment{discussion}[0]{\noindent\emph{Discussion.}}{}
+\newenvironment{defence}[0]{\noindent\emph{Defence.}}{}
+
+% Tilings corresponding to compositions of 4.
+\newcommand{\tiling}[3]{%
+\setlength{\unitlength}{4mm}
+\begin{picture}(4,1)(0,0.15)
+\put(0,0){\line(1,0){4}}
+\put(0,1){\line(1,0){4}}
+\put(0,0){\line(0,1){1}}
+\put(4,0){\line(0,1){1}}
+\put(1,0){\line(0,1){#1}}
+\put(2,0){\line(0,1){#2}}
+\put(3,0){\line(0,1){#3}}
+\end{picture}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Algorithm stuff.
+
+\newcommand{\ahfmt}[1]{\textsc{#1}}
+
+\newcommand{\tabulateHandle}[1]{\tabulate(\ensuremath{#1})}
+\newcommand{\tabulate}{\ahfmt{Tabulate\ensuremath{_\interrf}}}
+
+\newcommand{\lexMinHandle}[1]{\lexMin(\ensuremath{#1})} 
+\newcommand{\lexMin}{\ahfmt{LexMin\ensuremath{_\interrf}}}
+
+\newcommand{\lexMinPrimeHandle}[1]{\lexMinPrime(\ensuremath{#1})}
+\newcommand{\lexMinPrime}{\ahfmt{LexMin\ensuremath{_{\interrf}'}}}
+     
+\newcommand{\ruleGenHandle}[1]{\ruleGen(\ensuremath{#1})} 
+\newcommand{\accelGenHandle}[1]{\accelGen(\ensuremath{#1})}
+\newcommand{\recGenHandle}[1]{\recGen(\ensuremath{#1})}
+ 
+\newcommand{\recGen}[0]{\ahfmt{RecGen\ensuremath{_\interrf}}}
+\newcommand{\ruleGen}[0]{\ahfmt{RuleGen\ensuremath{_\interrf}}}
+\newcommand{\accelGen}[0]{\ahfmt{AccelGen\ensuremath{_\interrf}}}
+
+\newcommand{\recAscHandle}[1]{\recAsc(\ensuremath{#1})}
+\newcommand{\recDescHandle}[1]{\recDesc(\ensuremath{#1})}
+\newcommand{\ruleAscHandle}[1]{\ruleAsc(\ensuremath{#1})}
+\newcommand{\ruleDescHandle}[1]{\ruleDesc(\ensuremath{#1})}
+\newcommand{\accelAscHandle}[1]{\accelAsc(\ensuremath{#1})}
+\newcommand{\accelDescHandle}[1]{\accelDesc(\ensuremath{#1})}
+
+\newcommand{\recAsc}[0]{\ahfmt{RecAsc}}
+\newcommand{\recDesc}[0]{\ahfmt{RecDesc}}
+\newcommand{\ruleAsc}[0]{\ahfmt{RuleAsc}}
+\newcommand{\ruleDesc}[0]{\ahfmt{RuleDesc}}
+\newcommand{\accelAsc}[0]{\ahfmt{AccelAsc}}
+\newcommand{\accelDesc}[0]{\ahfmt{AccelDesc}}
+
+% Functions to represent the total runtime and number of 
+% invocations of a given algorithm.
+% total reads and writes.
+\newcommand{\trs}[1]{\ensuremath{R_{{A\ref{#1}}}}}
+\newcommand{\tws}[1]{\ensuremath{W_{{A\ref{#1}}}}}
+
+% Total number of invocations of an algorithm
+\newcommand{\ti}[1]{\ensuremath{I_{{A\ref{#1}}}}}
+\newcommand{\ai}[1]{\ensuremath{\bar I_{{A\ref{#1}}}}}
+
+% the number of times a given line in an algorithm is executed.
+\newcommand{\freq}[1]{\ensuremath{t_{\ref{#1}}}}
+
+\newcommand{\ert}[1]{\ensuremath{E_{\ref{#1}}}}
+\newcommand{\visit}[0]{\ensuremath{\mathbf{visit}}}   
+\newcommand{\return}[0]{\ensuremath{\mathbf{return}}}  
+
+% Stuff for array state diagrams.
+\newcommand{\ksymbol}[0]{\ensuremath{\triangledown}}
+\newcommand{\nullsymbol}[0]{\ensuremath{\varnothing}}
+\newcommand{\arrayentrywidth}[0]{5mm}
+\newcommand{\arraystatenum}[1]{\ensuremath{\mathfrak{s}_{#1}}}
+
+\newcommand{\arrayStateDiagramKey}{Indices marked with the
+$\ksymbol$ symbol are the indices in which a value is assigned to change
+the state of the array, and array segments outlined in bold are the
+portions that  are visited.}
+
+% Stuff for read and write tapes
+\newcommand{\readwriteformat}[1]{\textbf{\small{#1}}}
+\newcommand{\algformat}[1]{\emph{#1}}
+
+% For box diagrams
+\newcommand{\deltaX}{.30} % x difference for 1 digit number
+\newcommand{\deltaXtwo}{.15} % Two digit numbers
+\newcommand{\deltaY}{.25}
+\newcommand{\yposition}{0\deltaY}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Shorthands for Lemmas and proofs that follow a set form
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Lemmas where we prove the frequency of a given given line.
+% #1 = the label for the algorithm.
+% #2 = the label for the line in question
+% #3 = the arguments
+% #4 = the actual value: We get t_{#1-#2}(#3) = #4
+\newenvironment{lineFrequencyLemma}[4]
+{\begin{lemma}\label{lem-freq-#1-#2} %
+The number of times line~\ref{#1-#2} is %
+executed during the execution of %
+\algorithmRef{#1} is given by \ensuremath{\freq{#1-#2}(#3) = #4}.
+\end{lemma}
+\begin{proof}}
+{\end{proof}}
+
+% #1 = the label for the algorithm.
+% #2 = the label for the line 1
+% #3 = the label for the line 1
+% #4 = the arguments
+% #5 = the actual value
+% We get t_{#1-#2}(#4) + t_{#1-#3}(#4) = #5
+\newenvironment{twoLineFrequencyLemma}[5]
+{\begin{lemma}\label{lem-freq-#1-#2+freq-#1-#3} %
+The number of times line~\ref{#1-#2} is %
+executed during the execution of %
+\algorithmRef{#1} is given by 
+\ensuremath{\freq{#1-#2}(#4)  + \freq{#1-#3}(#4) = #5}.
+\end{lemma}
+\begin{proof}}
+{\end{proof}}
+
+% Total Read operations theorems.
+% #1 = the set to be generated
+% #2 = the label for the algorithm.
+% #3 = arguments
+% #3 = total reads
+\newenvironment{totalReadsTheorem}[4][\sirc(n,m)]
+{\begin{theorem}\label{the-trs-#2}
+\algorithmRef{#2} requires \ensuremath{\trs{#2}(#3) = #4} read
+operations to generate the set \ensuremath{#1}.
+\end{theorem}
+\begin{proof}}
+{\end{proof}}
+
+% Total Write operations theorems.
+% #1 = the set to be generated
+% #2 = the label for the algorithm.
+% #3 = arguments
+% #4 = total writes
+\newenvironment{totalWritesTheorem}[4][\sirc(n,m)]
+{\begin{theorem}\label{the-tws-#2}
+\algorithmRef{#2} requires \ensuremath{\tws{#2}(#3) = #4}
+write operations to generate the set \ensuremath{#1}, excluding
+initialisation.
+\end{theorem}
+\begin{proof}}
+{\end{proof}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% External file input
+\newcommand{\inputGraphicsFile}[1]{%
+\iffullcompile
+    \input{graphics/#1}
+\else
+    \input{../graphics/#1}
+\fi
+}
+
+\newcommand{\inputDataTable}[1]{%
+\iffullcompile
+    \input{./#1.tex}
+\else
+    \input{../#1.tex}
+\fi
+}
+
+\newcommand{\inputArrayStateDiagram}[1]{%
+\iffullcompile
+    \input{./arraystates/#1.tex}
+\else
+    \input{../arraystates/#1.tex}
+\fi
+}
+\newcommand{\inputAlgorithmTrace}[1]{%
+\iffullcompile
+    \input{./graphics/algorithm-traces/#1.tex}
+\else
+    \input{../graphics/algorithm-traces/#1.tex}
+\fi
+}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Awkward names
+\newcommand{\Narayana}[0]{N\={a}r\={a}ya\d{n}a}
+\newcommand{\Gollnitz}[0]{G{\"o}llnitz}
+\newcommand{\BousquetMelou}[0]{Bousquet-M{\'e}lou}
+\newcommand{\Bjorner}[0]{Bj{\"o}rner}
+\newcommand{\Stojmenovic}[0]{Stojmenovi\'c}
+\newcommand{\FaadiBruno}[0]{F{\`a}a Di Bruno}
+\newcommand{\Odlyzko}{Odlyzko}
+\newcommand{\Martinez}{Mart\'inez}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Formatting commands for tables
+\newcommand{\headerFormat}[1]{\emph{#1}}
+% Right and left aligned proportional width
+\newcolumntype{R}{>{\raggedleft}X}
+\newcolumntype{L}{>{\raggedright}X}
+
+% Format a program element, ie 'System.out'
+\newcommand{\programFormat}[1]{\texttt{#1}}
+
+% Formats a program listing into a minipage. 
+% #1 is the width of the environment, and #2 is the 
+% required title
+\newenvironment{minipagealg}[2]
+    {        
+        \begin{tabular}[t]{@{}l@{}}
+        \hline 
+        #2 \\
+        \hline  
+        \\ [-4mm]        
+        \begin{minipage}[t]{#1} 
+        \begin{algorithmic}
+    }
+    {
+        \end{algorithmic}       
+        \end{minipage} \\
+        \end{tabular}        
+    }

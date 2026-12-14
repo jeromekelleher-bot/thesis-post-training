@@ -1,0 +1,103 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% TOP LEVEL MASTER FILE.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% set the full compilation flag for chapter tex files.
+\newcommand{\setfullcompile}{\newif \iffullcompile \fullcompiletrue}
+\setfullcompile
+
+\input{header.tex}
+\input{includes.tex}
+\input{definitions.tex}
+
+\begin{document}
+% Set the page numbers to Roman for the front material
+\begin{titlepage}
+\vspace*{2cm}
+\begin{center}
+{\LARGE\textbf{Encoding Partitions As Ascending Compositions}} \\ [2em]
+
+A thesis submitted to the National University of Ireland \\
+in accordance with the requirements of the degree of  \\
+Doctor of Philosophy in the Faculty of Science. 
+\\ [8em]
+{\large\textbf{Jerome Kelleher}} \\
+Department of Computer Science \\
+University College Cork \\
+December 2005 \\ [2cm]
+\begin{tabular}{rl}
+\textbf{Research Supervisor} & Dr.\@ Barry O'Sullivan \\
+\textbf{Head of Department} & Professor Gregory M. Provan \\
+\end{tabular}
+
+\end{center}
+\end{titlepage}
+
+
+\renewcommand{\thepage}{\roman{page}}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%         Abstract       %%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+\input{abstract.tex}
+\end{abstract}
+
+
+\section*{Declaration}
+This dissertation is submitted to University College Cork,
+ in accordance with the requirements for the degree of Doctor of Philosophy
+ in the Faculty of Science.
+The research and thesis presented in this dissertation are entirely
+my own
+ work and have not been submitted to any other university or higher education
+ institution, or for any other academic award in this university.
+Where use has been made of other people's work, it has been fully
+ acknowledged and referenced.
+
+\vspace{2em} \noindent \rule[0in]{3in}{.001in}
+\noindent \\
+Jerome Kelleher \\
+December 2005 
+ \clearpage
+ 
+\section*{Acknowledgements}
+Firstly, I would like to thank my supervisor, Dr.\@ Barry
+O'Sullivan. His patience, hard work and attention to detail were of
+incalculable benefit to this research, especially with respect to the
+mathematical content. I would also like to thank Enterprise Ireland for
+generously supporting this research under their Basic Research Grant Scheme
+(Grant Number SC/02/289). Thanks also to Derek Bridge and Anne Marie
+Kelleher, whose meticulous reading and well-founded criticism greatly
+improved this dissertation. Finally, I would like to apologise to my family and 
+friends for the absences enforced by this work, and thank them for their 
+support and understanding.
+
+%%%%%%%%%%%%%%%%%%%%%%%% Table of Contents, etc. %%%%%%%%%%%%%%%%%%%%%%%
+\tableofcontents
+\listoffigures
+\listoftables
+\listofalgorithms
+\clearpage
+
+%%%%%%%%%%%%%%%%%%%%%%%         Chapters        %%%%%%%%%%%%%%%%%%%%%
+
+% Set the page numbering back to arabic, and set the pagenumber to 1
+\renewcommand{\thepage}{\arabic{page}}
+\setcounter{page}{1}
+
+\input{intro/intro.tex}
+\input{litrev/litrev.tex}
+\input{irc/irc.tex}
+\input{girc/girc.tex}
+\input{gap/gap.tex}
+\input{cfw/cfw.tex}
+
+%%%%%%%%%%%%%%%%%%%%%%%       Bibliography     %%%%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{alpha}
+%\bibliographystyle{plain}
+\bibliography{thesis}
+
+
+\end{document}          

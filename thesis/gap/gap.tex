@@ -1,0 +1,3198 @@
+% set the full compilation for the top level document.
+\providecommand{\setfullcompile}{\newif \iffullcompile \fullcompilefalse}
+\setfullcompile
+
+% If we are compiling the entire thesis skip this part; otherwise
+% declare the documentclass and continue.
+\iffullcompile\else
+    \input{../header.tex}
+    \input{../includes.tex}
+    \input{../definitions.tex}
+    % List of the used labels from previous chapters
+    
+  
+    \newlabel{sec-girc-recursive-algorithm}{{4.2}{66}}
+    \newlabel{def-sirc}{{3.3}{39}}
+    \newlabel{def-nirc}{{3.4}{39}}   
+    \newlabel{eqn-lexmin}{{4.3}{-1}}
+    \newlabel{eqn-lexsucc}{{4.4}{-1}}
+    \newlabel{the-lexmin}{{4.4}{100}}
+    \newlabel{the-lexsucc}{{4.5}{100}}
+    \newlabel{eqn-nirc-sum}{{2.7}{21}}
+    \newlabel{the-tac}{{1.9}{122}}
+
+    \newlabel{the-rec-gen-correctness}{{4.7}{5}}
+    \newlabel{the-alg-rule-gen-correctness}{{1}{1}}
+    
+    % Normalised labels.
+    \newlabel{sec-girc-recursive-algorithm}{{4.2}{66}}
+    \newlabel{sec-litrev-unrestricted-generators}{{2.3.3}{00}}
+    \newlabel{alg-rec-gen-succession-rule}{{4.3.1}{1}}     
+   
+\newlabel{sec-girc-accelerated-algorithm-basic-principle}{{4.4.1}{1}}
+\newlabel{sec-girc-accelerated-algorithm-quantitative-analysis}{{4.4.3}{1}}
+    \newlabel{sec-girc-accelerated-algorithm}{{4.4}{100}}
+ 
+\newlabel{alg-rec-gen-description-and-correctness}{{4.3.2}
+}
+\newlabel{sec-litrev-generating-compositions-and-partitions-%
+unrestricted-generators}{{2.3.3}{1}}
+    
+    \newlabel{sec-irc-enumeration-recurrence}{{2.3.2}{1}}
+    \newlabel{the-recursive-generate-correctness}{{4.1}{1}}
+    \newlabel{the-alg-iterative-generate-correctness}{{4.7}{1}}
+    \newlabel{cha-irc}{{3}{1}}
+    \newlabel{cha-intro}{{1}{1}}
+    \newlabel{cha-litrev}{{2}{1}}
+   
+    \newlabel{alg-rec-gen}{{4.1}{1}}
+    \newlabel{alg-lexmin}{{4.2}{1}}
+    \newlabel{alg-rule-gen}{{4.3}{1}}
+    \newlabel{alg-accel-gen}{{4.5}{1}}
+    \setcounter{chapter}{4}
+    \begin{document}
+    \tableofcontents
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Generating All Partitions}  \label{cha-gap}
+A fundamental choice that must be made in developing any combinatorial
+generation algorithm is that of the encoding we use to represent the
+objects of interest. Using a poor encoding will inevitably lead to
+inefficient generation algorithms. All existing partition generation
+techniques implicitly encode partitions as descending compositions; in this
+chapter we investigate the alternative of encoding partitions as ascending
+compositions. Fundamentally, then, we are comparing algorithms to generate
+ascending and descending compositions; we demonstrate that ascending
+compositions can be generated more efficiently, and are therefore a more
+appropriate encoding for partitions.
+
+The chapter proceeds as follows. In \sectionRef{sec-gap-preliminaries} we
+discuss notational conventions and the methodology adopted in our
+analyses. \sectionRef{sec-gap-recursive-algorithms} then begins the
+comparison of ascending and descending composition generation methods by
+directly comparing two recursive algorithms.
+\sectionRef{sec-gap-succession-rules}
+makes a more abstract comparison of ascending and descending composition
+generation by comparing the relevant succession rules, and analysing the
+total computational cost implied by a direct implementation of these
+rules. In \sectionRef{sec-gap-accelerated-algorithms} we  compare the
+most efficient known algorithms to generate ascending and descending
+compositions, from both a theoretical complexity and practical efficiency
+point of view. We then conclude the chapter in
+\sectionRef{sec-gap-summary} by reviewing the evidence assembled in
+the chapter, and drawing our conclusions based on this.
+
+\section{Preliminaries}\label{sec-gap-preliminaries}
+The differences between ascending and descending compositions can be
+rather subtle, and so we require some carefully chosen notation to
+maintain clarity. Mainly, we distinguish between quantities referring
+to ascending and descending compositions by using either an upper or
+lowercase \scarequote{a} or  \scarequote{d} in the obvious way. For
+instance, whenever we use the notation $\sequence{d}{k}$ it is understood
+that we are referring to a sequence in which the parts are in descending
+order. It is
+useful to have formal definitions of the concepts involved, and we shall
+begin by defining precisely what is meant by an \scarequote{ascending
+composition,} and develop some notation in terms of these objects.
+
+\begin{definition}[Ascending Composition]\label{def-ascending-composition}
+A sequence of positive integers $\sequence{a}{k}$ is an
+\emph{ascending composition}
+of the positive integer $n$ if $\longsum{a}{k} = n$ and $a_1 \leq \dots
+\leq a_k$. 
+\end{definition}
+Using this definition we can now define some useful notation that allows
+us to discuss sets of ascending compositions and the cardinalities of
+those sets (i.e.\ enumeration functions).
+\begin{definition}[Set and Enumeration Functions]
+\label{def-ascending-composition-functions}
+Let $\sac(n)$ be the set of all ascending compositions of $n$ for some $n
+\geq 1$, and let  $\sac(n, m) \subseteq \sac(n)$ be defined for $1\leq m
+\leq n$ as $\sac(n, m) = \{\sequence{a}{k}\suchthat \sequence{a}{k} \in
+\sac(n)$ and $a_1 \geq m\}$. Also, let $\nac(n) = \cardinality{\sac(n)}$ 
+and $\nac(n, m) = \cardinality{\sac(n, m)}$.
+\end{definition}
+
+Thus, the set $\sac(n)$ contains all ascending compositions of $n$ and the set
+$\sac(n, m)$ contains all ascending compositions of $n$ where the first
+part is at least $m$. As an example, consider the set
+of ascending compositions of $5$:
+\begin{equation}\label{eqn-sac-5-example}
+\sac(5) = \{ 11111, 1112, 113, 122, 14, 23, 5 \}.
+\end{equation}
+As $\sac(n, m)$ is the set of all ascending compositions where the first
+part $\geq m$, we see that $\sac(5, 1) = \sac(5)$, as all
+ascending compositions of $n$ have first part at least $1$. Then, we see
+from the example above that $\sac(5,2) = \{23, 5\}$, and furthermore, that 
+$\sac(5,3) = \sac(5,4) = \sac(5,5) = \{5\}$. Thus, to continue the example
+with the enumeration functions, we see that $\nac(5) = \nac(5,1) = 7$,
+$\nac(5,2) = 2$ and $\nac(5,3) = \nac(5,4) = \nac(5,5) = 1$.
+
+As we are comparing algorithms to generate ascending compositions with
+existing algorithms to generate descending compositions we shall also
+define some similar functions in terms of descending compositions,
+although with some subtle and important differences.
+\begin{definition}[Descending
+Composition]\label{def-descending-composition}
+A sequence of positive integers $\sequence{d}{k}$ is a
+\emph{descending composition}
+of the positive integer $n$ if $\longsum{d}{k} = n$ and $d_1 \geq \dots
+\geq d_k$. 
+\end{definition}
+Analogous to \definitionRef{def-ascending-composition}, a descending
+composition is any sequence of positive integers whose sum is $n$ where
+the sequence elements are arranged in descending order. Again, we shall now
+define some set and enumeration functions in terms of these objects.
+\begin{definition}[Set and Enumeration Functions]
+\label{def-descending-composition-functions}
+Let $\sdc(n)$ be the set of all descending compositions of $n$ for some $n
+\geq 1$, and let  $\sdcf(n, m) \subseteq \sdc(n)$ be defined for $1\leq m
+\leq n$ as $\sdcf(n, m) = \{\sequence{d}{k}\suchthat \sequence{d}{k} \in
+\sdc(n)$ and $d_1 = m\}$. Also, let $\ndc(n) = \cardinality{\sdc(n)}$ 
+and $\ndcf(n) = \cardinality{\sdcf(n, m)}$.
+\end{definition}
+
+The set $\sdc(n)$ contains all descending compositions of $n$; as an
+example, consider the set $\sdc(5)$:
+\begin{equation}\label{eqn-sdc-5-example}
+\sdc(5) = \{11111, 2111, 221, 311, 32, 41, 5\}.
+\end{equation}
+Considering the examples of \equationRef{eqn-sac-5-example} and
+\equationRef{eqn-sdc-5-example} it is  easy to see that there is a
+one-to-one correspondence between the
+set $\sac(n)$ and $\sdc(n)$, and so we easily have $\nac(n) = \ndc(n)$ for
+all $n \geq 1$. There is, however, an unfortunate asymmetry between the
+two parameter recurrences used for ascending and descending compositions,
+which we have attempted to highlight using the notation\footnote{We
+require enumeration functions of this type for our analysis of Ruskey's
+algorithm~\cite[\sectionNumber{4.8}]{ruskey-combinatorial} in
+\sectionRef{sec-gap-recursive-algorithms-descending-compositions}}. The
+function
+$\sdcf(n, m)$ is defined as the set of descending compositions where the
+first part is \emph{exactly} $m$ (as opposed to the function $\sac(n, m)$
+which computes the set of ascending compositions of $n$ where the first
+part is \emph{at least} $m$). Thus, to take examples from
+\equationRef{eqn-sdc-5-example} above, we see that $\sdcf(5,1) =
+\{11111\}$, $\sdcf(5,2) = \{2111, 221\}$, $\sdcf(5,3) = \{311, 32\}$, and
+so on. Correspondingly, the enumeration function $\ndcf(n, m)$ returns the
+cardinality of these sets, and so we have $\ndcf(5,1) = 1$, $\ndcf(5,2) =
+2$, $\ndcf(5,3) = 2$, etc. As the function $\sdcf(n, m)$ computes the
+total number of descending compositions where the first part is exactly
+$m$ we can express the total number of descending compositions by summing
+over all possible values for the first part. Thus, we get the equation
+$\ndc(n) = \sum_{m = 1}^{n}\ndcf(n, m)$.
+
+Although ascending and descending compositions are in  one-to-one
+correspondence, there is at least one notable difference in the
+computational techniques defined in terms of the two classes of
+composition. In the functions  $\nac(n, m)$ and
+$\ndcf(n, m)$ we have defined above we restrict the value of the first
+part. Since the parts are arranged in ascending and descending order,
+respectively, we are effectively restricted the value of the
+\emph{smallest} part in ascending compositions and the \emph{largest} part
+in descending compositions. This
+difference is most noticeable in the recursive algorithms we shall study in
+\sectionRef{sec-gap-recursive-algorithms}.
+
+Both ascending and descending compositions are
+in correspondence with another class of combinatorial object,
+the \emph{partitions} of $n$. A partition of a positive integer $n$ is
+defined as any \emph{unordered} collection of positive integers whose sum
+is $n$. Then, since there is a unique way of writing any unordered collection
+in either ascending or descending order, there are one-to-one
+correspondences between the ascending compositions, descending compositions
+and the partitions of $n$. The function $\nump(n)$ is conventionally used
+to denote the number of partitions of
+$n$~\cite[\pageNumber{1}]{andrews-theory}; thus, we can see that $\nump(n)
+= \nac(n) = \ndc(n)$. In our analyses of the algorithms we
+investigate in this chapter our ultimate goal will be to express the
+quantities of interest in terms of the function $\nump(n)$, about which
+much is known. Thus, once we have a quantity which may be expressed in
+terms of $\nump(n)$ we shall immediately do so.
+
+Various other notations shall be utilised in the progress of this chapter.
+All of these notations are either well known or simple extensions of the
+notations used in previous chapters, and so we shall not unnecessarily
+complicate this discussion by introducing them all here.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Recursive Algorithms}\label{sec-gap-recursive-algorithms}
+In this section we examine recursive algorithms to generate
+ascending and descending compositions. Recursion is a popular
+technique in combinatorial generation as it leads to elegant
+and concise generation procedures~\cite{ruskey-combinatorial}. In
+\sectionRef{sec-gap-recursive-algorithms-ascending-compositions} we
+instantiate our recursive interpart restricted composition generator from
+\sectionRef{sec-girc-recursive-algorithm}, and analyse the resulting
+algorithm.  Then, in
+\sectionRef{sec-gap-recursive-algorithms-descending-compositions}
+we study Ruskey's descending composition 
+generator~\cite[\sectionNumber{4.8}]{ruskey-combinatorial}, and provide
+a new analysis of this algorithm. We  compare these
+algorithms in \sectionRef{sec-gap-recursive-algorithms-comparison} in
+terms of the total number of recursive invocations required to generate
+all $\nump(n)$ partitions of $n$.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Ascending Compositions}
+\label{sec-gap-recursive-algorithms-ascending-compositions}
+In \sectionRef{sec-girc-recursive-algorithm} we developed a recursive
+algorithm to generate interpart restricted compositions, \recGen.
+In this chapter we are interested in generating all
+unrestricted partitions of $n$, and  by suitably instantiating \recGen\ we
+easily obtain such an algorithm. In the interpart restricted
+compositions framework (\chapterRef{cha-irc}) we represent the unrestricted
+partitions using the identity function. Therefore, by replacing all
+instance of $\interrf(x)$ in \recGen\ with $x$ we obtain an ascending
+composition generator; the resulting algorithm is \recAsc\
+(\algorithmRef{alg-rec-asc}).
+
+\recAscHandle{n, m,k} generates all ascending compositions of $n$
+where the first part is at least $m$ in lexicographic order; thus, 
+invoking $\recAscHandle{6,2,1}$ will successively visit the compositions
+$222, 24, 33, 6$. To generate all ascending compositions (and hence all
+partitions) of a positive integer $n$ we invoke $\recAscHandle{n,1,1}$, as
+$1$ is the minimum value for the first part. The parameter $k$ is used
+recursively to assign values into the correct index, and the initial value
+represents the index of the first part in all
+of the compositions generated. We are assured of the correctness of the
+algorithm by \theoremRef{the-rec-gen-correctness}, where we
+verified the correctness of \algorithmRef{alg-rec-gen} by an
+inductive argument.
+
+The effect of the invocation $\recAscHandle{4,1,1}$ is given in 
+\figureRef{fig-recursive-ascending-compositions-arraystates}, where we see
+all states of the generation array the algorithm traverses in
+generating the ascending compositions of $4$. The state of the array
+changes each time we make a write operation $a_j\leftarrow x$ on
+lines~3 or~7. Since filling the array $a$ with the appropriate values is
+the essence of generation, we can get an intuitive grasp on how an
+algorithm operates by examining such diagrams.
+
+\begin{figure}
+\begin{center}
+\inputArrayStateDiagram{recursive-ascending-compositions}
+\end{center}
+\renewcommand{\thisCaptionSummary}[0]{Array state-transition diagram for
+the recursive ascending composition generation algorithm.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ \arrayStateDiagramKey
+\label{fig-recursive-ascending-compositions-arraystates}}
+\end{figure}
+
+
+\begin{algorithm}[t]
+\caption{$\recAscHandle{n,m,k}$}
+\begin{algorithmic}[1]
+\label{alg-rec-asc}
+\REQUIRE $1 \leq m \leq n$
+\STATE $x \leftarrow m$
+\WHILE {$2x \leq n$}
+    \STATE $a_k \leftarrow x$
+    \STATE $\recAscHandle{n - x, x, k + 1}$
+    \STATE $x \leftarrow x + 1$
+\ENDWHILE
+\STATE $a_k \leftarrow n$
+\STATE $\visit$ $\sequence{a}{k}$
+\end{algorithmic}
+\end{algorithm}
+
+After initialisation, the algorithm proceeds by filling the
+array with four copies of $1$; each of which is assigned in an invocation
+where the parameter $n$ is equal to $4, \dots, 1$ and $k = 1, \dots, 4$.
+Once all of the $1$s have been written, execution falls back down through
+the recursion chain, we assign the values of the parameter to $n$ to
+$a_k$, and visit the composition $\sequence{a}{k}$ (states
+$\arraystatenum{4\dots6}$). State $ \arraystatenum{7}$ arises when we
+return to the initial invocation of \algorithmRef{alg-rec-asc}, where $n =
+4$ and $m = 1$; in this invocation we increment $x$ to $2$, find that
+$2x \leq n$, and so recursively reinvoke the algorithm. We then
+arrive at state $\arraystatenum{8}$, where we visit the composition $22$,
+and return again to the initial invocation. The variable $x$ is then set
+to $3$, but as $2x \not\leq n$ we do not reenter the loop and so proceed to
+state $\arraystatenum{9}$ by assigning $a_1 = 4$, visit the resulting
+composition, and terminate.
+
+\subsubsection{Analysis}
+Following the standard practice for the analysis of recursive generation
+algorithms, we count the number of recursive calls required to generate
+the set of combinatorial objects in
+question~\cite{effler-cat,ruskey-alley,nolan-graphical,barnes-efficient,%
+boyer-simple,sawada-generating,ruskey-combinatorial}. By counting the total
+number of recursive invocations required, we obtain a bound on the total
+time required, as each invocation, discounting the time spent in recursive
+calls, requires constant time.  To establish that
+\algorithmRef{alg-rec-asc} generates the set $\sac(n)$ in constant
+amortised time we must count the total
+number of invocations, and show that this value is proportional to
+$\nac(n)$. Although the relevant results are proved in the general
+treatment of  \sectionRef{sec-girc-recursive-algorithm}, the arguments are
+concise enough to reproduce. Letting $\ti{alg-rec-asc}(n)$ be the
+total number of invocations of 
+\algorithmRef{alg-rec-asc} required to generate all ascending compositions
+of $n$, we obtain the following result.
+
+\begin{theorem}\label{the-ti-alg-rec-asc}
+For all positive integers $n$, $\ti{alg-rec-asc}(n) = \nump(n)$.
+\end{theorem}
+\begin{proof}
+Each invocation of \algorithmRef{alg-rec-asc}  visits exactly one
+composition (line 8). By \theoremRef{the-rec-gen-correctness} 
+the invocation $\recAscHandle{n,m,1}$ correctly visits all $\nump(n)$
+ascending compositions of $n$; it immediately follows, therefore, that
+there must be $\nump(n)$ invocations. Hence, $\ti{alg-rec-asc}(n) =
+\nump(n)$.
+\end{proof}
+
+\theoremRef{the-ti-alg-rec-asc} gives us an asymptotic measure of the total
+computational effort required to generate all partitions of $n$ using
+\algorithmRef{alg-rec-asc}. It is also useful, for the purposes of our
+comparative analysis, to know the average amount of effort that this total
+implies per partition. Therefore, we let
+$\ai{alg-rec-asc}(n)$ denote the average number of invocations of
+\recAsc\ required to generate an ascending composition
+of $n$. To determine this value we simply have to divide the total
+number of invocations required to generate all partitions by the number
+of partitions generated; that is, $\ai{alg-rec-asc}(n) =
+\ti{alg-rec-asc}(n) / \nump(n)$. The following corollary then follows
+easily from \theoremRef{the-ti-alg-rec-asc}.
+
+\begin{corollary}\label{cor-ai-alg-rec-asc}
+For all positive integers $n$, $\ai{alg-rec-asc}(n) = 1$.
+\end{corollary}
+\begin{proof}
+By \theoremRef{the-ti-alg-rec-asc}, we know that $\ti{alg-rec-asc}(n) =
+\nump(n)$. As  $\ai{alg-rec-asc}(n) = \ti{alg-rec-asc}(n) / \nump(n)$, we
+then immediately have $\ai{alg-rec-asc}(n) = 1$.
+\end{proof}
+
+Although the result follows trivially from
+\corollaryRef{cor-ai-alg-rec-asc}, it is useful to formally prove that
+\algorithmRef{alg-rec-asc} generates ascending compositions in constant
+amortised time. Recall that a generation algorithm is constant amortised
+time if the average computational effort per object generated is bounded,
+from above, by some constant. We then immediately have the following
+result.
+
+\begin{corollary}\label{cor-alg-rec-asc-cat}
+\algorithmRef{alg-rec-asc} is constant amortised time.
+\end{corollary}
+\begin{proof}
+By \corollaryRef{cor-ai-alg-rec-asc} we know that the average number of
+invocations of \algorithmRef{alg-rec-asc} per composition generated is
+$1$. Therefore, assuming the cost of each invocation, excluding the cost
+of recursive invocations, is constant, we see that the average
+computational effort per composition generated is constant.
+\end{proof}
+
+We now have sufficient information to compare 
+\recAsc\ with existing recursive descending composition
+generators. In the next subsection we study the most efficient known
+example of such an algorithm. Then,
+in \sectionRef{sec-gap-recursive-algorithms-comparison}, we
+compare recursive algorithms to generate ascending and descending
+compositions, and conclude this section on the recursive generation of all
+partitions.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Descending Compositions}
+\label{sec-gap-recursive-algorithms-descending-compositions}
+The problem of generating all partitions has long been synonymous with the
+problem of generating all descending compositions, and there is a range
+of algorithms available to solve the latter problem --- see
+\tableRef{tab-lexicographic-algorithms}
+(\pageNumber{\pageref{tab-lexicographic-algorithms}}). Essentially, two
+recursive algorithms are available:
+\twoAuthor{Page}{Wilson}'s~\cite[\sectionNumber{5.5}]{page-introduction}
+generator
+and Ruskey's improvement 
+thereof~\cite[\sectionNumber{4.8}]{ruskey-combinatorial}. \twoAuthor{Page}
+{Wilson}'s algorithm is not constant amortised time (i.e.\ the total number
+of invocations required to generate all partitions divided by the 
+number of partitions generated is not bounded, from above, 
+by a constant)~\cite[\sectionNumber{4.8}]{ruskey-combinatorial}, but is
+nevertheless cited in certain texts as the preferred means of generating
+all partitions --- see \twoAuthor{Kreher}
+{Stinson}~\cite[\pageNumber{68}]{kreher-combinatorial} or 
+Skiena~\cite[\pageNumber{51}]{skiena-implementing}. Ruskey's algorithm
+improves on \twoAuthor{Page}{Wilson}'s basic technique to obtain
+constant amortised
+time performance, and we shall therefore study Ruskey's algorithm in detail
+in order to compare it with the algorithm presented in the previous
+subsection.
+
+Ruskey's algorithm, given in
+\algorithmRef{alg-rec-desc}, generates all
+descending compositions of $n$ in which the first (and largest) part is
+\emph{exactly} $m$. Thus the invocation $\recDescHandle{8,4,1}$ visits
+the compositions $41111, 4211, 422, 431, 44$, which are in lexicographic
+order. \recDesc\ uses what Ruskey refers to as a
+\scarequote{path
+elimination technique}~\cite[\sectionNumber{4.3}]{ruskey-combinatorial} to
+attain constant amortised time performance.
+
+Path elimination techniques are required when  recursion passes
+through parameter paths that do not terminate in a valid object, and so
+we must trace back up along the call chain. Path elimination
+techniques remove the necessity to backtrack by predicting 
+\scarequote{dead-ends} and taking action to prevent them occurring. Ruskey
+suggests two general methods to avoid unfruitful
+recursion chains. The first technique is obtained by observing that 
+chains of recursive calls are sometimes caused by parameters reaching
+boundary conditions; by initialising the array to hold the values of
+the string occurring at the boundary conditions in question we can avoid
+the chains required to assign these values. If we restore these values
+after recursion backs up, we can avoid all chains resulting from the
+boundary condition in question. The second technique suggested by Ruskey is
+to halt recursion some number of steps before reaching a terminal node,
+and to use some simpler procedure to fill in the required values. For more
+information, and further applications of these techniques, see
+Ruskey~\cite{ruskey-combinatorial}.
+
+\begin{algorithm}[t]
+\caption{$\recDescHandle{n,m,k}$
+\cite[\sectionNumber{4.8}]{ruskey-combinatorial}}
+\begin{algorithmic}[1]
+\label{alg-rec-desc}
+\REQUIRE $1 \leq m \leq n$ \textbf{and} $d_j = 1$ for $j > k$
+\STATE $d_k \leftarrow m$
+\IF {$n = m$ \textbf{or} $m = 1$}
+    \STATE $\visit$ $\sequence{d}{k + n - m}$
+\ELSE
+    \FOR {$x \leftarrow 1$ \textbf{to} $\min(m, n - m)$}    
+        \STATE $\recDescHandle{n - m, x ,k + 1}$
+    \ENDFOR
+    \STATE $d_k \leftarrow 1$
+\label{alg-rec-desc-petbackup}
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\recDesc\ uses a path
+elimination technique of the first type to attain constant amortised time
+performance. If $m = 1$ we know that the composition in question must
+consist of $n$ copies of the value $1$. By initialising
+the array $d$ to hold $n$ copies of $1$ (and by resetting array values
+to $1$ after recursion backs up --- see line \ref{alg-rec-desc-petbackup})
+we can avoid the recursive calls required to assign $n$ copies of $1$ into
+the array. 
+
+Another slight complication arises when we wish to use
+\recDesc\ to generate
+\emph{all} descending compositions. As the algorithm generates all
+descending compositions where the first part is exactly $m$, we must
+iterate through all $j  \in \{1,\dots,n\}$ and invoke 
+\recDescHandle{n, j, 1}. Following Ruskey's recommendations,
+and for the purposes of
+analysis, we shall  consider instead the
+invocation $\recDescHandle{2n,n,1}$. This invocation will generate all
+descending compositions of $2n$ where the first part is exactly $n$;
+therefore the remaining parts will be a descending composition of $n$.
+Thus, if we alter line 3 to ignore the first part in $a$ (i.e.\ $\visit$
+$\sequence[2]{a}{k + n - m}$), we will visit all descending compositions of
+$n$ in lexicographic order.
+
+\begin{figure}
+\begin{center}
+\inputArrayStateDiagram{recursive-descending-compositions}
+\end{center}
+\renewcommand{\thisCaptionSummary}[0]{Array state-transition diagram for
+Ruskey's algorithm.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ \arrayStateDiagramKey
+\label{fig-recdesc-arraystates}}
+\end{figure}
+
+The sequence of array states traversed by \recDescHandle{8, 4, 1} is given
+in
+\figureRef{fig-recdesc-arraystates}. We assume
+in this instance that the array has been initialised to contain $5$ copies
+of $1$, and that the algorithm has been modified to visit values from
+$d_2$ onwards. The initial invocation of the algorithm assigns $d_1
+\leftarrow 4$ (we invoke the algorithm with $n = 8$ and $m = 4$), moving
+the array from its original state to $\arraystatenum{1}$. After
+this assignment, we enter the loop and invoke
+$\recDescHandle{4,1,2}$; here we assign $d_2 \leftarrow
+1$, and so bring the array into state $\arraystatenum{2}$. Then, as $m =
+1$, we visit the composition held in $\sequence[2]{d}{5}$, and return to
+the initial invocation. We then set $x = 2$, and reinvoke, bringing the
+array into state $\arraystatenum{3}$. This process then continues until
+$x = 4$, where we assign $d_2 \leftarrow 4$, giving us state
+$\arraystatenum{10}$, from which we immediately visit $d_2$. Then, as the
+loop has finished iterating, we assign $d_1 \leftarrow 1$ (giving us
+$\arraystatenum{11}$), and terminate.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Analysis}
+In \sectionRef{sec-gap-recursive-algorithms-ascending-compositions} we
+proved that the total number of invocations of the ascending
+composition generator (\recAsc) required to generate all partitions of $n$
+is $\nump(n)$, which, because of the structure of the algorithm, was
+trivial
+to derive. To compare the recursive generators for ascending and
+descending compositions we must also derive the number of invocations of 
+Ruskey's algorithm required to generate all partitions. This analysis is,
+however, far from trivial because the \visit{} statement in 
+\recDesc\ (\algorithmRef{alg-rec-desc}) is enclosed in a
+conditional statement. Thus, we know that the \visit{} statement is
+executed
+$\nump(n)$ times, and so there must be at least $\nump(n)$ invocations;
+but we do not know the total number of invocations. We
+use a recurrence relation to enumerate the total invocations of
+\recDescHandle{n, m, 1} and then solve this
+recurrence in terms of the partition function, $\nump(n)$.
+
+Ruskey's algorithm generates descending compositions where the largest
+part is exactly $m$, and so we require a recurrence relation to count
+objects of this type.  Recall from
+\sectionRef{sec-gap-preliminaries} that the function $\ndcf(n,
+m)$ counts the descending compositions of $n$ where the first part is
+exactly $m$; Ruskey~\cite[\sectionNumber{4.8}]{ruskey-combinatorial}
+provides a recurrence relation to compute $\ndcf(n, m)$, which we shall use
+for our analysis. Thus, we define $\ndcf(n, n)= \ndcf(n, 1) = 1$,
+and in general,
+\begin{equation}\label{eqn-ndcf}
+\ndcf(n, m) = \sum_{x = 1}^{\min(m, n - m)} \ndcf(n - m, x).
+\end{equation}
+Recurrence \equationRef{eqn-ndcf} is useful here because it is, in
+fact, the recurrence relation upon which \recDesc\ is
+based.  Developing a recurrence to count the number of invocations of
+\recDesc\ required to generate the descending
+compositions of $n$ where the first part is exactly $m$,
+$\ti{alg-rec-desc}'(n, m)$, is then relatively simple. Following Ruskey's
+instructions~\cite[\sectionNumber{4.11}]{ruskey-combinatorial}, we obtain
+the recurrence to describe the number of invocations by \inlinequote{adding
+$+1$ to each non-constant case} of \equationRef{eqn-ndcf}. Thus, we define
+$\ti{alg-rec-desc}'(n, n)=
+\ti{alg-rec-desc}'(n, 1) = 1$, and 
+\begin{equation}\label{eqn-tip-alg-rec-desc}
+\ti{alg-rec-desc}'(n, m) = 1 + \sum_{x =
+1}^{\min(m, n - m)} \ti{alg-rec-desc}'(n - m, x).
+\end{equation}
+Recurrence \equationRef{eqn-tip-alg-rec-desc}
+computes the number of invocations of
+\algorithmRef{alg-rec-desc} required to generate
+all descending compositions of $n$ with first part exactly $m$, but
+tells us little about the actual magnitude of this value. As a step
+towards solving this recurrence in terms of the partition function
+$\nump(n)$ we require the following lemma, in which we relate the 
+$\ti{alg-rec-desc}'(n, m)$ numbers to the
+$\ndcf(n, m)$ numbers.
+
+\begin{lemma}
+\label{lem-ti-alg-rec-desc-ndcf}
+If $1 < m \leq n$ then
+$\ti{alg-rec-desc}'(n, m) = \ndcf(n,
+m) +
+\ndcf(n - 1, m)$.
+\end{lemma}
+\begin{proof}
+Proceed by strong induction on $n$.
+
+\begin{basecase}{$n = 2$}
+Suppose $1 < m \leq 2$; it follows immediately that $m = 2$. Thus, by
+recurrence \equationRef{eqn-tip-alg-rec-desc} we
+compute $\ti{alg-rec-desc}'(2, 2) = 1$ and by
+recurrence \equationRef{eqn-ndcf} compute $\ndcf(2, 2) = 1$ and $\ndcf(1,
+2) = 0$. Therefore, $\ti{alg-rec-desc}'(2, 2)
+= \ndcf(2,2) + \ndcf(1, 2)$, and so the inductive basis holds.
+\end{basecase}
+\begin{inductivecase}
+Suppose, for some positive integer $n$, that $\ti{alg-rec-desc}'(n', m') =
+\ndcf(n', m') + \ndcf(n' - 1, m')$ for all positive integers $1 < m' \leq
+n' < n$. Then, suppose $m$ is an arbitrary positive integer such that  $1 < m
+\leq n$. Now, suppose $m = n$. By \equationRef{eqn-tip-alg-rec-desc} we know
+that  $\ti{alg-rec-desc}'(n, m) = 1$ since $m = m$.
+Also,  $\ndcf(n, m) = 1$ as $m = n$, and $\ndcf(n - 1, m) = 0$ as $n - 1
+\neq m$, $m \neq 1$ and $\min(m, n - m - 1) = -1$, ensuring that the sum
+in \equationRef{eqn-ndcf} is empty. Therefore, $\ti{alg-rec-desc}'(n, m) =
+\ndcf(n, m) + \ndcf(n - 1, m)$.
+
+Suppose, on the other hand, that $1 < m < n$. We can see immediately that
+$\min(m, n - m) \geq 1$, and so there must be at least one term in the sum
+of \equationRef{eqn-tip-alg-rec-desc}. Extracting
+this first term where $x = 1$
+from \equationRef{eqn-tip-alg-rec-desc} we get
+\[
+\ti{alg-rec-desc}'(n, m) = 1 +
+\ti{alg-rec-desc}'(n - m, 1) +
+\sum_{x = 2}^{\min(m, n -
+m)}\ti{alg-rec-desc}'(n - m, x),
+\]
+and furthermore, as $\ti{alg-rec-desc}'(n,
+1) = 1$, we obtain
+\begin{equation}\label{eqn-shitfuck-donkey-cunt}
+\ti{alg-rec-desc}'(n, m) = 2 + \sum_{x =
+2}^{\min(m, n - m)}\ti{alg-rec-desc}'(n -
+m, x).
+\end{equation}
+We are assured that $1 < x \leq n - m$ by the upper and lower bounds of
+the summation in \equationRef{eqn-shitfuck-donkey-cunt}, and so we can
+apply the inductive hypothesis to get
+\begin{align}
+\nonumber
+\ti{alg-rec-desc}'(n, m) & = 2 + \sum_{x =
+2}^{\min(m, n - m)}(
+ \ndcf(n - m, x) + \ndcf(n -m - 1, x)) \\
+\nonumber
+ &= 2 + \sum_{x = 2}^{\min(m, n - m)}\ndcf(n - m, x)
+ +  \sum_{x = 2}^{\min(m, n - m)} \ndcf(n -m - 1, x).
+\end{align}
+By the definition of $\ndcf$ we know that $\ndcf(n, 1) = 1$, and so
+$\ndcf(n - m, 1) + \ndcf(n -  m - 1, 1) = 2$. Replacing the leading $2$
+above with this expression, and inserting the terms $\ndcf(n - m, 1)$
+and $\ndcf(n -  m - 1, 1)$ into the appropriate summations we find that
+\begin{equation}\label{eqn-almost-there-almost-there}
+\ti{alg-rec-desc}'(n, m) = \sum_{x =
+1}^{\min(m, n - m)}\ndcf(n - m, x)
+ +  \sum_{x = 1}^{\min(m, n - m)} \ndcf(n -m - 1, x) \,.
+\end{equation}
+By \equationRef{eqn-ndcf} we know that 
+the first term of \equationRef{eqn-almost-there-almost-there} 
+is equal to the first term of  $\ti{alg-rec-desc}'(n, m) = \ndcf(n, m)
++ \ndcf(n - 1, m)$, it therefore remains to show that
+\[
+\ndcf(n - 1, m) = \sum_{x = 1}^{\min(m, n - m)} \ndcf(n -m - 1, x),
+\] 
+or equivalently, that
+\begin{equation}\label{eqn-awkward-hoor}
+\sum_{x = 1}^{\min(m, n - m - 1)} \ndcf(n -m - 1, x)
+=
+\sum_{x = 1}^{\min(m, n - m)} \ndcf(n -m - 1, x).
+\end{equation}
+
+Suppose $m \leq n - m - 1$. Then, $\min(m, n - m - 1) = \min(m, n - m)$, and so the left and right-hand sides of \equationRef{eqn-awkward-hoor} are equal. Suppose, alternatively, that $m > n - m - 1$. Hence, $\min(m, n - m - 1) = n - m - 1$ and $\min(m, n - m) = n - m$ and so we get
+\[
+\sum_{x = 1}^{n - m} \ndcf(n -m - 1, x)= 
+\sum_{x = 1}^{n - m - 1} \ndcf(n -m - 1, x) + \ndcf(n -m - 1, n - m).
+\]
+Since $n - m - 1 < n - m$ we know that $\ndcf(n -m - 1, n - m) = 0$, and therefore
+\equationRef{eqn-awkward-hoor} is verified.
+
+
+Therefore, by \equationRef{eqn-almost-there-almost-there}  and 
+\equationRef{eqn-awkward-hoor} we know that $\ti{alg-rec-desc}'(n, m)
+ = \ndcf(n, m) + \ndcf(n - 1, m)$, as required.
+\end{inductivecase}
+\end{proof}
+
+\lemmaRef{lem-ti-alg-rec-desc-ndcf} is a crucial step in our analysis of
+\algorithmRef{alg-rec-desc} as it relates the number of invocations
+required to generate a given set of descending compositions to the function
+$\ndcf(n, m)$. Much is known about the $\ndcf(n, m)$ numbers, as
+they count the partitions of $n$ where the largest part is $m$; thus, we
+can then relate the number of invocations required to the partition
+numbers, $\nump(n)$.  Therefore, let us formally define
+$\ti{alg-rec-desc}(n)$ to be number of invocations of
+\algorithmRef{alg-rec-desc} required to generate all $\nump(n)$ descending
+compositions of $n$. We then get the following result. 
+
+\begin{theorem}\label{the-ti-alg-rec-desc}
+If $n > 1$ then $\ti{alg-rec-desc}(n) = \nump(n) + \nump(n - 1)$.
+\end{theorem}
+\begin{proof}
+Suppose $n > 1$.  To generate all descending compositions of $n$ we
+invoke $\recDescHandle{2n, n, 1}$ (see discussion above), and as $n > 1$
+we can apply  \lemmaRef{lem-ti-alg-rec-desc-ndcf}, to obtain
+$\ti{alg-rec-desc}'(2n, n) = \ndcf(2n, n) + \ndcf(2n - 1, n)$, and thus
+$\ti{alg-rec-desc}(n) = \ndcf(2n, n) + \ndcf(2n - 1, n)$.  We know that
+$\ndcf(2n,n) = \nump(n)$, as we can clearly obtain a descending composition
+of $n$ from a descending composition of $2n$ where the first part is
+exactly $n$ by removing that first part. Similarly, $\ndcf(2n - 1, n) =
+\nump(n - 1)$, as we can remove the first part of size $n$ from any
+descending composition of $2n - 1$ with first part equal to $n$, obtaining
+a descending composition of $n - 1$. Thus, the descending
+compositions counted by the functions $\ndcf(2n, n) = \nump(n)$ and 
+$\ndcf(2n - 1, n) =  \nump(n - 1)$. Hence, $\ti{alg-rec-desc}(n) =
+\nump(n) + \nump(n - 1)$, completing the proof.
+\end{proof}
+
+Note that in \theoremRef{the-ti-alg-rec-desc}, and in many of the
+following analyses, we restrict our attention to values $n > 1$. This is to
+avoid unnecessary complication of the relevant formulas in accounting for
+the case where $n = 1$. In the above, if we compute $\ti{alg-rec-desc}(n) =
+\nump(n) + \nump(n - 1)$ for $n = 1$, we arrive at the conclusion that the
+number of invocations required is $2$, as $\nump(0) = 1$ by convention. 
+In the interest of clarity we shall ignore such contingencies, as they do
+not affect the general conclusions we shall draw.
+
+We generate all partitions of $n$ by invoking $\recDescHandle{2n,n,1}$. It
+is, however, possible to generate all descending compositions of $n$ by
+iterating through all possible values $x$ of the first part and invoking
+$\recDescHandle{n,x,1}$ for each value. This approach, however, will save
+only one invocation, as this is precisely what  the invocation
+$\recDescHandle{2n,n,1}$ does, aside from two redundant array writes.
+Thus, there is no real advantage to manually iterating through the possible
+values for the first part; and, as we have seen in
+\theoremRef{the-ti-alg-rec-desc}, analysis of the algorithm is greatly
+facilitated by examining the case of generating all descending compositions
+of $2n$ where the first part is exactly $n$.
+
+Using \theoremRef{the-ti-alg-rec-desc} it is now straightforward to show
+that \recDesc\ generates all descending compositions of
+$n$ in constant amortised time. To show that the algorithm is constant
+amortised time we must demonstrate that the average number of invocations
+of the algorithm per object generated is bounded, from above, by some 
+constant~\cite{effler-cat,ruskey-alley,nolan-graphical,barnes-efficient,%
+boyer-simple,sawada-generating,ruskey-combinatorial}. To do this, let us
+formally define $\ai{alg-rec-desc}(n)$ as the
+average number of invocations of \recDesc\ required to
+generate a descending composition of $n$. Clearly, as the total number
+of invocations is $\ti{alg-rec-desc}(n)$ and the number of objects
+generated is $\nump(n)$, we have $\ai{alg-rec-desc}(n) =
+\ti{alg-rec-desc}(n) / \nump(n)$. We can then prove the following
+corollary of \theoremRef{the-ti-alg-rec-desc}.
+
+\begin{corollary}\label{cor-alg-rec-desc-cat}
+\algorithmRef{alg-rec-desc} is constant amortised time.
+\end{corollary}
+\begin{proof}
+By definition $\ai{alg-rec-desc}(n) = \ti{alg-rec-desc}(n) / \nump(n)$,
+and by \theoremRef{the-ti-alg-rec-desc} we know that $\ti{alg-rec-desc}(n)
+= \nump(n) + \nump(n - 1)$, and so we have $\ai{alg-rec-desc}(n) = 1 +
+\nump(n) / \nump(n - 1)$. It is well known that $\nump(n) > \nump(n - 1)$
+for all $n > 1$, and therefore $\nump(n - 1) / \nump(n) < 1$. From this
+inequality we can then deduce that $\ai{alg-rec-desc}(n) < 2$, completing
+the proof.
+\end{proof}
+
+It is useful from the perspective of comparing the algorithms for
+generating descending and ascending compositions to get a qualitative idea
+of the amount of work involved in generating descending and ascending
+compositions. To facilitate this comparison, we derive an asymptotic
+expression for the average number of invocations required to generate a
+descending composition using \recDesc, $\ai{alg-rec-desc}(n)$.
+
+\begin{corollary}\label{cor-ai-alg-rec-desc}
+If $n > 1$ then 
+\begin{equation}\label{eqn-ai-alg-rec-desc}
+\ai{alg-rec-desc}(n) = 1 +  \frac{1 +
+\bigoh{n^{-1/6}}}{e^{\pi / \sqrt{6n}}}.
+\end{equation}
+\end{corollary}
+\begin{proof}
+From \theoremRef{the-ti-alg-rec-desc} and
+\corollaryRef{cor-alg-rec-desc-cat} we know that $\ai{alg-rec-desc}(n)
+= 1 + \nump(n - 1) / \nump(n)$.
+By the asymptotic estimate for
+$\nump(n -
+t)/\nump(n)$~\cite[\pageNumber{11}]{knuth-generating-all-partitions} we
+then get $\ai{alg-rec-desc}(n) = 1 + e^{-C/\sqrt{n}}\left(
+1 + \bigoh{n^{-1/6}} \right)$, with $C = \pi / \sqrt{6}$. Simplifying this
+expression we get $\ai{alg-rec-desc}(n) =  1 +
+e^{-\pi/\sqrt{6n}}\left(1 + \bigoh{n^{-1/6}} \right)$, as required.
+\end{proof}
+
+\corollaryRef{cor-ai-alg-rec-desc} uses the
+asymptotic formulas for $\nump(n)$ to allow us qualitatively assess the
+average amount of work
+\algorithmRef{alg-rec-desc} does per partition
+generated. We can see from
+\equationRef{eqn-ai-alg-rec-desc} that this
+quantity is $1 + e^{-\pi / \sqrt{6n}}$ with relative error of
+$\bigoh{n^{-1/6}}$. We therefore know that $\ai{alg-rec-desc}(n)$ will 
+approach $2$ as $n$ becomes large. This concludes our analysis of Ruskey's
+algorithm.
+
+In this subsection we have described and provided a new analysis
+for the most efficient known recursive descending composition generation
+algorithm, which is due to
+Ruskey~\cite[\sectionNumber{4.8}]{ruskey-combinatorial}.
+Ruskey demonstrated that
+\recDesc\ is constant amortised
+time by reasoning about the number of children each node in the computation
+tree has, but does not derive the precise number of invocations involved.
+In this section we rigorously counted the number of invocations required to
+generate all descending compositions of $n$ using this algorithm, and
+related the recurrence involved to the partition numbers. We then used an
+asymptotic formula for $\nump(n)$ to derive the number of invocations
+required to generate each partition, on average. In the next subsection we
+use this analysis to compare Ruskey's descending composition generator
+with our new ascending composition generator.
+
+\subsection{Comparison}\label{sec-gap-recursive-algorithms-comparison}
+In this section we have studied examples of recursive generation
+algorithms for ascending and descending compositions. The ascending
+composition generator, \recAsc, is a concrete
+implementation of the general recursive algorithm we developed in the
+previous chapter. The algorithm to generate descending compositions,
+\recDesc, is the most efficient known example of such an algorithm, and due
+to Ruskey~\cite[\sectionNumber{4.8}]{ruskey-combinatorial}. We analysed
+both of these algorithms by counting the number of invocations of each
+algorithm that is required to generate all partitions of $n$; as both
+algorithms require a  constant number of operations, discounting subsequent
+recursive invocations, this provides us with a reasonable means of
+comparing the algorithms.
+
+Performing this comparison is then a simple procedure. \recAsc\ requires
+$\nump(n)$ invocations to generate all $\nump(n)$ partitions of $n$
+whereas \recDesc\ requires $\nump(n) + \nump(n  - 1)$ invocations.
+ The asymptotics of $\nump(n)$ show that, as $n$ becomes large, $\nump(n -
+1)/\nump(n)$ approaches $1$. Thus, we can reasonably expect the descending
+composition generator to require approximately twice as long as the
+ascending composition generator to generate all partitions of $n$.
+
+In \tableRef{tab-recursive-algorithms-comparison} we see a comparison 
+of the actual time spent in generating partitions of $n$ using two well
+known descending composition generators and our ascending composition
+generator, \algorithmRef{alg-rec-asc}. In this table we report the time
+spent by \algorithmRef{alg-rec-asc} in generating all ascending compositions of $n$,
+divided by the time required by the descending composition generator in
+question. (We report these ratios as the actual durations are of little
+interest). The ratios reported are for implementations in the Java and C
+languages --- see
+\sectionRef{sec-girc-accelerated-algorithm-comparison} for a
+description of the methodology adopted in making these observations. The 
+values of $n$ are selected such that $n$ is the smallest integer where 
+$\nump(n) > 1\times10^x$ and $\nump(n) > 5\times10^x$ for $6 \leq x \leq 8$. 
+Orders of magnitude larger than these values proved to be infeasible on the 
+experimental platform; similarly, the time elapsed in generating fewer than a million partitions was too brief to measure accurately.
+
+The top rows of \tableRef{tab-recursive-algorithms-comparison} report the
+total time required by  \algorithmRef{alg-rec-asc} to generate all
+partitions of $n$ divided by the time required by \twoAuthor{Page}
+{Wilson}'s
+algorithm~\cite[\sectionNumber{5.5}]{page-introduction} to generate the
+same set of partitions. We can clearly see a large disparity in the
+amount of time required to generate partitions of $n$ using these two
+algorithms: for instance, when generating all partitions of $109$,
+ \algorithmRef{alg-rec-asc} requires only $11\%$ and $15\%$ of the time
+require by \twoAuthor{Page}{Wilson}'s algorithm, in the C and Java
+implementations,
+respectively.  It is possible (using the same techniques as we
+used to analyse Ruskey's algorithm) to show that the number of invocations
+of \twoAuthor{Page}{Wilson}'s algorithm required to generate all
+partitions of $n$
+is given by $\nump(1) + \dots + \nump(n)$. The algorithm is manifestly
+inefficient, and so we shall not consider it further.
+
+\begin{table}
+\inputDataTable{data/partitions/recursive-algorithms-comparison}
+\renewcommand{\thisCaptionSummary}{A comparison of recursive partition
+generators.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ The ratio of the time
+required by our ascending composition generation algorithm and two other
+well-known recursive generation algorithms in the Java and C languages is
+shown.\label{tab-recursive-algorithms-comparison}}
+\end{table}
+
+
+Ruskey's algorithm, as presented in \algorithmRef{alg-rec-desc} and
+analysed in the previous subsection, is the most efficient known recursive
+descending composition generator, and results of a similar empirical
+investigation are shown in \tableRef{tab-recursive-algorithms-comparison}.
+Along with the observed ratios of the time required by
+\recAsc\ and \recDesc\ we also report
+the theoretically predicted ratio of the running times: $\nump(n) /(
+\nump(n) + \nump(n - 1))$. We can see from
+\tableRef{tab-recursive-algorithms-comparison} that these theoretically
+predicted ratios agree well with the empirical evidence. We can also see
+that as $n$ becomes larger, Ruskey's algorithm is tending towards taking
+twice as long as \recAsc\ to generate the same partitions.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%5
+\section{Succession Rules}\label{sec-gap-succession-rules}
+In the previous section we analysed and compared recursive algorithms to
+generate all ascending and descending compositions. We found that the
+ascending composition generation method is significantly more efficient,
+despite being rather simpler to analyse and implement. Recursive generation
+algorithms are useful in some contexts, but there are compelling reasons
+for us to consider more direct iterative solutions. Besides the obvious
+issue of outright efficiency, iterative techniques are more flexible in how
+they may be adapted for a particular task. In particular, iterative
+techniques are far more suitable for the generator paradigm, where
+programming language constructs allow us to transparently simulate an
+arbitrarily large data structure using a special type of
+procedure (see \chapterRef{cha-intro}).
+
+
+In this section we consider algorithms of the form studied by Kemp, in his
+general treatment of the problem of generating combinatorial
+objects~\cite{kemp-generating}. As we discussed in 
+\sectionRef{sec-litrev-combinatorial-generation-analysis}, 
+Kemp reduced the problem of generating combinatorial objects to the
+generation of all words in a formal language $\lang$, and developed
+powerful general techniques to analyse such algorithms. Specifically, Kemp
+studied \inlinequote{direct generation algorithms} that obey a simple two
+step procedure: (1) scan the current word from right-to-left until we find
+the end of the common prefix shared by the current word and its immediate
+successor; and (2) attach the new suffix to the end of this shared prefix.
+The cost of this process can be easily quantified by counting the number of
+\scarequote{read} operations required in step (1), and the number of
+\scarequote{write} operations in step (2). To determine the complexity of
+generating a given language, we can count the number of these operations
+incurred in the process of generating all words in the language.
+
+In this section we evaluate the complexity of generating all ascending and
+descending compositions under these conditions. We consider only direct
+generation algorithms where we scan the current object to find the last
+part of the common prefix and write each element of the new suffix. It is
+important to note that under this model we only count the operations
+that operate on the \emph{compositions}: we disregard all manipulations of
+auxiliary variables, in a deliberate attempt to determine the underlying
+inherent difficulty of generating ascending and descending compositions.
+Thus, although our analyses are based on particular algorithms, we are in
+fact analysing two \emph{classes} of algorithm; that is, the classes of
+direct succession rule generation algorithm for ascending and descending
+compositions. 
+
+The section proceeds as follows. In
+\sectionRef{sec-gap-succession-rules-ascending-compositions} we examine a
+concrete instantiation of the succession rule developed in the previous
+chapter for interpart restricted  compositions, and analyse the resulting
+algorithm. Then, in
+\sectionRef{sec-gap-succession-rules-descending-compositions} we repeat
+this analysis for the well-known lexicographic succession rule for
+descending compositions; finally,  in
+\sectionRef{sec-gap-succession-rules-descending-compositions} we compare
+the average computational effort required per partition generated using
+both algorithms.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Ascending Compositions}
+\label{sec-gap-succession-rules-ascending-compositions}
+Generating all partitions of $n$ is an important
+problem~\cite{knuth-generating-all-partitions}, and any iterative solution
+to this problem must be based on some abstract succession rule for the
+encoding utilised. Succession rules for descending compositions are
+well-known, but, as the possibility of encoding partitions as ascending
+compositions has not been previously considered, no such rule was previously known for
+ascending compositions.  In \sectionRef{alg-rec-gen} we
+developed a simple rule by which we can take any given interpart restricted
+composition and transform it into its immediate lexicographic successor.
+This rule can be used in its general
+form, using the relevant concrete instance of the restriction function (see
+\chapterRef{cha-irc}), to generate  the successor of any given ascending
+composition of $n$. But, given the importance of partition generation, 
+we shall fully develop a more specific rule for ascending compositions in
+this subsection. Before we enter into our discussion of the lexicographic
+succession rule, it is convenient to formally define the 
+notation involved.
+
+\begin{definition}[Lexicographic Minimum]\label{def-lexminA}
+For some positive integers $m \leq n$, the function $\lexminA(n, m)$
+computes the lexicographically least element of the set $\sac(n, m)$.
+\end{definition}
+
+Computing the lexicographically least element of an intensionally
+specified set of ascending compositions is essential for deriving the
+lexicographic successor of a given ascending composition, as we shall see.
+The lexicographically least element of a set of ascending compositions is
+easily found.
+For example, $\lexminA(10, 3) = 334$, as we cannot have any ascending
+compositions that lexicographically precede $334$ in $\sac(10, 3)$; the
+minimum value for the first part is specified to be $3$, and all parts
+that follow this must be $\geq 3$. Thus, for example, letting $a = 334$
+and $b = 37$, we know that $a \lexless b$ as $a_2 < b_2$, and while 
+$3331$ is lexicographically less than $334$, it is not an ascending
+composition. We shall prove a simple rule for generating the
+lexicographically least element of any given set of
+ascending compositions momentarily; first, however, we define the concept
+of the lexicographic successor of a given ascending  composition.
+
+\begin{definition}[Lexicographic Successor]\label{def-lexsuccA}
+For any $\sequence{a}{k} \in \sac(n) \setminus \singletonSequence{n}$
+the function $\lexsucc(\sequence{a}{k})$ computes the immediate
+lexicographic successor of $\sequence{a}{k}$.
+\end{definition}
+
+In \sectionRef{sec-girc-succession-rule} we used a recursive definition
+to compute the lexicographically least element of a set of interpart
+restricted compositions. Since the unrestricted partitions are specified by
+the identity function, we can replace $\interrf(x)$ with $x$ in the
+general recurrence \equationRef{eqn-lexmin} to compute the
+lexicographically least element of a set of ascending compositions.
+We then arrive at the following recurrence for $\lexminA(n, m)$, defined
+for all $1\leq m \leq n$: 
+\begin{equation}\label{eqn-rec-lexminA}
+\lexminA(n, m) = m\prepend \lexminA(n - m, m)
+\end{equation}
+where $\lexminA(n, m)  = \singletonSequence{n}$ if $2m > n$. This
+recurrence is derived directly from \theoremRef{the-lexmin}, and so  has
+already been proved to be correct. In this more concrete setting we can
+also derive a nonrecursive rule for the lexicographically least element
+of the set $\sac(n, m)$, which we prove in the following lemma.
+
+\begin{lemma}\label{lem-lexminA} 
+For all positive integers $m \leq n$, the lexicographically least element
+of the set $\sac(n, m)$ is given by 
+\begin{equation}\label{eqn-lexminA} 
+\lexminA(n, m) = \overbrace{m\dots m}^{\mu}\concatenate
+\singletonSequence{n - \mu m},
+\end{equation}
+where $\mu = \floor{ n / m } - 1$.
+\end{lemma}
+\begin{proof}
+Proceed by strong induction on $n$.
+
+\begin{basecase}{$n = 1$}
+Since $1 \leq m \leq n$ and $n = 1$, then $m = 1$, and so $2m > n$. Then,
+by \equationRef{eqn-rec-lexminA}, we know that $\lexminA(n, m) = 
+\singletonSequence{n}$. Thus, as $\mu = 0$ when $n = 1$, 
+\equationRef{eqn-lexminA} correctly computes $\lexminA(n, m)$ when $n =
+1$.
+\end{basecase}
+\begin{inductivecase}
+Suppose, for some positive integer $n$ that \equationRef{eqn-lexminA}
+holds true for all positive integers $m'\leq n' < n$. Suppose $m$ is an
+arbitrary positive integer such that $m \leq n$.
+Suppose then that $2m > n$. By dividing both sides of this inequality
+by $m$, we see that $n / m < 2$, and so $\floor{  n / m } \leq 1$.
+Similarly, as $m \leq n$, it follows that $1 \leq n / m$, and so 
+$1 \leq \floor{ n / m }$. Thus, $1 \leq  \floor{ n / m } \leq
+1$, and so $\floor{ n / m } = 1$; hence $\mu = 0$. By
+\equationRef{eqn-rec-lexminA} $\lexminA(n, m) = \singletonSequence{n}$, 
+and as $\mu = 0$, zero copies of $m$ are concatenated with
+$\singletonSequence{n - \mu m}$, and so \equationRef{eqn-lexminA} correctly
+computes  $\lexminA(n, m)$.
+
+Suppose then that $2m \leq n$. By the inductive hypothesis and
+\equationRef{eqn-rec-lexminA} we have
+\[
+\lexminA(n, m) = m\prepend 
+\overbrace{m\dots m}^{\mu'}
+\concatenate\singletonSequence{n - m - \mu'm}
+\]
+Clearly, if $\mu = \mu' + 1$, then \equationRef{eqn-lexminA} correctly
+computes the lexicographically least element of $\sac(n, m)$. We know that
+$\mu' = \floor{ (n - m) / m } - 1$, which clearly gives us $\mu' =
+\floor{ n / m - 1 } - 1$. It follows that  $\mu' = \floor{ n / m
+} - 2$, and, as $\mu = \floor{n / m} - 1$ from \equationRef{eqn-lexminA},
+we have $\mu = \mu' + 1$, completing the proof.
+\end{inductivecase}
+\end{proof}
+
+\lemmaRef{lem-lexminA} provides us with a convenient technique to compute
+the lexicographically least element of the set $\sac(n, m)$, and this in
+turn provides us with a simple lexicographic succession rule for ascending
+compositions. This succession rule is expressed and proved in the
+following 
+theorem.
+
+\begin{theorem}\label{the-lexsuccA}
+If $\sequence{a}{k} \in \sac(n) \setminus \{\singletonSequence{n} \}$
+then
+\begin{equation}\label{eqn-lexsuccA}
+\lexsuccA(\sequence{a}{k}) =  \sequence{a}{k - 2} \concatenate
+\overbrace{m\dots m}^{\mu}
+\concatenate\singletonSequence{n' - \mu m}
+\end{equation}
+where $m = a_{k - 1} + 1$, $n' = a_{k - 1} + a_{k}$, and $\mu = \floor{n'
+/ m} - 1$. 
+\end{theorem}
+\begin{proof}
+Proof is immediate by \theoremRef{the-lexsucc} and \lemmaRef{lem-lexminA}.
+\end{proof}
+
+This succession rule is implemented in
+\ruleAsc\ (\algorithmRef{alg-rule-asc}), which is trivially derived from
+\ruleGen\ (\algorithmRef{alg-rule-gen}) by replacing $\interrf(x)$ with
+$x$. Since  \ruleAsc\ is a  special case of
+\ruleGen\, we inherit the correctness of that algorithm,
+\theoremRef{the-alg-rule-gen-correctness}.
+(The succession rule \equationRef{eqn-lexsuccA} can of course be
+implemented more literally, but algorithms involving division and
+multiplication are much less efficient in practice.) In
+\ruleAsc, and all subsequent algorithms we shall study,
+we are interested only in generating \emph{all} partitions of $n$.
+Therefore, we shall not include any mechanism to restrict the initial
+parts of the compositions generated by these algorithms. 
+
+
+\begin{figure}
+\begin{center}
+\inputArrayStateDiagram{rule-ascending-compositions}
+\end{center}
+\renewcommand{\thisCaptionSummary}[0]{Array state-transition diagram for
+the succession rule based ascending composition generation algorithm.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary  
+\label{fig-rule-ascending-compositions-arraystates}}
+\end{figure}
+
+\figureRef{fig-rule-ascending-compositions-arraystates} shows 
+the array states arising from the invocation \ruleAscHandle{4}. At
+the outset,  we set $a_1 \leftarrow 0$ and $a_2 \leftarrow 4$, giving 
+us states $\arraystatenum{1}$ and $\arraystatenum{2}$. After these
+steps, which insert what we may call the \scarequote{initialisation
+composition} into the array, the algorithm begins iteration.
+After entering the main loop, we set $x \leftarrow 1$,  $y
+\leftarrow 3$, and $k \leftarrow 1$. Then, as $x \leq y$, we enter the
+while loop of lines 8--12 and set $a_1 \leftarrow 1$, giving us state
+$\arraystatenum{3}$. Subsequently, we set $y \leftarrow 2$, $k \leftarrow
+2$ and return to the head of the loop. Iteration continues along these
+lines, successively producing states $\arraystatenum{4}$ and
+$\arraystatenum{5}$, until we assign $y \leftarrow 0$ and $k \leftarrow
+4$. Then, as $x \not\leq y$ we do not enter the loop of lines 8--12,
+and instead proceed to line 13 where we assign $a_4 \leftarrow 1 + 0$,
+giving us state $\arraystatenum{6}$, which we then visit. As $k = 4$, we
+return to the head of the main loop and set $x\leftarrow 2$, $y
+\leftarrow 0$, and $k \leftarrow 3$; during this iteration we do not enter
+the loop of lines 8--12, and instead proceed directly to line 13 and
+assign $a_3 \leftarrow 2 + 0$, giving us state $\arraystatenum{7}$, which
+we then visit. The remainder of the execution continues along similar
+lines, and does not require further elaboration. 
+
+
+\begin{algorithm}[t]
+\caption{$\ruleAscHandle{n}$}
+\begin{algorithmic}[1]
+\label{alg-rule-asc}
+\REQUIRE $n > 0$
+\STATE $k \leftarrow 2$ \label{alg-rule-asc-k=2} 
+\STATE $a_{1} \leftarrow 0$ \label{alg-rule-asc-a1=0}
+\STATE $a_{2} \leftarrow n$ \label{alg-rule-asc-a2=n}
+\WHILE {$k \neq 1$}  \label{alg-rule-asc-k-neq-1}
+    \STATE $y \leftarrow a_{k} - 1$ \label{alg-rule-asc-y=ak-1}
+    \STATE $k \leftarrow k - 1$ \label{alg-rule-asc-k=k-1}
+    \STATE $x \leftarrow a_{k} + 1$ \label{alg-rule-asc-x=ak+1}
+    \WHILE {$x \leq y$}\label{alg-rule-asc-x-leq-y}
+        \STATE $a_k \leftarrow x$ \label{alg-rule-asc-ak=x}        
+        \STATE $y \leftarrow y - x$ 
+        \STATE $k \leftarrow k + 1$ \label{alg-rule-asc-k=k+1}
+     \ENDWHILE 
+    \STATE $a_{k} \leftarrow x + y$ \label{alg-rule-asc-ak=x+y}    
+    \STATE $\visit$ $\sequence{a}{k}$\label{alg-rule-asc-visit}
+\ENDWHILE 
+\end{algorithmic}
+\end{algorithm}
+
+
+\subsubsection{Analysis}
+The goal of our analysis is to derive a simple expression, in terms of the
+number of partitions of $n$, for the total number of read and write
+operations~\cite{kemp-generating} made in the process of generating all
+ascending compositions of $n$. Read and write operations are defined
+only on the compositions themselves, and not on any of the auxiliary local
+variables used to implement the algorithmic details. Therefore, any
+statement of the form $a_j \leftarrow x$ is counted as one write operation,
+and any statement of the form $x \leftarrow a_j$ is counted as one read. To
+count the number of times such statements are executed, we shall first
+determine the number of times that certain key instructions are executed;
+the main result is then a rudimentary application of Kirchhoff's
+Law~\cite{knuth-mathematical}. The key to our analysis is to
+observe the variable $k$, as this tells us exactly how many times the
+bodies of the inner and outer loops are executed. Therefore, let
+$\freq{alg-rule-asc-k=k-1}(n)$ and $\freq{alg-rule-asc-k=k+1}(n)$ be the
+number of times lines \ref{alg-rule-asc-k=k-1} and \ref{alg-rule-asc-k=k+1}
+ are executed, respectively, in the process of generating all ascending
+compositions of $n$ with \algorithmRef{alg-rule-asc}. 
+
+\begin{lineFrequencyLemma}{alg-rule-asc}{k=k-1}{n}{\nump(n)}
+As \algorithmRef{alg-rule-asc} correctly visits all $\nump(n)$ ascending
+compositions of $n$, we know that line~\ref{alg-rule-asc-visit} is executed
+exactly $\nump(n)$ times. Clearly line~\ref{alg-rule-asc-k=k-1} is executed
+precisely the same number of times as line~\ref{alg-rule-asc-visit}, and so
+we have $\freq{alg-rule-asc-k=k-1}(n) = \nump(n)$, as required.
+\end{lineFrequencyLemma}
+
+\begin{lineFrequencyLemma}{alg-rule-asc}{k=k+1}{n}{\nump(n) - 1}
+The variable $k$ is used to control termination of the algorithm. From
+line~\ref{alg-rule-asc-k=2} we know that $k$ is initially $2$, and from
+line~\ref{alg-rule-asc-k-neq-1} we know that the algorithm terminates when
+$k = 1$. Furthermore, the value of $k$ is modified only on 
+lines~\ref{alg-rule-asc-k=k-1} and \ref{alg-rule-asc-k=k+1}. By
+\lemmaRef{lem-freq-alg-rule-asc-k=k-1} we know that $k$ is
+decremented $\nump(n)$ times; it then follows immediately that $k$ must be
+incremented $\nump(n) - 1$ times, and so we have
+$\freq{alg-rule-asc-k=k+1}(n) = \nump(n) - 1$, as required.
+\end{lineFrequencyLemma}
+
+Using these frequency counts we can now easily count the total number of
+read and write operations required by \ruleAsc\ to generate all ascending
+compositions of $n$.
+
+\newcommand{\trsAlgRuleAsc}{\ensuremath{2\nump(n)}}
+\begin{totalReadsTheorem}[\sac(n)]{alg-rule-asc}{n}{\trsAlgRuleAsc}
+Read operations are carried out on lines~\ref{alg-rule-asc-x=ak+1} and 
+\ref{alg-rule-asc-y=ak-1}, which are executed $\nump(n)$ times each by
+ \lemmaRef{lem-freq-alg-rule-asc-k=k-1}.
+Thus, the total number of read operations is $\trs{alg-rule-asc}(n) =
+\trsAlgRuleAsc$.
+\end{totalReadsTheorem}
+
+\newcommand{\twsAlgRuleAsc}{\ensuremath{2\nump(n) - 1}}
+\begin{totalWritesTheorem}[\sac(n)]{alg-rule-asc}{n}{\twsAlgRuleAsc}
+After initialisation, write operations are carried out in
+\algorithmRef{alg-rule-asc} only on lines~\ref{alg-rule-asc-ak=x} and
+\ref{alg-rule-asc-ak=x+y}. Line~\ref{alg-rule-asc-ak=x+y} is executed
+$\nump(n)$ times by \lemmaRef{lem-freq-alg-rule-asc-k=k-1}. We can also see
+that line~\ref{alg-rule-asc-ak=x} is executed
+exactly as many times as line~\ref{alg-rule-asc-k=k+1}, and by 
+\lemmaRef{lem-freq-alg-rule-asc-k=k+1} we know that this value is
+$\nump(n) - 1$. Therefore, summing these contributions, we get
+$\tws{alg-rule-asc}(n) = 2\nump(n) - 1$, completing the proof.
+\end{totalWritesTheorem}
+
+From \theoremRef{the-tws-alg-rule-asc} and
+\theoremRef{the-trs-alg-rule-asc} it is easy to see that we require an
+average of two read and two write operations per partition generated: since
+we required $2\nump(n)$ of both operations to generate all $\nump(n)$
+partitions of $n$, the result follows immediately. Thus, for any value of
+$n$ we are assured that the total time required to generate all partitions
+of $n$ will be proportional to the number of partitions generated,
+implying that the algorithm is constant amortised time. This completes our
+analysis of \ruleAsc.
+
+\subsubsection{A Peripheral Result}
+Although not strictly relevant to our analyses of ascending and descending
+composition generation algorithms, another result follows directly from the
+analysis of \algorithmRef{alg-rule-asc}. Recall that
+in \theoremRef{the-lexsuccA} we proved a succession rule to compute the
+lexicographic successor of an arbitrary ascending composition, which, 
+in the interest of clarity, we shall reproduce here.
+For any $\sequence{a}{k} \in \sac(n) \setminus \{\singletonSequence{n}\}$
+the lexicographic successor is given by 
+\begin{equation*}
+\lexsuccA(\sequence{a}{k}) =  \sequence{a}{k - 2} \concatenate
+\overbrace{m\dots m}^{\mu}
+\concatenate\singletonSequence{n' - \mu m}
+\end{equation*}
+where $m = a_{k - 1} + 1$, $n' = a_{k - 1} + a_{k}$, and $\mu = \floor{n'
+/ m} - 1$. Our analysis of \algorithmRef{alg-rule-asc} allows us prove a
+nonobvious theorem by summing the $\mu$ values over all ascending
+compositions of $n$. If we compare the lexicographic succession
+rule above and \algorithmRef{alg-rule-asc} carefully, we realise that the
+$\mu$ copies of $m$ must be inserted into the array within the inner loop
+of lines~8--12; and our analysis has given us the precise number of times
+that this happens. Therefore, we know that the sum of $\mu$ values
+over all ascending compositions of $n$ (except the last composition,
+$\singletonSequence{n}$), must equal the number of write operations made in
+the inner loop. Having made this observation, proving the following theorem
+is quite simple, as we have only a few algorithmic details to factor out to
+reach the true structural property in question.
+ 
+\begin{theorem}\label{the-ak-pn}
+For all $n \geq 1$
+\begin{equation}\label{eqn-ak-pn}
+\nump(n) = \frac{1}{2}\left(
+1 + n + 
+\stacksum{\sequence{a}{k} \in}{\sac(n) \setminus\{\singletonSequence{n}\}}
+{\left\lfloor \frac{a_{k - 1} + a_k}{a_{k - 1} + 1}
+\right\rfloor}
+\right)
+\end{equation}
+\end{theorem}
+\begin{proof}
+We know from \lemmaRef{lem-freq-alg-rule-asc-k=k+1} that the total number
+of write operations made by \algorithmRef{alg-rule-asc} in the
+inner loop of lines~8--12 is given by $\nump(n) - 1$.
+\algorithmRef{alg-rule-asc} applies the lexicographic succession rule above
+to all elements of $\sac(n) \setminus \{\singletonSequence{n}\}$, as well
+as one extra composition, which we referred to as the
+\scarequote{initialisation composition}. The initialisation composition is
+not in the set $\sac(n)$ as $a_1 = 0$, and so we
+must discount the number of writes incurred by 
+applying the succession rule to this composition. The composition visited
+immediately after $0n$ is $1\dots1$, and so $n - 1$ copies of $1$ must have
+been inserted into the array in the
+inner loop during this transition. Therefore, the total number of
+writes made within the inner loop in applying the succession rule to
+all elements of $\sac(n)
+\setminus \{\singletonSequence{n}\}$ is given by $\nump(n) - 1 -(n - 1)
+= \nump(n) - n$. Therefore, from this result and the succession rule of 
+\theoremRef{the-lexsuccA} we get the following:
+\begin{align*}
+\nump(n) - n & = 
+\stacksum{\sequence{a}{k} \in}{\sac(n) \setminus\{\singletonSequence{n}\}}
+{\left( \left\lfloor \frac{a_{k - 1} + a_k}{a_{k - 1} + 1}
+\right\rfloor - 1\right)} 
+\\
+& = \stacksum{\sequence{a}{k} \in}{\sac(n)
+\setminus\{\singletonSequence{n}\}}
+{\left\lfloor \frac{a_{k - 1} + a_k}{a_{k - 1} + 1}
+\right\rfloor}  - \stacksum{\sequence{a}{k} \in}{\sac(n)
+\setminus\{\singletonSequence{n}\}}
+{1}
+\\
+& = \stacksum{\sequence{a}{k} \in}{\sac(n)
+\setminus\{\singletonSequence{n}\}}
+{\left\lfloor \frac{a_{k - 1} + a_k}{a_{k - 1} + 1}
+\right\rfloor} - \nump(n) + 1.
+\end{align*}
+From here it is easy to derive \equationRef{eqn-ak-pn}, which completes
+the proof.
+\end{proof}
+
+We can, in fact, rather simplify \equationRef{eqn-ak-pn} if we suppose that
+all $\sequence{a}{k}\in \sac(n)$ are prefixed by a value $0$. More
+formally, a direct consequence of \theoremRef{the-ak-pn} is that
+\begin{equation}\label{eqn-ak-pn-simplified}
+\nump(n) = \frac{1}{2}
+\left( 1 + 
+\sum_{\sequence{a}{k} \in\sac'(n)} 
+\left\lfloor \frac{a_{k - 1} + a_k}{a_{k - 1} + 1}
+\right\rfloor \right),
+\end{equation}
+where $\sac'(n) = \{0\prepend\sequence{a}{k} \suchthat \sequence{a}{k} \in
+\sac(n)\}$. An example of how \equationRef{eqn-ak-pn-simplified} computes
+the number of partitions of $n$ is given in
+\figureRef{fig-ak-pn-simplified-illustration}, where we apply the formula
+to the partitions of $5$. Fundamentally, what \theoremRef{the-ak-pn}
+shows us is that if we let $y$ be the largest part and $x$ the second 
+largest part in an arbitrary partition of $n$, we can count the partitions
+of $n$ by summing $\floor{(x + y) / (x + 1)}$ over all partitions of $n$.
+
+\begin{figure}
+\begin{center}
+\mbox{\inputGraphicsFile{ak-pn-simplified-illustration.tex}}
+\end{center}
+\caption{Illustration of \theoremRef{the-ak-pn} for $n = 5$. The number of
+partitions of $n$ may be obtained by summing $\floor{(x + y) / (x + 1)}$
+over all partitions of $n$, where $y$ is the largest part and $x$ is the
+second largest part ($x$ can be equal to
+$y$).\label{fig-ak-pn-simplified-illustration}}
+\end{figure}
+
+
+\theoremRef{the-ak-pn} does not represent an efficient means of computing
+$\nump(n)$; in fact it is difficult to imagine a \emph{less} efficient
+means of computing the partition numbers than \equationRef{eqn-ak-pn},
+given that we must first generate all partitions of $n$ to do so.
+Of more interest, perhaps, than directly enumerating the unrestricted
+partitions of $n$ are the indirect implications of
+\equationRef{eqn-ak-pn-simplified}. For example, a straightforward
+consequence of \theoremRef{the-ak-pn} is 
+\[
+\sum_{\sequence{a}{k} \in\sac'(n)} 
+\left\lfloor \frac{a_{k - 1} + a_k}{a_{k - 1} + 1}
+\right\rfloor \congruent{1}{2},
+\]
+that is, the sum of $\floor{(x + y) / (x + 1)}$
+over all partitions of $n$ (where $y$ and $x$ are the largest and
+second-largest parts, respectively) is odd. Arithmetic properties of
+enumeration functions are of great interest in the theory of
+partitions~\cite{ahlgren-addition}. According to Hardy and
+Wright~\cite[\sectionNumber{19.12}]{hardy-introduction}, \inlinequote{in
+spite of the simplicity of the definition of $\nump(n)$, very little is
+known about its arithmetic properties. There is, for example, no simple
+criterion for deciding whether $\nump(n)$ is odd or even.} While our
+incidental result does not bring us any closer to answering the particular
+question of the parity of $\nump(n)$, it does, perhaps, raise some other
+interesting questions; and these question are raised through the analysis
+of our generation algorithm, \ruleAsc.\footnote{It unclear to the
+author if \theoremRef{the-ak-pn} is known or not. It seems rather unlikely,
+however, that the result has been proved using the same means, and is 
+therefore a novel contribution in either case.} 
+
+Our brief digression into the more abstract theory of partitions aside, we
+can now return to our analysis of ascending and descending composition
+generation algorithms. Having now developed and analysed a simple
+lexicographic succession rule to generate all ascending compositions of
+$n$, we now turn, in the next 
+subsection, to examine the problem of generating all \emph{descending}
+compositions of $n$, using a commensurable method. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Descending Compositions}
+\label{sec-gap-succession-rules-descending-compositions}
+Up to this point we have considered only algorithms that generate
+compositions in lexicographic order. The majority of descending
+composition generation algorithms, however, visit compositions in
+\emph{reverse} lexicographic order (McKay~\cite{mckay-partitions}
+refers to it as the \scarequote{natural order} for partitions). For
+instance, in reverse lexicographic order the descending compositions of
+$5$ are $5, 41, 32, 311, 221, 2111, 11111$. There are many different
+presentations of the succession rule required to transform a
+descending composition from this list into its immediate successor: see
+Andrews~\cite[\pageNumber{230}]{andrews-theory},
+Knuth~\cite[\pageNumber{1}]{knuth-generating-all-partitions},
+\twoAuthor{Nijenhuis}
+{Wilf}~\cite[\pageNumber{65--68}]{nijenhuis-combinatorial},
+\twoAuthor{Page}{Wilson}~\cite[\sectionNumber{5.5}]{page-introduction},
+Skiena~\cite[\pageNumber{52}]{skiena-implementing}, 
+\twoAuthor{Stanton}
+{White}~\cite[\pageNumber{13}]{stanton-constructive},
+Wells~\cite[\pageNumber{150}]{wells-elements} or
+\twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast}. No analysis of
+this succession
+rule in terms of the number of read and write
+operations~\cite{kemp-generating} involved has been published, and in this
+section we analyse a basic implementation of the rule (we analyse more
+sophisticated techniques in
+\sectionRef{sec-gap-accelerated-algorithms-descending-compositions}).
+
+If we formally define $\lexsuccD(\sequence{d}{k})$ to be the immediate
+lexicographic predecessor of a $\sequence{d}{k}\in \sdc(n) \setminus
+1\dots1$, the succession rule can be formulated as follows. Given a
+descending composition $\sequence{d}{k}$ where $d_1 \neq 1$, we obtain the
+next composition in the ordering by applying the transformation
+\begin{equation}\label{eqn-lexsuccD}
+\lexsuccD(\sequence{d}{k})  = \sequence{d}{q - 1} \concatenate
+\overbrace{m\dots m}^{\mu}
+\concatenate\singletonSequence{n' - \mu m}
+\end{equation}
+where $q$ is the rightmost non-$1$ value (i.e., $d_j > 1$ for $1 \leq j
+\leq q$ and $d_j = 1 $ for $q < j \leq k$), $m = d_q - 1$, $n' = d_q + k
+- q$ and $\mu = \floor{n' / m} - \iverson{n' \bmod m = 0}$. This
+presentation can readily be derived from the treatments cited in the
+opening paragraph of this subsection.
+
+As an example, consider the descending composition $d_1d_2 = 32$. Finding
+the rightmost non-$1$ value in this case is easy, as there are no $1$s in
+the composition. Thus, $q = 2$, and therefore $m = d_2 - 1 = 1$. After
+computing the value of $m$ we calculate $n' = d_q + k - q = 2 + 2 - 2 =
+2$, and we therefore find that $\mu = \floor{2/1} - \iverson{2 \bmod 1 =
+0} = 2 - 1 = 1$. Thus, we insert one copy of $1$ after $d_{q - 1}$, and
+append $n' - \mu m = 2 - 1\times1$ to the end of the resulting composition,
+giving us  $\lexsuccD(32) = 311$. In another example, consider the
+descending
+composition $\sequence{d}{7} = 5531111$ of $17$. In this case $q = 3$, as
+the last four parts are $1$. Hence, $m = 2$, $n' = 7$ and
+so $\mu = 3$; we then get $\lexsuccD(5531111) = 552221$.
+
+
+\begin{algorithm}[t]
+\caption{\ruleDescHandle{n}}
+\begin{algorithmic}[1]
+\label{alg-rule-desc}
+\REQUIRE $n > 0$
+\STATE $d_1 \leftarrow n$               \label{alg-rule-desc-d1=n}
+\STATE $k \leftarrow 1$                 \label{alg-rule-desc-k=1}
+\STATE $\visit$ $d_1$                   \label{alg-rule-desc-visit1}
+\WHILE {$k \neq n$}                     \label{alg-rule-desc-k-neq-n}
+    \STATE $\ell \leftarrow k$          \label{alg-rule-desc-l=k}
+    \STATE $m \leftarrow d_q$           \label{alg-rule-desc-m=dq-o}
+    \WHILE {$m = 1$}                    \label{alg-rule-desc-m-eq-1}
+        \STATE $k \leftarrow k - 1$     \label{alg-rule-desc-k=k-1}
+        \STATE $m \leftarrow d_q$       \label{alg-rule-desc-m=dq-i}
+    \ENDWHILE                               
+    \STATE $n' \leftarrow m + \ell - k$ \label{alg-rule-desc-n'=m+l-k}
+    \STATE $m \leftarrow m - 1$         \label{alg-rule-desc-m=m-1}
+    \WHILE {$m < n'$}                   \label{alg-rule-desc-m<n'}
+         \STATE $d_k \leftarrow m$      \label{alg-rule-desc-dk=m}
+         \STATE $n' \leftarrow n' - m$  \label{alg-rule-desc-n'=n'-m}
+         \STATE $k \leftarrow k + 1$    \label{alg-rule-desc-k=k+1}
+    \ENDWHILE    
+    \STATE $d_k \leftarrow n'$          \label{alg-rule-desc-dk=n'}
+    \STATE $\visit$ $\sequence{d}{k}$   \label{alg-rule-desc-visit2} 
+\ENDWHILE 
+\end{algorithmic}
+\end{algorithm}   
+
+The succession rule \equationRef{eqn-lexsuccD} is implemented in
+\ruleDesc\ (\algorithmRef{alg-rule-desc}), where each iteration of the main
+loop implements a single application of the rule. We begin by visiting the
+composition $\singletonSequence{n}$ on line~\ref{alg-rule-desc-visit1},
+and then successively apply the rule until the array $d$ contains the
+composition $1\dots1$. The internal loop of
+lines~\ref{alg-rule-desc-m-eq-1}--9 implements a right-to-left scan for
+the largest index $q$ such that $d_q > 1$, and then on 
+lines~\ref{alg-rule-desc-n'=m+l-k} and~\ref{alg-rule-desc-m=m-1} we
+calculate the values of $m$ and $n'$ based on this information. (We have
+not followed the precise formulation of \equationRef{eqn-lexsuccD}, but it
+can be easily verified that the effect is the same, and the particular form
+of \ruleDesc\  greatly facilitates our analysis.) Then,
+the loop of lines 13--17 straightforwardly inserts $\mu$ copies of $m$ into
+the array from index $d_q$ onwards, and on line 16 appends $n' - \mu m$
+to the end of the resulting composition, before visiting
+$\sequence{d}{k}$ on line~\ref{alg-rule-desc-visit2}. 
+
+
+\begin{figure}
+\begin{center}
+\inputArrayStateDiagram{rule-descending-compositions}
+\end{center}
+\renewcommand{\thisCaptionSummary}[0]{Array state-transition diagram for
+the succession rule based descending composition generation algorithm.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ \arrayStateDiagramKey
+\label{fig-rule-descending-compositions-arraystates}}
+\end{figure}
+
+The sequence of array states traversed by \ruleDesc\ in
+the process of generating all descending compositions of $4$ is given in
+\figureRef{fig-rule-descending-compositions-arraystates}. As we have
+already discussed the operation of the succession rule in detail, we
+shall not labour the point with an exhaustive description of the
+internal workings of the algorithm. One notable aspect
+of the operation of  \ruleDesc\ that we have not
+discussed is, however, apparent in this illustration. If we consider
+states $\arraystatenum{9}$ and $\arraystatenum{10}$ we see an undesirable
+property of \algorithmRef{alg-rule-desc} manifesting itself. In these
+states we insert the value $1$ into array elements $d_2$ and $d_3$
+respectively; but these indices \emph{already} contain the value $1$, and
+so these write operations are redundant. This behaviour proves to be a key
+feature of the algorithm, as we shall see presently.
+
+\subsubsection{Analysis}
+The variable $k$ is the key to the analysis of 
+\ruleDesc, as it controls the termination of the
+algorithm, and is updated only via increment
+(line~\ref{alg-rule-desc-k=k+1}) and decrement
+(line~\ref{alg-rule-desc-k=k-1}) operations. Thus, by counting the
+number of increment and decrement operations required by the
+algorithm to generate all descending compositions of $n$, we determine the
+total number of iterations of the loops involved. Therefore, let
+$\freq{alg-rule-desc-k=k-1}(n)$ be the total number of times
+line~\ref{alg-rule-desc-k=k-1} is executed in the progress of
+$\ruleDescHandle{n}$. The following lemma then derives this
+number in terms of the number of partitions of $n$.
+
+\begin{lineFrequencyLemma}{alg-rule-desc}{k=k-1}{n}
+{1 - n + \sum_{x = 1}^{n - 1}\nump(x)}
+As exactly one descending composition is visited per iteration of the
+outer while loop, we know that upon reaching line $6$ there is a complete
+descending composition of $n$ contained in $\sequence{d}{k}$. Furthermore,
+as $d_1 \geq \dots \geq d_k$, we know that all parts of size $1$ are at
+the end of the composition, and so it is clear that line $7$ will be
+executed exactly once for each part of size $1$ in any given composition.
+As we visit the compositions at the end of the loop and we terminate when
+$k = n$ we will not reach line 5 when the composition in question
+consists of $n$ copies of $1$ (as this is the lexicographically least, and
+hence the last descending composition in reverse lexicographic order).
+Thus, line 7 will be  executed exactly as many times as there are
+parts of size $1$ in all partitions of $n$, minus the $n$ $1$s contained
+in the last composition. It is well
+known~\cite[\pageNumber{8}]{honsberger-mathematical} that the number of
+$1$s in all partitions of $n$ is $1 + \nump(1) + \dots +
+\nump(n - 1)$, and therefore we see that line 7 is executed exactly $1 - n
++ \sum_{x = 1}^{n - 1}\nump(x)$, as required.
+\end{lineFrequencyLemma}
+
+\lemmaRef{lem-freq-alg-rule-desc-k=k-1} derives the total number of
+decrement operations carried out on the variable $k$,  and
+arrives at its conclusion by using a well known combinatorial property of
+the set of all partitions of $n$. We can now use
+\lemmaRef{lem-freq-alg-rule-desc-k=k-1} to derive the total number of
+increment operations. Letting $\freq{alg-rule-desc-k=k+1}(n)$ be
+the total number of times line~\ref{alg-rule-desc-k=k+1} is executed
+by $\ruleDescHandle{n}$, we get the following lemma. 
+\begin{lineFrequencyLemma}{alg-rule-desc}{k=k+1}{n}
+{\sum_{x = 1}^{n - 1}\nump(x)}
+The variable $k$ is used to control termination of
+\algorithmRef{alg-rule-desc}: the
+algorithm begins with $k = 1$ and terminates when $k = n$. Examining
+\algorithmRef{alg-rule-desc} we see that $k$ is modified on only two
+lines: it is incremented on line~\ref{alg-rule-desc-k=k+1}  and decremented
+on line~\ref{alg-rule-desc-k=k-1}. Thus, we must have $n - 1$ more
+increment operations than decrements; by
+\lemmaRef{lem-freq-alg-rule-desc-k=k-1} there are exactly  $1 - n + \sum_{x
+= 1}^{n - 1}\nump(x)$ decrement operations, and so we see that line 14 is
+executed  $\sum_{x = 1}^{n - 1}\nump(x)$ times, as required.
+\end{lineFrequencyLemma}
+
+\lemmaRef{lem-freq-alg-rule-desc-k=k+1} tells us the total number of times
+the loop of lines~13--17 is executed. It is now straightforward to
+determine the total number of read and write operations incurred by 
+$\ruleDescHandle{n}$.
+
+\newcommand{\trsAlgRuleDesc}{\ensuremath{\sum_{x =
+1}^{n}\nump(x) - n}}
+\begin{totalReadsTheorem}[\sdc(n)]{alg-rule-desc}{n}{\trsAlgRuleDesc}
+Read operations are performed on lines~\ref{alg-rule-desc-m=dq-o}
+and~\ref{alg-rule-desc-m=dq-i} of \algorithmRef{alg-rule-desc}. By
+\lemmaRef{lem-freq-alg-rule-desc-k=k-1} we know that
+line~\ref{alg-rule-desc-k=k-1} is executed $1 - n + \sum_{x = 1}^{n -
+1}\nump(x)$ times, and so line~\ref{alg-rule-desc-m=dq-i} is executed an
+equal number of times. Clearly
+line~\ref{alg-rule-desc-m=dq-o} is executed $\nump(n) - 1$ times, and so
+we get a total of $\trs{alg-rule-desc}(n) = \trsAlgRuleDesc$, as required.
+\end{totalReadsTheorem}
+
+\newcommand{\twsAlgRuleDesc}{\ensuremath{\sum_{x = 1}^{n}\nump(x) - 1}}
+\begin{totalWritesTheorem}[\sdc(n)]{alg-rule-desc}{n}{\twsAlgRuleDesc}
+The only occasions in \algorithmRef{alg-rule-desc} where a value is
+written to the array $d$ are lines~\ref{alg-rule-desc-dk=m} and
+\ref{alg-rule-desc-dk=n'}.
+By \lemmaRef{lem-freq-alg-rule-desc-k=k+1} we know that
+line~\ref{alg-rule-desc-k=k+1} is executed exactly
+$\sum_{x = 1}^{n - 1}\nump(x)$, and it is straightforward to see that
+line~\ref{alg-rule-desc-dk=m} is executed precisely the same number of
+times. As we visit exactly one composition per iteration of the outer while
+loop, and all descending compositions except the composition
+$\singletonSequence{n}$ are visited with this loop, we then see that
+line~\ref{alg-rule-desc-dk=n'} is executed $\nump(n) - 1$ times in all.
+Therefore, summing these contributions we get 
+$ \tws{alg-rule-desc}(n) =  \sum_{x = 1}^{n - 1}\nump(x) + 
+\nump(n) - 1  = \twsAlgRuleDesc$ as required.
+\end{totalWritesTheorem}
+Theorems~\ref{the-trs-alg-rule-desc} and~\ref{the-tws-alg-rule-desc}
+derive the precise number of read and write operations required to
+generate all descending compositions of $n$ using
+\algorithmRef{alg-rule-desc}, and this completes our analysis of the
+algorithm. We shall discuss the implications of these results in the next
+subsection, where we compare the total number of read and write operations
+required by \ruleAscHandle{n} and \ruleDescHandle{n}.
+
+After the incidental result of \theoremRef{the-ak-pn}, we are alerted to
+the possibility of an interesting structural result emerging from our
+analysis of generation algorithms. In  \theoremRef{the-ak-pn} we showed
+that the number of partitions of $n$ may be computed by summing $\floor{(x
++ y) / (x + 1)}$ over all partitions of $n$, where $y$ is the largest
+part in a given partition and $x$ is the second largest part ($x \leq y$).
+An analogous result is implied by the analysis of
+\algorithmRef{alg-rule-desc}, although it is more complex. From the
+succession rule for descending compositions \equationRef{eqn-lexsuccD} we
+know that $\mu$ copies of a certain value are inserted into the
+composition at each transition, and from our analysis we know that these
+values must be inserted in the inner loop of lines 11--15 of
+\algorithmRef{alg-rule-desc}. By \lemmaRef{lem-freq-alg-rule-desc-k=k+1}
+we know the precise number write operations incurred within this loop when
+summed over all $\nump(n) - 1$ transitions made by the algorithm.
+Combining knowledge  with the succession rule we get the following
+equation.
+\begin{equation}\label{eqn-sum-pn-m-n'}
+\sum_{x = 1}^{n - 1}\nump(x) = 
+\stacksum{\sequence{d}{k} \in}
+{\sdc(n) \setminus \{1\dots1\}}
+{\left(
+\floor{n' / m} - \iverson{n' \bmod m = 0}
+\right)}
+\end{equation}
+where $m = d_q - 1$,  $n' = d_q + k - q$ and $q$ is the rightmost non-$1$
+value (i.e., $d_j > 1$ for $1 \leq j
+\leq q$ and $d_j = 1 $ for $q < j \leq k$). We must exclude the
+composition $1\dots1$, (i.e.\ the composition consisting of $n$ $1$s) since
+the algorithm terminates after this composition
+is visited, and so we do not transition over it. Unfortunately, the
+combinatorial interpretation of this identity is not clear, and it is not
+obvious how \equationRef{eqn-sum-pn-m-n'} may be subsequently
+simplified. We shall, therefore, not pursue the matter further, having at
+least identified the possibility for future work.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Comparison}
+\label{sec-gap-succession-rules-comparison}
+In this section we have examined the basic succession rules for both
+ascending and descending compositions. We developed a new succession rule
+for ascending compositions based on our general methods of the previous
+chapter, and also examined the well-known and widely-cited succession rule
+for generating descending compositions in reverse lexicographic order. The
+amount of effort required to generate the set of all partitions using these
+rules can be quantified by counting the total number of read and write
+operations incurred by the corresponding algorithms. 
+
+In this section we developed two algorithms. The first algorithm we considered,
+\ruleAsc\ (\algorithmRef{alg-rule-asc}), generates ascending compositions
+of $n$; the second algorithm, \ruleDesc\ (\algorithmRef{alg-rule-desc}),
+generates descending compositions of $n$. We analysed the total number of
+read and write operations required by these algorithms to generate all
+partitions of $n$ by iteratively applying the succession rule
+involved. The totals  obtained, disregarding unimportant trailing
+terms, for the ascending composition generator are summarised as follows.
+\begin{equation}\label{trs-tws-alg-rule-asc}
+\trs{alg-rule-asc}(n) \approx 2\nump(n)
+\quad \text{and} \quad
+\tws{alg-rule-asc}(n) \approx  2\nump(n)
+\end{equation}
+That is, we require $2\nump(n)$ operations of the form $x \leftarrow a_j$
+and $2\nump(n)$ operations of the form $a_j \leftarrow x$ to generate all
+partitions of $n$ using the ascending composition generator. Turning then
+to the descending composition generator, we obtained the following totals,
+again removing insignificant trailing terms.
+\begin{equation}\label{trs-tws-alg-rule-desc}
+\trs{alg-rule-desc}(n) \approx \sum_{x = 1}^{n}\nump(x)
+\quad \text{and} \quad
+\tws{alg-rule-desc}(n) \approx \sum_{x = 1}^{n}\nump(x) 
+\end{equation}
+These totals would appear to indicate a large disparity between the
+algorithms, but we must examine the asymptotics of $\sum_{x =
+1}^{n}\nump(x)$ to determine whether or not this is significant. We shall
+do this in terms of the average number of read and write operations per
+partition which is implied by these totals.
+
+We know the total number of read and write operations required to generate
+all $\nump(n)$ partitions of $n$ using both algorithms. Thus, to determine
+the expected number of read and write operations required to transform
+the average partition into its immediate successor we must divide 
+these totals by $\nump(n)$. In the case of the ascending
+composition generation algorithms this is trivial, as both expressions are
+of the form $2\nump(n)$, and so dividing by $\nump(n)$ plainly yields
+the value $2$. Determining the average number of read and write
+operations using the succession rule for descending compositions is more
+difficult, however, as both expressions involve a factor of the form
+$\sum_{x = 1}^{n}\nump(x)$. 
+
+Using the asymptotic expressions for $\nump(n)$ we can get a qualitative
+estimate of these
+functions. Odlyzko~\cite[\pageNumber{1083}]{odlyzko-asymptotic} derived an
+estimate for the value of sums of partition numbers which can be stated as
+follows
+\[
+\sum_{x = 1}^{n}\nump(x) = \frac{ e^{\pi \sqrt{2n/3}}}{2\pi\sqrt{2n}}
+\left(1 + \bigoh{n^{-1/6}}\right).
+\]
+Then, dividing this by the asymptotic expression for $\nump(n)$ we get
+the following approximation 
+\begin{equation}\label{eqn-sum-pn-over-pn}
+\frac{1}{\nump(n)} \sum_{x = 1}^{n}\nump(x) \approx 1 +
+\frac{\sqrt{6n}}{\pi},
+\end{equation}
+which, although crude, is sufficient for our purposes. The key feature of
+\equationRef{eqn-sum-pn-over-pn} is that the value is not constant: it
+is $\bigoh{\sqrt{n}}$. Using this approximation we obtain the
+following values for the number of read and write operations 
+expected to transform a random partition of $n$ into its successor.
+\begin{equation*}
+\begin{array}{lrr}
+ & \readwriteformat{Reads} & \readwriteformat{Writes} \\
+\hline
+\text{Ascending} & 2 & 2 \\
+\text{Descending}&  
+1 + 0.78\sqrt{n} & 1 +  0.78\sqrt{n} \\
+\hline
+\end{array}
+\end{equation*}
+
+To make the difference between these two succession rules clear,
+let us take a hypothetical example. Suppose we are presented with a random
+partition of $n$, and requested to produce its immediate successor using
+succession rules for either ascending or descending compositions. If we
+choose to use the rule for ascending compositions we expect to perform
+approximately two read and two write operations, \emph{irrespective} of the
+value of $n$. On the other hand, if we choose to use the succession rule
+for descending compositions we can expect to perform  around $1 +
+\sqrt{6n}/\pi$ read and $1 + \sqrt{6n}/\pi$ write operations: the number
+of read and write operations required is dependent on the value of $n$.
+
+\newcommand{\totalFormat}[1]{\ensuremath{(\mathit{#1})}}
+\begin{figure}
+\begin{tabularx}{\textwidth}{LLRR}
+\inputAlgorithmTrace{rule-asc-r} & 
+\inputAlgorithmTrace{rule-asc-w} &
+\inputAlgorithmTrace{rule-desc-r} &
+\inputAlgorithmTrace{rule-desc-w}  
+\tabularnewline
+\readwriteformat{Read} \totalFormat{154} &
+\readwriteformat{Write} \totalFormat{154} &
+\totalFormat{271} \readwriteformat{Read} & 
+\totalFormat{271} \readwriteformat{Write} 
+\tabularnewline
+\multicolumn{1}{l}{\ruleAscHandle{12}} & 
+\multicolumn{2}{c}{$\nump(12) = 77$} &
+\multicolumn{1}{r}{\ruleDescHandle{12}}
+\end{tabularx}
+\renewcommand{\thisCaptionSummary}[0]{Read and write tapes for the direct
+implementations of succession rules to generate ascending and descending
+compositions.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ On the left we have
+the read and write tapes for the ascending composition generator,
+\algorithmRef{alg-rule-asc}; on the right, then, are the corresponding
+tapes for the descending composition generator,
+\algorithmRef{alg-rule-desc}. In both cases, the traces correspond to the
+read and write operations carried out in generating all partitions of
+$12$.\label{fig-succession-rule-tapes}}
+\end{figure}
+
+We can see the qualitative difference between the algorithms by
+examining their read and write tapes in
+\figureRef{fig-succession-rule-tapes}. The tapes in question are generated
+by imagining that read and write heads mark a tape each time one of these
+operations is made. The horizontal position of each
+head is determined by the index of the array element involved. The tape is
+advanced one unit each time a composition is visited, and so we can see the
+number of read and write operations required for each individual partition
+generated. Regarding \figureRef{fig-succession-rule-tapes} then, and
+examining the read tape for \ruleAsc, we can see that
+every partition requires exactly $2$ reads; in contrast, the read tape for 
+\ruleDesc\ shows a maximum of $n - 1$ read operations
+per partition, and this oscillates rapidly as we move along the tape.
+Similarly, the write tape for 
+\ruleAsc\ shows that we sometimes need to make a long
+sequence of write operations to make the transition in question, but that
+these are compensated for --- as our analysis has shown --- by the
+occasions where we need only one write. The behaviour of the write head in
+\ruleDesc\ is very similar to that of its read head, and
+we again see many transitions where a large number of writes are required.
+
+To conclude this section, we can make the following reasonable assertion.
+If we wish to generate all partitions of $n$ using a simple succession
+rule of the form studied by Kemp~\cite{kemp-generating}, it is
+\emph{imperative} that we use ascending compositions rather than descending
+compositions. The difference in the algorithms is not due to an
+algorithmic nuance: it reflects of a fundamental property of
+the objects in question. The total suffix length~\cite{kemp-generating} of
+descending compositions is much greater than that of ascending
+compositions, because in many descending composition the suffix consists
+of the sequence of $1$s; and we known that the total number of $1$s in all
+partitions of $n$ is $\sum_{x = 1}^{n - 1}\nump(x)$. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Accelerated Algorithms}\label{sec-gap-accelerated-algorithms}
+In the previous section we developed two partition generation algorithms:
+an ascending composition generator (\ruleAsc) and a descending composition
+generator (\ruleDesc). Both of these algorithms are direct and literal
+implementations of their respective succession rules. In the case of
+\ruleAsc, the succession rule is a concrete instantiation of the rule we
+developed in \sectionRef{sec-girc-succession-rule}; for \ruleDesc, the
+succession rule is the well-known mechanism for deriving the lexicographic
+predecessor of a descending composition. Our analysis of these algorithms
+showed that \ruleAsc\ is far more efficient than \ruleDesc.
+This is, however, not a fair representation of descending composition
+generation algorithms. Several techniques have been developed that
+dramatically reduce the number of read and write operations required to
+generate all descending compositions of $n$. 
+
+In this section we study algorithms utilising structural properties of
+the sets of ascending and descending compositions to reduce the number of
+read and write operations required. The algorithms presented are the
+most efficient known examples of ascending and descending composition
+generators, ensuring that we have a fair comparison of the algorithms
+arising from the two candidate encodings for partitions. In
+\sectionRef{sec-gap-accelerated-algorithms-ascending-compositions} we
+develop a new ascending composition generator that requires 
+fewer read operations than \ruleAsc; this is achieved by utilising some
+auxiliary theory we developed
+in \sectionRef{sec-girc-accelerated-algorithm-basic-principle}.  Then, in
+\sectionRef{sec-gap-accelerated-algorithms-descending-compositions} we
+study the most efficient known descending composition generation
+algorithm, due to \twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast},
+which
+requires far fewer read and write operations than \ruleDesc.
+In \sectionRef{sec-gap-accelerated-algorithms-comparison}, we compare these
+two algorithms to determine which of the two is more efficient.
+Finally, \sectionRef{sec-gap-accelerated-algorithms-other-algorithms} we
+empirically compare the ascending composition generator with the most
+efficient examples of descending composition generators,
+including algorithms that utilise the multiplicity and part-count
+representations.
+
+\subsection{Ascending Compositions}
+\label{sec-gap-accelerated-algorithms-ascending-compositions}
+In this subsection we improve on
+\ruleAsc\ (\algorithmRef{alg-rule-asc}) by applying the theory of
+\scarequote{terminal} and \scarequote{nonterminal} compositions, which we
+developed in a more general context in
+\sectionRef{sec-girc-accelerated-algorithm-basic-principle}.
+To enable us to fully analyse the resulting algorithm we require an
+expression to enumerate terminal ascending compositions in terms of 
+$\nump(n)$, the
+the number of partitions of $n$. In the opening
+part of this subsection we develop the theory of terminal and
+nonterminal compositions in this more concrete context. A byproduct of
+this analysis is a new proof for a partition identity on the number
+of partitions where the largest part is less than twice the second largest
+part. After developing this necessary theory, we move on to the
+description of the algorithm itself, and its subsequent analysis.
+
+\subsubsection{Ascending Composition Blocks}
+In \sectionRef{sec-girc-accelerated-algorithm-basic-principle} we
+developed the theory of \scarequote{terminal} and \scarequote{nonterminal}
+compositions. This theory allowed us to develop a more efficient
+implementation of the abstract succession rule for interpart
+restricted compositions. By proving certain lexicographic contiguity
+results, we can make many of the necessary transitions more efficiently
+than is implied by the general succession rule. The greater the number of
+transitions that are effected via these special cases, the greater the
+gain in efficiency we can expect; and the number of times the special
+cases can be invoked is directly related to the number of terminal
+compositions within the set of interpart restricted compositions.
+
+In general, determining the number of terminal compositions within a given
+set of interpart restricted compositions (in terms of the total number of
+compositions) is a difficult problem.  For the particular instance of the restriction function that we are
+interested in for the purposes of this chapter (i.e.\ the ascending compositions, 
+where $\interrf(x) = x$) we can
+completely solve this problem, allowing us to further elucidate the
+computational properties of the accelerated generation algorithm.  In
+\sectionRef{sec-girc-accelerated-algorithm-basic-principle} we
+formally defined terminal and nonterminal compositions for
+interpart restricted compositions. It is useful to override these
+definitions with their concrete equivalents here.
+
+\begin{definition}[Terminal Ascending Composition] 
+\label{def-terminal-ascending-compositions}
+For some positive integer $n$, an ascending composition
+$\sequence{a}{k}\in\sac(n)$ is \emph{terminal}
+if $k = 1$ or $2a_{k - 1} \leq a_k$. Let $\stac(n, m)$ denote
+the set of terminal compositions in $\sac(n, m)$, and $\ntac(n, m)$ denote
+the cardinality of this set (i.e.\ $\ntac(n, m) =
+\cardinality{\stac(n, m)}$).
+\end{definition}
+
+\begin{definition}[Nonterminal Ascending Composition]
+\label{def-nonterminal-ascending-compositions}
+For some positive integer $n$, $\sequence{a}{k} \in \sac(n)$ is
+\emph{nonterminal} if $k > 1$ and $2a_{k - 1} > a_k$. Let
+$\snac(n, m)$ denote the set of nonterminal compositions in $\sac(n, m)$,
+and let $\nnac(n, m)$ denote the cardinality of this set (i.e.\ $\nnac(n,
+m) = \cardinality{\snac(n, m)}$).
+\end{definition}
+
+\definitionRef{def-terminal-ascending-compositions} and 
+\definitionRef{def-nonterminal-ascending-compositions} are directly derived
+from their general counterparts in
+\sectionRef{sec-girc-accelerated-algorithm-basic-principle}. 
+An interpart restricted composition $\sequence{a}{k} \in \sirc(n)$ is
+defined to be terminal if $k = 1$ or $\interrf(a_{k - 1}) +
+\interrf(\interrf(a_{k - 1})) \leq a_k$; then, replacing for $\interrf(x)
+= x$ we obtain \definitionRef{def-terminal-ascending-compositions}. 
+We shall often refer to a grouping of terminal and nonterminal
+compositions as a \scarequote{block} of compositions; this informal name
+corresponds to the actual application of terminal and nonterminal
+compositions in the generation algorithm we shall develop presently.
+
+
+The idea behind terminal and nonterminal compositions, and the
+corresponding block-based structure of the set $\sac(n)$, is quite simple
+and can be easily seen by means of a example.
+\begin{equation}
+\label{eqn-ascending-composition-block-example}
+\begin{array}{c}
+\mbox{\inputGraphicsFile{ascending-composition-block-20.tex}}
+\end{array}
+\end{equation}
+In this example we see the lexicographically last five ascending
+compositions of $20$, which together constitute the last ascending
+composition block of the set $\sac(20)$. The terminology
+\scarequote{terminal}
+and \scarequote{nonterminal} compositions becomes a little clearer when
+viewed in this light. The composition
+$\singletonSequence{20}$ is terminal as it contains only one part (see
+\definitionRef{def-terminal-ascending-compositions}); it is also the last
+composition in the block that we have shown, which provides the
+motivation for the term \scarequote{terminal}. The compositions
+preceding  $\singletonSequence{20}$ are nonterminal as, in each case, the
+last part is less than twice the second-last part. Our example here may be
+a little misleading in one respect: terminal compositions can, of course,
+be of any length. If, for example, we prefixed $1$ to all of the
+compositions in \equationRef{eqn-ascending-composition-block-example}, the
+resulting compositions would still be nonterminal and terminal in the same
+way, as $2\times1 \leq 20$, ensuring that $\twoPartSequence{1}{20}$ is
+terminal, and prefixing any
+values to a nonterminal composition does not alter its nonterminal status. 
+    
+The example in \equationRef{eqn-ascending-composition-block-example}
+immediately suggests an efficient means of generating such blocks. It is
+easy to see that we can transition between the nonterminal compositions by
+incrementing and decrementing the values of the second-last and last
+parts, respectively. When we cannot perform this operation (i.e.\ when
+it causes the second-last part to be greater than the last part) we
+simply add these two values together and visit the resulting terminal
+composition. This is the informal basis of our improved generator, but to
+accurately predict the behaviour of the algorithm we need to determine
+the number of terminal compositions in the set $\sac(n)$.
+
+In  \sectionRef{sec-girc-accelerated-algorithm-basic-principle} we
+developed a recurrence equation to count the terminal compositions in a
+given set of interpart restricted compositions. We shall now study the
+concrete instantiation of this general recurrence, which enumerates the 
+ terminal ascending compositions of $n$. We then solve this recurrence
+in terms of the partition numbers $\nump(n)$, and discover that the
+terminal ascending compositions of $n$ are enumerated by $\nump(n) -
+\nump(n - 2)$.
+
+We begin by developing an iterated recurrence to enumerate the ascending
+compositions of $n$. Iterated recurrences are useful in this situation as
+all of the recursive invocations are in terms of smaller values of $n$,
+allowing us to apply the method of strong induction to prove
+the required results. To determine the upper bounds of the summations
+involved, we require the following lemma concerning the 
+floor function~\cite[\sectionNumber{3.1}]{graham-concrete}. 
+
+\begin{lemma}\label{lem-mx-leq-n-implies-x-leq-n-over-m}
+For all positive integers $x$, $m$ and $n$, 
+$mx \leq n \iff x \leq \floor{n / m}$.
+\end{lemma}
+\begin{proof}
+Suppose $x$, $m$ and $n$ are positive integers. Suppose also that $mx
+\leq n$. It follows immediately from this premise that $x \leq n / m$, and
+as $x$ is an integer (and so $x$ cannot be a fractional value between
+$\floor{n / m}$ and $n / m$), we have $x \leq \floor{n / m}$; thus 
+$mx \leq n \implies x \leq \floor{n / m}$.
+
+Suppose $x \leq \floor{n / m}$. Then, $mx \leq m\floor{n / m}$, and 
+since $n / m \leq \floor{n / m}$, $mx \leq  n$. Therefore, $x \leq \floor{n
+/ m} \implies  mx \leq  n$. Thus, $mx \leq n \iff x \leq \floor{n / m}$, as
+required.
+\end{proof}
+
+Using this lemma we can now use our general iterative recurrence of
+\sectionRef{sec-irc-enumeration-a-general-recurrence-equation} to derive an
+equation where the upper and lower bounds on the summation are in closed
+form. Thus, letting $\nac(n,m)$ denote the number of ascending compositions
+of $n$ where the initial part is at least $m$ (see
+\sectionRef{sec-gap-preliminaries} for a full definition), we
+obtain the following result.
+\begin{theorem}\label{the-nac-iter}
+For all positive integers $m\leq n$, $\nac(n, m)$ satisfies the recurrence
+\begin{equation}\label{eqn-nac-iter}
+\nac(n, m) = 1 + \sum_{x = m}^{\floor{n / 2}} \nac(n - x, x).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Replacing for $\interrf(x) = x$ in \equationRef{eqn-nirc-sum} we get
+\[
+\nac(n, m) = 1 +  \stacksum{x \geq m}{2x \leq n}{\nac(n -x, x)}.
+\]
+The condition on this summation implies that we sum over all values $x$
+such that $x \geq m$ and $2x \leq n$. From
+\lemmaRef{lem-mx-leq-n-implies-x-leq-n-over-m} we know that $2x \leq n
+\implies x \leq \floor{n / 2}$, and so we must sum over all values $x$
+such that $m \leq x \leq \floor{n / 2}$. Thus, we get $\nac(n, m) = 1 + 
+ \sum_{x = m}^{\floor{n / 2}} \nac(n - x, x)$, as required.
+\end{proof}
+
+We require a similar recurrence to enumerate the terminal ascending
+compositions, and so we let  $\ntac(n, m)$ denote the
+number of terminal compositions in the set $\sac(n, m)$. The terminal
+ascending compositions are a subset of the ascending compositions, and the
+construction rule implied is the same: the number of terminal ascending
+compositions of $n$ where the initial part is \emph{exactly} $m$ is equal
+to the number of terminal compositions of $n - m$ with initial part
+\emph{at least} $m$. The only difference, then, between the recurrences
+for ascending compositions and terminal ascending compositions 
+occurs in the boundary conditions. The recurrence is proved formally
+as follows.
+
+\begin{theorem}\label{the-ntac-iter}
+For all positive integers $m\leq n$, $\ntac(n, m)$ satisfies the recurrence
+\begin{equation}\label{eqn-ntac-iter}
+\ntac(n, m) = 1 + \sum_{x = m}^{\floor{n / 3}} \ntac(n - x, x).
+\end{equation}
+\end{theorem}
+\begin{proof}
+Replacing for $\interrf(x) = x$ in \theoremRef{the-ntac-iter} 
+(\sectionRef{sec-girc-accelerated-algorithm-basic-principle}) we obtain
+the
+recurrence 
+\begin{equation}\label{eqn-ntac}
+\ntac(n, m) = \ntac(n - m, m) + \ntac(n, m + 1)
+\end{equation}
+where $\ntac(n, m) = 1$ if $3m > n$. By the contrapositive of 
+\lemmaRef{lem-mx-leq-n-implies-x-leq-n-over-m} we known that $3m > n
+\implies m > \floor{n / 3}$, and so we know that $\ntac(n, m) = 1$ if 
+$m > \floor{n / 3}$. Then, expanding the term $\ntac(n, m + 1)$ in 
+\equationRef{eqn-ntac} we see that 
+\begin{multline*}
+\ntac(n, m) = \ntac(n - m, m) + \ntac(n - (m + 1), m + 1) + \cdots \\
++  \ntac(n - \floor{n / 3}, \floor{n / 3})  + 1,
+\end{multline*}
+as each term where $m \leq \floor{n / 3}$ corresponds to the recursive 
+expansion of $\ntac(n - m, m)$. Gathering the relevant terms into a
+summation we get $\ntac(n, m) = 1 + \sum_{x = m}^{\floor{n / 3}} \ntac(n -
+x, x)$, completing the proof.
+\end{proof}
+
+With \theoremRef{the-nac-iter} and \theoremRef{the-ntac-iter} we have
+proved the correctness of the enumeration functions for ascending
+compositions and terminal ascending compositions, respectively. Before we
+move onto the main result, where we prove that $\ntac(n,m) = \nac(n,
+m) - \nac(n - 2, m)$, we require some auxiliary results which
+simplify the proof of this assertion. In \lemmaRef{lem-x-leq-floor-n--x-m}
+we prove an equivalence between logical statements of a particular form
+involving the  floor function, which is useful in
+\lemmaRef{lem-ascending-tail-ones}; the latter lemma then provides the
+main inductive step in our proof of the central theorem of this section.
+
+\begin{lemma}\label{lem-x-leq-floor-n--x-m}
+If $x$, $m$ and $n$ are positive integers then $x \leq \floor{(n - x) / m}
+\equivalent x \leq \floor{n / (m + 1)}$.
+\end{lemma}
+\begin{proof}
+Suppose $x$, $m$ and $n$ are positive integers. 
+Suppose $x \leq \floor{(n - x) / m}$. Thus, $x \leq (n - x) / m$, and so 
+$x \leq n / (m + 1)$. Then, as $\floor{n / (m + 1)} \leq n / (m + 1)$ and
+$x$ is an integer, we know that $x \leq \floor{n / (m + 1)}$, and so $x
+\leq \floor{(n - x) / m} \implies x \leq \floor{n / (m + 1)}$. 
+
+Suppose that $x \leq \floor{n / (m + 1)}$. Then, $x \leq n / (m +
+1)$, and so $x \leq (n - x)/m$. Once again, as $x$ is an integer it is
+apparent that $x \leq  \floor{(n - x)/m} \leq  (n - x)/m$, and so $x \leq
+\floor{n / (m + 1)} \implies x \leq \floor{(n - x)/m}$. Therefore, as  $x
+\leq \floor{(n - x) / m} \implies x \leq \floor{n / (m + 1)}$ and $x \leq
+\floor{n / (m + 1)} \implies x \leq \floor{(n - x)/m}$ we see that 
+$x \leq \floor{(n - x) / m} \equivalent x \leq \floor{n / (m + 1)}$, as
+required.
+\end{proof}
+
+We shall momentarily prove that $\ntac(n) = \nump(n) - \nump(n - 2)$, but
+our general argument requires that we restrict our attention to values of
+$n \geq 3$. If we consider $\ntac(1)$ and $\ntac(2)$ for a moment,
+however, we can see that the identity still holds. By convention $\nump(0)
+= 1$ and $\nump(n) = 0$ for all $n < 0$. Thus, our general rule asserts
+that $\ntac(1) = 1 - 0$, and $\ntac(2) = 2 - 1$, both of which are
+correct. Therefore, we may proceed with our proof, safe in the knowledge
+that we are proving our assertion for all positive integers.
+The key observation we require for our general argument is that
+$\nac(n - x, x) = 1$ if $x > \floor{n / 3}$ and $x < n$; this is a
+direct consequence of the recurrence \equationRef{eqn-nac-iter}. The
+following lemma uses this observation to provide the key inductive step of
+the proof. 
+
+\begin{lemma}\label{lem-ascending-tail-ones}
+For all positive integers $n > 3$
+\begin{equation}\label{eqn-ascending-tail-ones}
+\sum_{x = \floor{n / 3} + 1}^{\floor{n / 2}} \nac(n - x, x) = 1 + 
+\sum_{x = \floor{n / 3} + 1}^{\floor{(n - 2) / 2}} \nac(n - 2 - x, x).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Suppose $n > 3$ and $1 \leq m \leq n$, and consider the left-hand side of
+\equationRef{eqn-ascending-tail-ones}. We know that $\nac(n, m) = 1$ if $m
+> \floor{n / 2}$, as the summation in recurrence \equationRef{eqn-nac-iter}
+will be empty. By the contrapositive of \lemmaRef{lem-x-leq-floor-n--x-m}
+we know that $x > \floor{(n - x) / 2} \equivalent x > \floor{n / 3}$, and
+we therefore know that each term in the summation of the left-hand side
+of \equationRef{eqn-ascending-tail-ones} is equal to $1$. Thus, we see
+that 
+\begin{equation}\label{eqn-ascending-tail-ones-lhs}
+\sum_{x = \floor{n / 3} + 1}^{\floor{n / 2}} \nac(n - x, x) = 
+\floor{n / 2} -  \floor{n / 3} - 1.
+\end{equation}
+
+Similarly, as $x > \floor{n / 3} \implies x > \floor{(n - x) / 2}$, it
+clearly follows that $x > \floor{n / 3} \implies x > \floor{(n - x) / 2} -
+1$, or $x > \floor{n / 3} \implies x > \floor{(n - 2 - x) /
+2}$. Thus, each term in the summation on the right-hand side of
+\equationRef{eqn-ascending-tail-ones} must also equal $1$, and so we get
+\begin{align}
+\nonumber
+1 +  \sum_{x = \floor{n / 3} + 1}^{\floor{(n - 2) / 2}} \nac(n - 2 - x, x)
+& = 1 + \floor{(n - 2) / 2} - \floor{n / 3} - 1\\
+\label{eqn-ascending-tail-ones-rhs}
+& = \floor{n / 2} -  \floor{n / 3} - 1.
+\end{align}
+Therefore, as \equationRef{eqn-ascending-tail-ones-lhs} and
+\equationRef{eqn-ascending-tail-ones-rhs} show that the left-hand and
+right-hand side of \equationRef{eqn-ascending-tail-ones} are equal, the
+proof is complete.
+\end{proof}
+
+We are now in a position to prove the main result of this
+section, which shows that the number of terminal compositions of $n$ is
+equal to the number of ascending compositions of $n$ minus the number of
+ascending compositions $n - 2$. \lemmaRef{lem-ascending-tail-ones}
+provides the crucial inductive step in this proof; by noting that the
+trailing terms we require to complete both recurrences are equal, we can
+add and subtract the appropriate value without affecting the overall value
+of the sum. The theorem is then stated and proved as follows.
+
+\begin{theorem}\label{the-ntac}
+If $n \geq 3$, then $\ntac(n, m) = \nac(n, m) - \nac(n - 2, m)$ for all
+$1 \leq m \leq \floor{n / 2}$.
+\end{theorem}
+\begin{proof}
+Proceed by strong induction on $n$.
+
+\paragraph{Base Case: $n = 3$.} As $1 \leq m \leq \floor{n / 2}$ and $n =
+3$, we know that $m = 1$. Computing $\ntac(3,1)$, we get $1 + \ntac(2, 1)
+= 2$. We also find $\nac(3, 1) = 3$ and $\nac(1, 1) = 1$, and so the base
+case of the induction holds.
+
+\paragraph{Inductive Case.}
+Suppose  $\ntac(n', m) = \nac(n', m) - \nac(n' - 2, m)$ when 
+$1 \leq m \leq \floor{n' / 2}$, for all $3 < n' < n$, and some integer $n$.
+Then, as $x \leq \floor{(n - x) / 2} \equivalent x \leq \floor{n /
+3}$, by \lemmaRef{lem-x-leq-floor-n--x-m}, we can apply this inductive
+hypothesis to each term 
+$\ntac(n - x, x)$ in \equationRef{eqn-ntac-iter}, giving us
+\begin{align}
+\ntac(n, m) & = 1 + \sum_{x = m}^{\floor{n / 3}}(\nac(n - x, x) - 
+\nac(n - 2 - x, x)) \nonumber \\
+ &= 1 + \sum_{x = m}^{\floor{n / 3}}\nac(n - x, x) - 
+\sum_{x = m}^{\floor{n / 3}}\nac(n - 2 - x, x).
+\label{mervin-muffly}
+\end{align}
+By \lemmaRef{lem-ascending-tail-ones} we know that 
+\[ \sum_{x = \floor{n / 3}
++ 1}^{\floor{n / 2}} \nac(n - x, x) - 
+\sum_{x = \floor{n / 3} + 1}^{\floor{(n - 2) / 2}} \nac(n - 2 - x, x) - 1 =
+0,\]
+ and so we can add the left-hand side of this equation to the right-hand
+side of \equationRef{mervin-muffly}, to get
+\begin{multline*}
+ \ntac(n, m) = 1 + \sum_{x = m}^{\floor{n / 3}}\nac(n - x, x) - 
+\sum_{x = m}^{\floor{n / 3}}\nac(n - 2 - x, x) \\
++ \sum_{x = \floor{n / 3}
++ 1}^{\floor{n / 2}} \nac(n - x, x) - 
+\sum_{x = \floor{n / 3} + 1}^{\floor{(n - 2) / 2}} \nac(n - 2 - x, x) - 1.
+\end{multline*}
+Then, gathering the terms $\nac(n - x, x)$ and $\nac(n - 2 - x, x)$ into 
+the appropriate summations we get 
+\[
+\ntac(n, m)  = 1 + \sum_{x = m}^{\floor{n / 2}}\nac(n - x, x) - 1
+-  \sum_{x = m}^{\floor{(n - 2)/ 2}}\nac(n - 2 - x, x),
+\]
+which by \equationRef{eqn-ntac-iter} gives us $\ntac(n, m) = \nac(n, m) -
+\nac(n - 2, m)$, as required.
+\end{proof}
+
+For the purposes of our analysis it is useful to know the total number of
+terminal and nonterminal compositions of $n$, and it is worthwhile
+formalising the results here for reference. Therefore, letting $\ntac(n) =
+\ntac(n, 1)$ and $\nnac(n) = \nnac(n,1)$, we get the following corollaries
+defined in terms of the partition function $\nump(n)$.
+
+\begin{corollary}\label{cor-ntac}
+For all positive  integers $n$, $\ntac(n) =\nump(n) - \nump(n - 2)$.
+\end{corollary}
+\begin{proof}
+As $\ntac(n) = \ntac(n,1)$ and $\nac(n,1) = \nump(n)$, proof is immediate
+by \theoremRef{the-ntac} for all $n \geq 3$. Since $\nump(n) = 0$ for all
+$n < 0$ and $\nump(0) = 1$, we can readily verify that $\ntac(2) =
+\ntac(1) = 1$, as required.
+\end{proof}
+
+\begin{corollary}\label{cor-nnac}
+If $n$ is a positive integer then $\nnac(n) =\nump(n - 2)$.
+\end{corollary}
+\begin{proof}
+An ascending composition is either terminal or nonterminal. As the total
+number of ascending compositions of $n$ is given by $\nump(n)$, we get 
+$\nnac(n) = \nump(n) - (\nump(n) - \nump(n - 2)) =  \nump(n - 2)$.
+as required.
+\end{proof}
+
+Corollaries~\ref{cor-ntac} and~\ref{cor-nnac} prove a nontrivial
+structural property of the set of all ascending compositions, and can be
+phrased in more conventional partition theoretic language. Consider an
+arbitrary partition of $n$, and let $y$ be the largest part in this
+partition. We then let $x$ be the second largest part ($x \leq y$).
+\corollaryRef{cor-nnac} then shows that the number of partitions of $n$
+where $2x > y$ is equal to the number of partitions of $n - 2$. This
+result is known, and has been reported by
+Adams-Watters~\cite[\sequenceNumber{A027336}]{sloane-online}. The
+preceeding treatment, however, would appear to be the first published proof
+of the identity.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsubsection{Algorithm}
+In \sectionRef{sec-girc-accelerated-algorithm} we developed and analysed an
+efficient algorithm to generate interpart restricted compositions of $n$.
+The performance of this algorithm relative to the direct successor
+algorithm of \sectionRef{alg-rec-gen} is dependent on the
+frequency of terminal compositions within the class of compositions in
+question: the smaller the number of terminal compositions, the more
+efficient the algorithm. In the previous part of this subsection we proved
+that the number of terminal compositions in the set of ascending
+compositions of $n$ is equal to $\nump(n) - \nump(n - 2)$. From the
+asymptotics of $\nump(n)$ we know that $\nump(n - 2) / \nump(n) \approx 1
+/e^{2\pi/\sqrt{6n}}
+$~\cite[\pageNumber{11}]{knuth-generating-all-partitions}, and we can
+therefore see that the proportion of compositions in the set $\sac(n)$ that
+are terminal will approach zero for large values of $n$. Thus, by using the
+accelerated algorithm of \sectionRef{sec-girc-accelerated-algorithm}, we
+should see a substantial gain in efficiency over the rule-based ascending
+composition generation algorithm of the previous section.
+
+The accelerated ascending composition generation algorithm,
+\accelAsc\ (\algorithmRef{alg-accel-asc}), is obtained by modifying
+\ruleAsc\ (\algorithmRef{alg-rule-asc}) to utilise the block
+structure we have been discussing. (The algorithm is derived from our
+accelerated interpart restricted composition generator, 
+\accelGen\ (\algorithmRef{alg-accel-gen}) by replacing $\interrf(x)$ with
+$x$.) At the head of the main loop $x$ and $y$ contain the values of the
+largest and second-largest parts in the previously visited partition, as
+before. We
+then write a number of copies of $x$ into the array, if required, also as
+before. The differences between the algorithms begin here. If we examine
+the loop condition on line~\ref{alg-accel-asc-2x-leq-y}, we can see that
+the  termination condition is now $2x \leq y$ instead of $x \leq y$.
+Therefore, we insert one less copy of $x$ into the array than in the
+corresponding section of \algorithmRef{alg-rule-asc}. After this loop has
+finished
+iterating, we set $\ell \leftarrow k + 1$, and test the loop condition on
+line~\ref{alg-accel-asc-x-leq-y}.
+
+
+\begin{algorithm}[t]
+\caption{$\accelAscHandle{n}$}
+\begin{algorithmic}[1]
+\label{alg-accel-asc}
+\REQUIRE $n \geq 1$  
+\STATE $k \leftarrow 2$                     \label{alg-accel-asc-k=2}
+\STATE $a_{1} \leftarrow 0$                 \label{alg-accel-asc-a1=0}
+\STATE $y \leftarrow n - 1$                 \label{alg-accel-asc-y=n-1}
+\WHILE {$k \neq 1$}                         \label{alg-accel-asc-k-neq-1} 
+    \STATE $k \leftarrow k - 1$             \label{alg-accel-asc-k=k-1}
+    \STATE $x \leftarrow a_{k} + 1$         \label{alg-accel-asc-x=ak+1}
+    \WHILE {$2x \leq y$}                    \label{alg-accel-asc-2x-leq-y}
+        \STATE $a_k \leftarrow x$           \label{alg-accel-asc-ak=x-e}
+        \STATE $y \leftarrow y - x$         \label{alg-accel-asc-y=y-x}
+        \STATE $k \leftarrow k + 1$         \label{alg-accel-asc-k=k+1}
+    \ENDWHILE  
+    \STATE $\ell \leftarrow k + 1$          \label{alg-accel-asc-l=k+1}
+    \WHILE {$x \leq y$}                     \label{alg-accel-asc-x-leq-y}
+        \STATE $a_k \leftarrow x$           \label{alg-accel-asc-ak=x-v} 
+        \STATE $a_\ell \leftarrow y$        \label{alg-accel-asc-al=y} 
+        \STATE $\visit$ $\sequence{a}{\ell}$\label{alg-accel-asc-visit-v} 
+        \STATE $x \leftarrow x + 1$         \label{alg-accel-asc-x=x+1} 
+        \STATE $y \leftarrow y - 1$         \label{alg-accel-asc-y=y-1}
+    \ENDWHILE
+    \STATE $y \leftarrow y + x - 1$         \label{alg-accel-asc-y=y+x-1}
+    \STATE $a_{k} \leftarrow y + 1$         \label{alg-accel-asc-ak=y+1}
+    \STATE $\visit$ $\sequence{a}{k}$       \label{alg-accel-asc-visit-o}
+\ENDWHILE 
+\end{algorithmic}
+\end{algorithm}   
+
+
+Within the loop of lines~13--19 we visit a set of contiguous nonterminal
+compositions. We can see that the compositions visited on
+line~\ref{alg-accel-asc-visit-v} must be nonterminal; this is
+because, upon reaching
+line~\ref{alg-accel-asc-2x-leq-y} the condition $2x >
+y$ must hold. Then, as we assign $a_k \leftarrow x$ and  $a_{k + 1}
+\leftarrow
+y$ on lines~\ref{alg-accel-asc-ak=x-v} and~\ref{alg-accel-asc-al=y}, 
+the composition $\sequence{a}{\ell}$ visited on
+line~\ref{alg-accel-asc-visit-v} is nonterminal, by definition.  Using the
+contiguity results proved in
+\sectionRef{sec-girc-accelerated-algorithm-basic-principle}, we know
+that
+the lexicographic successor of any nonterminal composition
+$\sequence{a}{k}$ is either
+$\sequence{a}{k-2}\concatenate\twoPartSequence{a_{k - 1} +1}{a_k - 1}$
+or $\sequence{a}{k-2}\concatenate\singletonSequence{a_{k - 1} + a_k}$. The
+former case, where we simply increment the second last part and decrement
+the last, arises when we can perform this operation without violating the
+ascending order property. The latter case, then, arises when we cannot
+increment and decrement the second-last and last parts, respectively, and
+we simply add the two values together. It is not difficult to see that the
+latter half of the main loop of \algorithmRef{alg-accel-asc} implements
+this sequence of transitions correctly; and it is quite clear that 
+transitions made within the loop of lines 13--18 are efficient.
+
+Another means of reducing the total number of read operations is to
+maintain the value of $y$ between iterations. Recall that in
+\algorithmRef{alg-rule-asc} we set
+$y \leftarrow a_k - 1$ at the head of the loop. At the tail of the
+previous loop iteration, however, we set $a_k \leftarrow x + y$, and so
+instead of reading this value back from the array, we can maintain it
+between loop iterations. Then, by setting $y\leftarrow n - 1$ before
+iteration begins, we can remove an unnecessary read operation from the
+loop. This improvement is an incremental one, and does not make a
+significant difference to the overall running time of the algorithm. It
+does, however, increase the degree to which we do our housekeeping by
+using local variables alone, and there seems little reason to exclude it.
+
+
+\subsubsection{Analysis}
+Once again, the variable $k$ is the key to the analysis of our algorithm
+because it is used to control termination of the algorithm and is modified
+via increment and decrement operations only. We can then infer the
+frequency of certain key instructions, and use this information to
+determine the total number of times the instructions that correspond to
+read and write operations occur.
+
+The first step in this process is to determine the number of compositions
+that are visited on line~\ref{alg-accel-asc-visit-v}. From there we can
+infer that the rest of the compositions must be visited on 
+line~\ref{alg-accel-asc-visit-o}; we then have sufficient information to
+determine the total number of iterations of each of the three loops. We
+formalise these three steps in the following lemmas.
+
+\begin{lineFrequencyLemma}{alg-accel-asc}{visit-v}{n}{\nump(n - 2)}
+Compositions visited on line~\ref{alg-accel-asc-visit-v} must be
+nonterminal because upon reaching line~\ref{alg-accel-asc-l=k+1}, the
+condition $2x > y$ must hold. As $x$ and $y$ are the second-last and
+last parts, respectively, of the composition visited on
+line~\ref{alg-accel-asc-visit-v},
+then this composition must be nonterminal by definition. Subsequent
+operations on $x$ and $y$ within this loop do not alter the property that
+$2x > y$, and so all compositions visited on
+line~\ref{alg-accel-asc-visit-v} must be nonterminal. 
+
+Furthermore, we also know that all compositions visited on
+line~\ref{alg-accel-asc-visit-o} must be terminal. To demonstrate this
+fact, we note that if $\sequence{a}{k}$ is the last composition
+visited before we arrive at line~\ref{alg-accel-asc-y=y+x-1}, the
+composition visited on line~\ref{alg-accel-asc-visit-o} must be
+$\sequence{a}{k - 2}\concatenate\singletonSequence{a_{k - 1} + a_k}$.
+Therefore, to demonstrate that this composition is terminal, we must show
+that $2a_{k - 2} \leq a_{k - 1} + a_k$. We know that $a_{k - 2} \leq a_{k -
+1} \leq a_k$. It follows that $2a_{k - 2} \leq 2a_{k - 1}$, and also that
+$2a_{k - 1} \leq a_{k - 1} + a_k$. Combining these two inequalities, we see
+that  $2a_{k - 2} \leq 2a_{k - 1} \leq a_{k - 1} + a_k$, and so $2a_{k - 2}
+\leq a_{k - 1} + a_k$. Thus all compositions visited on
+line~\ref{alg-accel-asc-visit-o} must be terminal.
+
+Then, as \algorithmRef{alg-accel-asc} correctly visits all $\nump(n)$
+ascending compositions of $n$ (see
+\sectionRef{sec-girc-accelerated-algorithm}), as all compositions 
+visited on line~\ref{alg-accel-asc-visit-o} are terminal and as all
+compositions visited on line~\ref{alg-accel-asc-visit-v} are nonterminal,
+we know that all nonterminal compositions of $n$ must be visited on
+line~\ref{alg-accel-asc-visit-v}. By \corollaryRef{cor-nnac} there are
+$\nump(n - 2)$ nonterminal compositions of $n$, and hence
+$\freq{alg-accel-asc-visit-v} = \nump(n - 2)$, as required.
+\end{lineFrequencyLemma}
+
+\begin{lineFrequencyLemma}{alg-accel-asc}{k=k-1}{n}
+{\nump(n) - \nump(n - 2)}
+By \lemmaRef{lem-freq-alg-accel-asc-visit-v} we know that the visit
+statement on line~\ref{alg-accel-asc-visit-v} is executed $\nump(n - 2)$
+times. As \algorithmRef{alg-accel-asc} correctly visits all $\nump(n)$
+ascending compositions of $n$, then the remaining $\nump(n) - \nump(n - 2)$
+compositions must be visited on line~\ref{alg-accel-asc-visit-o}. Clearly
+then, line~\ref{alg-accel-asc-visit-o} (and hence
+line~\ref{alg-accel-asc-k=k-1}) is executed $\nump(n) - \nump(n - 2)$
+times. Therefore, $\freq{alg-accel-asc-k=k-1} = \nump(n) - \nump(n - 2)$,
+as required. 
+\end{lineFrequencyLemma}
+
+\begin{lineFrequencyLemma}{alg-accel-asc}{k=k+1}{n}
+{\nump(n) - \nump(n - 2) - 1}
+The variable $k$ is assigned the value $2$ upon initialisation, and the
+algorithm terminates when $k = 1$. As the variable is only updated via
+increment (line~\ref{alg-accel-asc-k=k+1}) and decrement
+(line~\ref{alg-accel-asc-k=k-1}) operations, we know that there must be
+one more decrement operation than increments. By
+\lemmaRef{lem-freq-alg-accel-asc-k=k-1} we know that there are $\nump(n) -
+\nump(n - 2)$ decrements, and so there must be $\nump(n) - \nump(n - 2) -
+1$ increments on the variable. Therefore, $\freq{alg-accel-asc-k=k+1} =
+\nump(n) - \nump(n - 2) - 1$.
+\end{lineFrequencyLemma}
+
+
+Having determined the frequency counts of the key statements in
+\algorithmRef{alg-accel-asc} in
+Lemmas~\ref{lem-freq-alg-accel-asc-visit-v},%
+~\ref{lem-freq-alg-accel-asc-k=k-1} and~\ref{lem-freq-alg-accel-asc-k=k+1},
+we can now count the total number of read and write operations incurred by
+the invocation \accelAscHandle{n}.
+
+\newcommand{\trsAlgAccelAsc}{\ensuremath{\nump(n) - \nump(n - 2)}}
+\begin{totalReadsTheorem}[\sac(n)]{alg-accel-asc}{n}{\trsAlgAccelAsc}
+Only one read operation occurs \algorithmRef{alg-accel-asc}, and
+this is done on line~\ref{alg-accel-asc-x=ak+1}. By
+\lemmaRef{lem-freq-alg-accel-asc-k=k-1} we know that
+line~\ref{alg-accel-asc-k=k-1} is executed $\nump(n) - \nump(n - 2)$
+times, and it immediately follows that line~\ref{alg-accel-asc-x=ak+1} is
+executed the same number of times. Therefore,  $\trs{alg-accel-asc}(n) =
+\trsAlgAccelAsc$, as required.
+\end{totalReadsTheorem}
+
+\newcommand{\twsAlgAccelAsc}{\ensuremath{2\nump(n) - 1}}
+\begin{totalWritesTheorem}[\sac(n)]{alg-accel-asc}{n}{\twsAlgAccelAsc}
+Write operations are performed on lines~\ref{alg-accel-asc-ak=x-e},
+\ref{alg-accel-asc-ak=x-v}, 
+ \ref{alg-accel-asc-al=y} and~\ref{alg-accel-asc-ak=y+1}.
+\lemmaRef{lem-freq-alg-accel-asc-k=k-1}
+shows that line~\ref{alg-accel-asc-ak=y+1} is executed $\nump(n) - \nump(n
+- 2)$ times. From \lemmaRef{lem-freq-alg-accel-asc-k=k+1} we know that
+line~\ref{alg-accel-asc-ak=x-e} is executed $\nump(n) - \nump( n  - 2) - 1$
+times. Then, by \lemmaRef{lem-freq-alg-accel-asc-visit-v} we know that
+lines~\ref{alg-accel-asc-ak=x-v} and~\ref{alg-accel-asc-al=y} are
+executed $\nump(n - 2)$ times each. Summing these contributions we get
+$\tws{alg-accel-asc}(n) = \nump(n) - \nump(n - 2) + \nump(n) - \nump( n
+ - 2) - 1 + 2\nump(n - 2) = \twsAlgAccelAsc$, as required.
+\end{totalWritesTheorem}
+
+
+Theorems~\ref{the-trs-alg-accel-asc} and~\ref{the-tws-alg-accel-asc}
+derive the precise number of read and write operations required to
+generate all $\nump(n)$ partitions of $n$ using
+\algorithmRef{alg-accel-asc}. This algorithm is a considerable improvement
+over our basic implementation of the succession rule,
+\algorithmRef{alg-rule-asc}, in two ways. Both of these improvements are a
+consequence of the observations derived from the study of terminal and
+nonterminal ascending compositions. Firstly, by keeping $\nump(n - 2)$ of
+the visit operations within the loop of lines 13--19,  we significantly
+reduce the average cost of a write operation. Thus, although we do not
+appreciably reduce the total number of write operations involved, we
+ensure that $2\nump(n - 2)$ of those writes are executed at the cost of
+an increment and decrement on a local variable and the cost of a
+$\leq$ comparison of two local variables --- in short, \emph{very}
+cheaply. 
+
+The second consequence of utilising the theory of terminal and
+nonterminal compositions is that we dramatically reduce the total number
+of read operations involved. Recall that \ruleAsc\ required $2\nump(n)$
+read operations to generate all ascending
+compositions of $n$; and \theoremRef{the-trs-alg-accel-asc} shows that
+\accelAsc\ requires only $\nump(n) - \nump(n -2)$ read
+operations. We also reduced the number of read operations
+by a factor of $2$ by maintaining the value of $y$ between iterations of
+the main while loop, but this trick could equally be applied to 
+\ruleAsc, and is only a minor improvement at any rate.
+The real gain here is obtained from exploiting the block-based nature of
+the set of ascending compositions, as we do not need to perform any read
+operations once we have begun iterating through the nonterminal
+compositions within a block.
+
+In summary, \accelAsc\ should be an efficient
+generation algorithm, taking into consideration its quantitative
+behaviour, which we have studied in detail in this subsection. This
+completes our development of ascending composition generation algorithms.
+We have developed a basic succession rule, and by studying some auxiliary
+theory, developed a coherent means of making the resulting algorithm more
+efficient. This increase in efficiency is bought at the cost of only a
+modest increase in complexity of algorithmic
+expression. We now return to descending compositions and study a
+generation algorithm commensurable with \accelAsc. This
+is the most efficient known descending composition generation algorithm,
+and is due to \twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast}. We
+analyse this
+algorithm in detail, and compare it with  \accelAsc\
+in \sectionRef{sec-gap-accelerated-algorithms-comparison}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Descending Compositions}
+\label{sec-gap-accelerated-algorithms-descending-compositions}
+In \sectionRef{sec-gap-succession-rules-descending-compositions} we derived
+a direct implementation of the succession rule for
+descending compositions. We then analysed the cost of using this direct
+implementation to generate all descending compositions of $n$, and found
+that it implied an average of $\bigoh{\sqrt{n}}$  read and write
+operations per partition. There are, however,
+several efficient algorithms to generate descending compositions, and in
+this section we shall study the most efficient example. 
+
+There is one basic problem with the direct implementation of the succession
+rule for descending compositions (\ruleDesc): most of the read and write
+operations it makes are redundant. To begin with, the read
+operations incurred by \ruleDesc\ in scanning the
+current composition to find the rightmost non-$1$ value are unnecessary.
+As McKay~\cite{mckay-partitions} noted, we can easily keep track of the
+index of the largest non-$1$ value between iterations, and thereby
+eliminate the right-to-left scan  altogether. The means by
+which we can avoid the majority of the write operations is a
+little more subtle, and was first noted by \twoAuthor{Zoghbi}
+{\Stojmenovic}~\cite{zoghbi-fast}.
+For instance, consider the transition
+\begin{equation}\label{eqn-example-descending-transition}
+3321111 \rightarrow 33111111.
+\end{equation}
+\ruleDesc\  implements the transition from $3321111$ to $33111111$
+by finding the prefix $33$ and writing six copies of $1$ after it,
+oblivious to the fact that $4$ of the array
+indices \emph{already} contain $1$. Thus, a more reasonable approach is to
+make a special case in the succession rule so that if $d_q = 2$, we simply
+set $d_q \leftarrow 1$ and append $1$ to the end of the composition. This
+observation proves to be sufficient to remove the worst excesses of
+\ruleDesc, as $1$s are by far the most numerous part in
+the partitions of $n$.
+
+\twoAuthor{Zoghbi}{\Stojmenovic}'s algorithm implements both of these
+ideas, and
+makes one further innovation to reduce the number of
+write operations required. By initialising the array to hold $n$ copies of
+$1$, we know that any index $> k$ must contain the value $1$, and so we
+can save another write operation in the special case of $d_q = 2$ outlined
+above. Thus, \twoAuthor{Zoghbi}{\Stojmenovic}'s algorithm is the most
+efficient
+example, and consequently it is the algorithm that  we shall use for our
+comparative analysis. Knuth developed a similar 
+algorithm~\cite[\pageNumber{2}]{knuth-generating-all-partitions}: he also
+noted the necessity of keeping track of the value of $q$ between
+iterations, and also implemented the special case for $d_q$ outlined
+above. Knuth's algorithm, however, does not contain the further
+improvement included by \twoAuthor{Zoghbi}{\Stojmenovic}\ (i.e.\
+initialising the
+array to $1\dots1$ and avoiding the second write operation in the $d_q =
+2$ special case), and therefore requires strictly more write operations
+than \twoAuthor{Zoghbi}{\Stojmenovic}'s.  \twoAuthor{Zoghbi}
+{\Stojmenovic}'s algorithm also
+ consistently outperforms Knuth's algorithm in empirical tests.
+
+\begin{algorithm}[!t]
+\caption{$\accelDescHandle{n}$ \cite{zoghbi-fast}}
+\label{alg-accel-desc}
+\begin{algorithmic}[1]
+\label{alg}
+\REQUIRE $n \geq 1$
+\STATE $k \leftarrow 1$ \label{alg-accel-desc-k=1}
+\STATE $q \leftarrow 1$ \label{alg-accel-desc-q=1}
+\STATE $\sequence[2]{d}{n} \leftarrow 1\dots1$
+    \label{alg-accel-desc-d2...dn=1..1}
+\STATE $d_1 \leftarrow n$ \label{alg-accel-desc-d1=n}
+\STATE $\visit$ $d_1$     \label{alg-accel-desc-visit-d1}
+\WHILE {$q \neq 0$}       \label{alg-accel-desc-q-neq-0}
+\IF {$d_q = 2$}           \label{alg-accel-desc-dq-eq-2}
+    \STATE $k \leftarrow k + 1$ \label{alg-accel-desc-k=k+1}
+    \STATE $d_q \leftarrow  1$  \label{alg-accel-desc-dq=1}
+    \STATE $q \leftarrow q - 1$ \label{alg-accel-desc-q=q-1}
+\ELSE
+    \STATE $m \leftarrow d_q - 1$    \label{alg-accel-desc-m=dq-1}
+    \STATE $n' \leftarrow k - q + 1$ \label{alg-accel-desc-n'=k-q+1}
+    \STATE $d_q \leftarrow m$        \label{alg-accel-desc-dq=m} 
+    \WHILE {$n' \geq m$}             \label{alg-accel-desc-n'-geq-m} 
+        \STATE $q \leftarrow q + 1$  \label{alg-accel-desc-q=q+1-e} 
+        \STATE $d_q \leftarrow m$    \label{alg-accel-desc-dq=m-e} 
+        \STATE $n' \leftarrow n' - m$\label{alg-accel-desc-n'=n'-m}
+    \ENDWHILE
+    \IF {$n' = 0$} \label{alg-accel-desc-n'=0}
+        \STATE $k = q$ \label{alg-accel-desc-k=q}
+    \ELSE
+        \STATE $k \leftarrow q + 1$ \label{alg-accel-desc-k=q+1}
+        \IF {$n' > 1$}              \label{alg-accel-desc-n'>1}  
+            \STATE $q \leftarrow q + 1$ \label{alg-accel-desc-q=q+1-p}
+            \STATE $d_q \leftarrow n'$  \label{alg-accel-desc-dq=n'}
+        \ENDIF
+    \ENDIF
+\ENDIF
+\STATE $\visit$ $\sequence{d}{k}$ \label{alg-accel-desc-visit}
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}    
+
+\twoAuthor{Zoghbi}{\Stojmenovic}'s algorithm is presented
+in \algorithmRef{alg-accel-desc}, which we shall also refer to as
+\accelDesc. Each iteration of the main loop
+implements a single transition, and two cases are identified for
+performing the transition. In the conditional block of
+lines~\ref{alg-accel-desc-k=k+1}--\ref{alg-accel-desc-q=q-1} we implement
+the special case for $d_q = 2$: we can see that the length of the
+composition is incremented, $d_q$ is assigned to $1$ and the value of $q$
+is updated to point to the new rightmost non-$1$ part. The general case
+is dealt with in the block of lines~11--29; the approach is 
+much the same as that of \ruleDesc, except in this case we have the
+additional
+complexity of maintaining the value of $q$ between iterations.
+
+There is, unfortunately, an example of our theoretical model conflicting
+with computational reality in this algorithm. In our theoretical model we
+count only the read and write operations contained within the algorithm,
+under the assumption that
+the cost of other housekeeping operations will be
+constant~\cite[\sectionNumber{1}]{kemp-generating}. If we are to take
+this idea to its logical conclusion, we should do our utmost to minimise
+the number of read and write operations in the algorithm, and it is here
+that we see the conflict between theory and practice. If we examine
+lines~\ref{alg-accel-desc-dq-eq-2} and~\ref{alg-accel-desc-m=dq-1} we can
+see that $d_q$ is read twice on the occasions that $d_q \neq 2$. Thus, if
+we were to minimise the number of read operations,
+we should assign the value $d_q$ to some local variable immediately after
+entering the main loop. This approach, however, proves to be less efficient
+in practice, because the number of occasions on which $d_q = 2$ is much
+greater than those where it is not (as we shall see in the analysis), and
+the extra assignment incurred here represents a significant time
+expenditure. Thus, we shall not apply this technique to minimise the
+number of read operations.
+
+\subsubsection{Analysis}
+\accelDesc\ is a little more difficult to analyse than the algorithms we
+have considered thus far, but, once again, the key to the analysis is an
+indexing variable. In this instance the variable we are interested in is
+$q$. It is updated only using increment and decrement operations, and we
+can use this information to determine the total number of read and write
+operations incurred by $\accelDescHandle{n}$.
+
+\begin{lineFrequencyLemma}{alg-accel-desc}{q=q-1}{n}{\nump(n - 2)}
+The variable $q$ points to the smallest non-$1$ value in
+$\sequence{d}{k}$, and we have a complete descending composition in the
+array each time we reach line~\ref{alg-accel-desc-dq-eq-2}. Therefore,
+line~\ref{alg-accel-desc-q=q-1} will be executed once for every descending
+composition of $n$ which contains at least one $2$; and it is well
+known that this is $\nump(n - 2)$.
+Therefore, $\freq{alg-accel-desc-q=q-1}(n) = \nump(n -
+2)$, as required.
+\end{lineFrequencyLemma}
+
+\begin{twoLineFrequencyLemma}{alg-accel-desc}
+{q=q+1-e}{q=q+1-p}{n}{\nump(n - 2) - 1}
+The variable $q$ controls the termination of the algorithm. It is
+initialised to $1$ on line~\ref{alg-accel-desc-q=1}, and the algorithm
+terminates when $q=0$. We modify $q$ via increment
+operations on lines~\ref{alg-accel-desc-q=q+1-e}
+and~\ref{alg-accel-desc-q=q+1-p}, and decrement operations on
+line~\ref{alg-accel-desc-q=q-1} only. Therefore, there must be one more
+decrement operation than increments on $q$. By
+\lemmaRef{lem-freq-alg-accel-desc-q=q-1} there are $\nump(n - 2)$
+decrements performed on $q$, and there must therefore be $\nump(n - 2) - 1$
+increments. Therefore, $\freq{alg-accel-desc-q=q+1-e}(n) +
+\freq{alg-accel-desc-q=q+1-p}(n) = \nump(n - 2) - 1$, as required.
+\end{twoLineFrequencyLemma}
+
+\lemmaRef{lem-freq-alg-accel-desc-q=q-1} and 
+\lemmaRef{lem-freq-alg-accel-desc-q=q+1-e+freq-alg-accel-desc-q=q+1-p}
+provide us with the  information we require to complete the analysis of 
+\algorithmRef{alg-accel-desc}. The following theorems derive the precise
+number of read and write operations that occur during the invocation
+\accelDescHandle{n}.
+
+\newcommand{\trsAlgAccelDesc}{\ensuremath{2\nump(n) - \nump(n - 2) - 2}}
+\begin{totalReadsTheorem}[\sdc(n)]{alg-accel-desc}{n}{\trsAlgAccelDesc}
+Read operations are performed on lines~\ref{alg-accel-desc-dq-eq-2}
+and~\ref{alg-accel-desc-m=dq-1} of \algorithmRef{alg-accel-desc}. Clearly,
+as all but the composition $\singletonSequence{n}$ are visited on
+line~\ref{alg-accel-desc-visit}, line~\ref{alg-accel-desc-dq-eq-2} is
+executed $\nump(n) - 1$ times. Then, as a consequence of
+\lemmaRef{lem-freq-alg-accel-desc-q=q-1}, we know that
+line~\ref{alg-accel-desc-m=dq-1} is executed $\nump(n) - \nump(n -
+2) - 1$ times. Therefore, the total number of read operations is given by 
+$\trs{alg-accel-desc}(n) = \trsAlgAccelDesc$, as required.
+\end{totalReadsTheorem}
+
+\newcommand{\twsAlgAccelDesc}{\ensuremath{\nump(n) + \nump(n - 2) - 2}}
+\begin{totalWritesTheorem}[\sdc(n)]{alg-accel-desc}{n}{\twsAlgAccelDesc}
+After initialisation, write operations are performed
+on lines~\ref{alg-accel-desc-dq=1},
+\ref{alg-accel-desc-dq=m}, \ref{alg-accel-desc-dq=m-e}
+and~\ref{alg-accel-desc-dq=n'} of \algorithmRef{alg-accel-desc}.
+Line~\ref{alg-accel-desc-dq=1} contributes $\nump(n - 2)$ writes by
+\lemmaRef{lem-freq-alg-accel-desc-q=q-1}; and similarly,
+line~\ref{alg-accel-desc-dq=m} is executed $\nump(n) - \nump(n - 2) - 1$
+times. By
+\lemmaRef{lem-freq-alg-accel-desc-q=q+1-e+freq-alg-accel-desc-q=q+1-p} we
+know that the total number of write operations incurred by
+lines~\ref{alg-accel-desc-dq=m-e} and~\ref{alg-accel-desc-dq=n'} is
+$\nump(n - 2) - 1$. Therefore, summing these contributions we get 
+$ \tws{alg-accel-desc}(n) =  \twsAlgAccelDesc$, as required.
+\end{totalWritesTheorem}
+
+Theorems~\ref{the-trs-alg-accel-desc} and~\ref{the-tws-alg-accel-desc}
+show that \twoAuthor{Zoghbi}{\Stojmenovic}'s algorithm is a vast
+improvement on
+\ruleDesc. Recall that \ruleDescHandle{n} requires approximately 
+$\sum_{x = 1}^{n}\nump(x)$ read and $\sum_{x = 1}^{n}\nump(x)$ write
+operations; and we have seen that \accelDescHandle{n} requires only
+$2\nump(n) - \nump(n - 2)$ read and $\nump(n) + \nump(n - 2)$ write
+operations. 
+
+\twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast} also provided an
+analysis of
+their algorithm (\accelDesc), and proved that it generates partitions in
+constant amortised time. We shall briefly summarise this analysis to
+provide some perspective on the approach we have taken. \twoAuthor{Zoghbi}
+{\Stojmenovic}\ begin their analysis by demonstrating that $\ndc(n, m) \geq
+n^2/12$ for all $m > 2$, where $\ndc(n, m)$ enumerates the descending
+compositions of $n$ in which the initial part is \emph{no more} than $m$.
+They use this result to reason that, for each $d_q > 2$ encountered, the
+total number of iterations of the internal \textbf{while} loop is $<2c$,
+for
+some constant $c$. Thus, since the number of iterations of the internal
+loop is constant whenever $d_q \geq 3$ (the case for $d_q = 2$ obviously
+requires constant time), the algorithm generates descending compositions in
+constant amortised time.
+
+The preceeding paragraph is not a rigorous argument proving
+that \accelDesc\ is constant amortised time. It is intended only to
+illustrate the difference in the approach that we have taken in this
+section to \twoAuthor{Zoghbi}{\Stojmenovic}'s analysis, and perhaps
+highlight some
+of the advantages of using Kemp's abstract model of counting read and
+write operations~\cite{kemp-generating}. By using Kemp's model we were
+able to ignore irrelevant details regarding the algorithm's
+implementation, and concentrate instead on the algorithms
+\emph{effect}: reading and writing parts in compositions. We shall
+empirically evaluate the validity of this theoretical model in the next
+section, as part of our comparison of \twoAuthor{Zoghbi}
+{\Stojmenovic}'s
+algorithm with our accelerated ascending composition generator.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Comparison}\label{sec-gap-accelerated-algorithms-comparison}
+This, and the previous two sections have followed the same structure.
+First we present an ascending composition generator based on the general
+methods developed in \chapterRef{cha-girc} and analyse this algorithm; then
+we study a descending composition generator from the literature and
+perform a similar analysis; and finally we compare the two algorithms to
+determine
+which is more efficient. The algorithms we studied in
+\sectionRef{sec-gap-recursive-algorithms} and
+\sectionRef{sec-gap-succession-rules} may be (correctly) criticised
+as being suboptimal. For example, our algorithm \recAsc\ may be more
+efficient than its descending composition counterpart \recDesc, but both
+algorithms will certainly be less efficient than any reasonable iterative
+technique. In this section, however, we have studied the most efficient
+known examples of ascending and descending composition generators: our
+\accelAsc\ algorithm and \twoAuthor{Zoghbi}{\Stojmenovic}'s
+algorithm~\cite{zoghbi-fast}, \accelDesc.
+
+We have analysed these algorithms in terms of the total number of read and
+write operations required to generate all ascending and descending
+compositions of $n$, and deliberately ignored all other aspects of
+the algorithms, following the approach advocated by
+Kemp~\cite{kemp-generating}.  Using this theoretical device we abstract
+away the implementation details of a particular algorithm, in a similar
+spirit to counting the key-comparisons in sorting algorithms. One
+advantage of this approach is that by comparing the read and write
+operation counts for an algorithm, we evaluate the complexity of
+\emph{any} algorithm utilising the same structural properties. In this
+section we have determined the read and write operation counts for
+algorithms that generate ascending and descending compositions, both of
+which use some underlying structural properties of the compositions in
+question to make certain transitions more efficient. Thus, a comparison of
+these operation counts  should be a comparison of the inherent
+\emph{complexity} of generation using these structural properties. It may
+be possible to utilise other structural properties of both objects to gain
+more efficient generation algorithms. There are no examples of such
+algorithms in the literature, however, and so the
+comparison in this subsection is a comparison of the state-of-the-art in
+ascending and descending composition generation.
+
+Considering \accelAsc\ (\algorithmRef{alg-accel-asc}) first, we derived
+the following numbers of read and write operations required to generate all
+ascending compositions of $n$, ignoring inconsequential trailing terms.
+\begin{equation}\label{trs-tws-alg-accel-asc}
+\trs{alg-accel-asc}(n) \approx \trsAlgAccelAsc 
+\quad \text{and} \quad
+\tws{alg-accel-asc}(n) \approx  2\nump(n)
+\end{equation}
+We can see that the total number of write operations is $2\nump(n)$; i.e.,
+the total number of write operations is twice the total number of
+partitions generated. On the other hand, the total number of read
+operations required is only $\nump(n) - \nump(n - 2)$, which, as we shall
+see presently, is asymptotically negligible in comparison to $\nump(n)$.
+The number of read operations is small because we only require one read
+operation per iteration of the outer loop. Once we have stored $a_{k -
+1}$ in a local variable, we can then
+extend the composition as necessary and visit all of the
+following nonterminal compositions without needing to perform a read
+operation. Thus, it is the write operations that dominate the cost of
+generation with this algorithm and, as we noted earlier, the average
+cost of a write operation in this algorithm is quite small.
+ 
+ 
+Moving on to the descending composition generator, \accelDesc\ 
+(\algorithmRef{alg-accel-desc}), the following read and write totals were
+derived (we ignore the insignificant trailing terms in both cases).
+\begin{equation}\label{trs-tws-alg-accel-desc}
+\trs{alg-accel-desc}(n) \approx 2\nump(n) - \nump(n - 2) \quad \text{and}
+\quad
+\tws{alg-accel-desc}(n) \approx  \nump(n) + \nump(n - 2)
+\end{equation}
+The total number of write operations required by this algorithm 
+to generate all partitions of $n$ is $\nump(n) + \nump(n - 2)$. 
+Although this value is strictly less than the
+write total for \accelAsc, the difference is not
+asymptotically significant as $\nump(n - 2) / \nump(n)$ tends towards $1$
+as $n$ becomes large. Therefore, we should not expect any
+appreciable difference between the performances of the two algorithms in
+terms of the number of write operations involved. There is, however, an
+asymptotically significant difference in the number of read operations
+performed by the algorithms.
+
+The total number of read operations required by 
+\accelDesc\ is given by $2\nump(n) - \nump(n - 2)$. This
+expression is complicated by an algorithmic consideration, where it proved
+to be more efficient to perform $\nump(n) - \nump(n - 2)$ extra read
+operations than to save the relevant value in a local variable.
+Essentially, \accelDesc\ needs to perform one read
+operation for every iteration of the external loop, to determine the value
+of $d_q$. If $d_q = 2$ we execute the special case and quickly generate
+the next descending composition; otherwise, we apply the general case. We
+cannot keep the value of $d_q$ locally because the value of $q$ changes
+constantly, and so we do not spend significant periods of time operating on
+the same array indices, as we do in \accelAsc. Thus, we must read the value
+of $d_q$ for every transition, and we can therefore simplify by saying that
+\accelDescHandle{n} requires $\nump(n)$ read operations. 
+
+In the interest of  the fairest possible comparison between
+ascending and descending compositions generation algorithms, let us
+therefore simplify, and assume that any descending composition
+generation algorithm utilising the same properties as
+\accelDesc\ requires $\nump(n)$ read operations. We know
+from \equationRef{trs-tws-alg-accel-asc} that our ascending composition
+generation algorithm required only $\nump(n) - \nump(n - 2)$ reads. We can
+therefore expect that an ascending composition generator will require
+$\nump(n - 2)$ \emph{less} read operations than a descending composition
+generator similar to \accelDesc. Other things being equal, we should expect
+a significant difference between the total time required to generate all
+partitions using an ascending composition generation algorithm and a
+commensurable descending composition generator.
+
+We can gain a qualitative idea of the differences involved if we examine
+the average numbers of read and write operations using the asymptotic
+values of $\nump(n)$. Again, to determine the average number of read and
+write operations required per partition generated we must divide the
+totals involved by $\nump(n)$. We stated earlier that the value of
+$\nump(n) - \nump(n - 2)$ is asymptotically negligible compared to
+$\nump(n)$; we can quantify this statement using the asymptotic formulas
+for $\nump(n)$.
+Knuth~\cite[\pageNumber{11}]{knuth-generating-all-partitions} provides an 
+approximation of $\nump(n - 2) / \nump(n)$, which can be expressed as
+follows: 
+\newcommand{\pnOverPnMinusTwo}{\ensuremath{e^{-2\pi/\sqrt{6n}}}}
+\begin{equation}
+\frac{\nump(n - 2)}{\nump(n)} \approx \frac{1}{e^{2\pi/\sqrt{6n}}}.
+\end{equation}
+Considering this approximation for a moment, we can see that it
+quickly approaches $1$. For example, $\nump(8)/\nump(10) \approx
+0.44$, $\nump(98)/\nump(100) \approx 0.77$ and  $\nump(998)/\nump(1000)
+\approx 0.92$. Using this approximation, we obtain the following
+estimates for the average number of read and write operations required to
+generate each ascending and descending composition of $n$.
+\begin{equation*}
+\begin{array}{llr}
+ & \readwriteformat{Reads} & \readwriteformat{Writes} \\
+\hline
+\text{Ascending} & 1 - \pnOverPnMinusTwo & 2 \\
+\text{Descending}&  
+ 1 & 1 +\pnOverPnMinusTwo \\
+\hline
+\end{array}
+\end{equation*}
+Suppose we wished to generate all partitions of $1000$. Then, using the
+best known descending composition generation algorithm we would expect to
+make $1$ read and $1.92$ write operations per partition generated. On the
+other hand, if we used \accelAsc, we would expect to
+make only $0.08$ read and $2$ write operations per partition.
+
+\begin{figure}
+\begin{tabularx}{\textwidth}{LLRR}
+\inputAlgorithmTrace{accel-asc-r} & 
+\inputAlgorithmTrace{accel-asc-w} &
+\inputAlgorithmTrace{accel-desc-r} &
+\inputAlgorithmTrace{accel-desc-w}  
+\tabularnewline
+\readwriteformat{Read} \totalFormat{35} &
+\readwriteformat{Write} \totalFormat{154}  &
+\totalFormat{77} \readwriteformat{Read}  & 
+\totalFormat{119} \readwriteformat{Write} 
+\tabularnewline
+\multicolumn{1}{l}{\accelAscHandle{12}} & 
+\multicolumn{2}{c}{$\nump(12) = 77$} &
+\multicolumn{1}{r}{\accelDescHandle{12}}
+\end{tabularx}
+\renewcommand{\thisCaptionSummary}[0]{Read and write tapes for the
+accelerated algorithms to generate ascending and descending
+compositions.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ On the left we have
+the read and write tapes for the ascending composition generator,
+\algorithmRef{alg-accel-asc}; on the right, then, are the corresponding
+tapes for the descending composition generator,
+\algorithmRef{alg-accel-desc}. In both cases, the traces correspond to the
+read and write operations carried out in generating all partitions of
+$12$.\label{fig-accel-tapes}}
+\end{figure}
+
+The qualitative behaviour of 
+\accelAsc\ and \accelDesc\ can be seen from their read and write
+tapes
+(\figureRef{fig-accel-tapes}). Comparing the write tapes for
+the algorithms, we can see that the total number of write operations is
+roughly equal in both algorithms, although they follow an altogether
+different spatial pattern. The read tapes for the algorithms, however,
+demonstrate the essential difference between the algorithms:
+\accelDesc\ makes one read operation for every partition
+generated, while the read operations for \accelAsc\ are
+sparsely distributed across the tape.
+
+\subsubsection{Empirical Comparison}
+We have theoretically predicted that 
+\accelAsc\ (\algorithmRef{alg-accel-asc}) should
+be significantly more efficient than its equivalent descending composition
+generator, \accelDesc\ (\algorithmRef{alg-accel-desc}). It is not certain,
+however, that
+these theoretical predictions will translate into actual computational
+experience. Our theoretical model ignores all considerations except the
+number of read and write operations required to generate all
+partitions using a particular algorithm, and it may prove that this
+simplification is not justified by empirical
+evidence~\cite{knuth-dangers}. Therefore, in this section we empirically
+measure the cost of generating all partitions using both algorithms, and
+compare the empirical observations with our theoretical
+predictions.
+
+Up to this point we have made only qualitative predictions about the
+relative efficiencies of generating ascending and descending compositions:
+we have claimed that the ascending composition generator should be
+significantly more efficient than the descending composition
+generator. Our theory, however, is capable of making \emph{quantitative}
+predictions in this regard, so we may also establish the validity of our
+read-write cost model, as well as assessing the accuracy of the
+qualitative predictions previously made.
+
+Specifically, we have derived expressions to count the total number of
+read write operations required to generate all partitions of $n$ using
+\accelAsc\  and \accelDesc. If we assume that
+the cost of read and write operations are equal, we can then derive a
+prediction for the ratio of the total time elapsed using both algorithms.
+Therefore, let $\ert{alg-accel-asc}(n)$ be the expected total running
+time of \accelAscHandle{n}, and similarly define 
+$\ert{alg-accel-desc}(n)$ for \accelDescHandle{n}. We can then
+predict that the ratio of the running times should be equal to the ratio
+of their total read and write counts. Thus, using the values of
+\equationRef{trs-tws-alg-accel-asc} and
+\equationRef{trs-tws-alg-accel-desc}, we get 
+\begin{equation}
+\frac{\ert{alg-accel-asc}(n)}{\ert{alg-accel-desc}(n)} = \frac
+{ 3\nump(n) - \nump(n - 2)} {3\nump(n)}.
+\end{equation}
+Consequently, we expect that the total amount of time required to generate
+all ascending compositions of $n$ should be a factor of $\nump(n - 2) /
+3\nump(n)$ less than that required to generate all descending compositions
+of $n$.  We shall put this hypothesis to test, and see if experimental
+evidence supports our theoretical predictions.
+
+In the experiments we measured the
+total elapsed time required to generate all partitions of $n$ using
+\accelAsc\ and \accelDesc. The
+methodology used to measure the elapsed time is the same as explained in
+\sectionRef{sec-girc-accelerated-algorithm-comparison} ---
+we measure five runs of each algorithm, and report the minimum of
+these times. (Further measures required to address some of the more 
+salient criticisms of the empirical evaluation of algorithms are 
+discussed \sectionRef{sec-girc-accelerated-algorithm-comparison}, and
+applied here.) We report the ratio of these times in
+\tableRef{tab-model-verification}, for both the C and Java implementations
+of the algorithms.
+
+\tableRef{tab-model-verification} supports our qualitative predictions
+well. The theoretical analysis of ascending and descending composition
+generation algorithms in this section suggests that the ascending
+composition generator should require significantly less time to generate
+all partitions of $n$ than its descending composition counterpart; and
+the data of \tableRef{tab-model-verification} supports this prediction. In
+the Java implementations, the ascending composition generator
+requires $15\%$ less time to generate all partitions of $100$ than the
+descending composition generation algorithm; in the C version, the
+difference is around $25\%$. These differences increase as the value of $n$
+increases: when $n = 135$, we see that 
+\accelAsc\ requires $18\%$ and $28\%$ less time
+than \accelDesc\ in the C and Java implementations, respectively.
+
+
+\begin{table}
+\inputDataTable{data/partitions/model-verification}
+\renewcommand{\thisCaptionSummary}{Empirical analysis of accelerated
+ascending and descending composition generation algorithms.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ The ratio of the time
+required to generate all partitions of $n$ using
+\accelAsc\ and \accelDesc\ is given:
+measured ratios for implementations in the Java and C languages as well as
+the theoretically predicted ratio are shown.
+\label{tab-model-verification}}
+\end{table}
+
+We also made a quantitative prediction about the ratio of the time
+required to
+generate all partitions of $n$ using \accelAsc\ and 
+\accelDesc. Using the theoretical analysis, where we
+counted the total number of read and write operations required by these
+algorithms, we can predict the expected ratio of the time required by both
+algorithms. This ratio is also reported in
+\tableRef{tab-model-verification}, and we can see that it is consistent
+with the measured ratios for the Java and C implementations of the
+algorithms. In the case of the Java implementation, the theoretically
+predicted ratios are too optimistic, suggesting that the model of counting
+only read and write operations is a little overly simplistic in this case.
+The correspondence between the measured and predicted ratios in the C
+implementation is much closer, as we can see from
+\tableRef{tab-model-verification}. In both cases there is a strong
+positive correlation 
+--- in excess of $0.9$ --- between the predicted and measured
+ratios, demonstrating that a simple linear transformation can be applied to
+the predictions to obtain the measured
+values~\cite[\chapterNumber{3}]{edwards-introduction}.
+
+\subsection{Other Algorithms}
+\label{sec-gap-accelerated-algorithms-other-algorithms}
+The algorithms we have studied in this chapter all use the sequence
+representation, but many published algorithms for generating all
+partitions utilise alternative representations --- see
+\tableRef{tab-lexicographic-algorithms} 
+(\pageNumber{\pageref{tab-lexicographic-algorithms}}). Many of the
+non-sequence representation algorithms are constant amortised time; but
+not all constant amortised time algorithms are equally
+efficient. To provide a reference for the relative efficiency of the
+algorithms we have developed, we shall conclude this section with a brief
+empirical analysis. In this analysis we compare the most efficient
+example of algorithms to generate all partitions of $n$ in the sequence,
+multiplicity and part-count
+representations (see
+\sectionRef{sec-litrev-generating-compositions-representations}) with our
+ascending composition generator, \accelAsc\
+(\algorithmRef{alg-accel-asc}). 
+
+\twoAuthor{Fenner}{Loizou}'s
+algorithm~\cite{fenner-binary,fenner-analysis}, which generates descending
+compositions in lexicographic order, is our exemplar for algorithms that
+generate all partitions in the multiplicity representation.
+\twoAuthor{Fenner}
+{Loizou} improved the efficiency of the basic multiplicity representation
+generation algorithm (see, for example, \threeAuthor{Reingold}{Nievergelt}
+{Deo}~\cite[\pageNumber{193}]{reingold-combinatorial}), by identifying a
+total of twelve individual cases in the lexicographic succession rule we
+studied in \sectionRef{sec-gap-succession-rules-descending-compositions}.
+The algorithm is therefore rather complex: when implemented using the
+standard Java conventions~\cite{java-code-conventions} it requires
+more than ninety lines of code. (When implemented in a similar
+manner, \accelAsc\ requires around thirty lines of code.) 
+
+The representative for the part-count representation is 
+Klimko's algorithm~\cite{klimko-algorithm}, as presented by
+Knuth~\cite[\exerciseNumber{5}]{knuth-generating-all-partitions}. This
+algorithm generates descending compositions in lexicographic order, and is
+also rather complex to implement (more than seventy lines of
+code using the Java coding
+conventions~\cite{java-code-conventions}). We also present three algorithms
+to generate descending compositions in the sequence representation:
+\twoAuthor{Zoghbi}{\Stojmenovic}'s algorithms to generate descending
+compositions in
+lexicographic (ZS2) and reverse lexicographic (ZS1)
+orders~\cite{zoghbi-fast}, and Knuth's descending composition generation
+algorithm~\cite[\pageNumber{2}]{knuth-generating-all-partitions} (TAOCP).
+
+\begin{table}[!t]
+\inputDataTable{data/partitions/partition-algorithms}
+\renewcommand{\thisCaptionSummary}{Empirical comparison of major 
+partition generation algorithms in the various representations.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ Values reported are the
+amount of time taken by the accelerated ascending composition generator to
+generate a particular set of partitions divided by the time taken by the
+specified algorithm to generate the same set of partitions.
+\label{tab-partition-algorithms}}
+\end{table}
+
+In each case we generated all partitions of $n$ using the particular
+algorithm and measured the elapsed time in using the methodology 
+discussed
+in \sectionRef{sec-girc-accelerated-algorithm-comparison}. It
+was
+necessary in the C versions of these algorithms to implement the array
+access instructions using pointers, because Klimko's and \twoAuthor{Fenner}
+{Loizou}'s algorithms make reference to constant array indices (e.g.\
+$a_1$).
+Since the C compiler automatically converts such constant array references
+into pointers, the algorithms are not fairly compared if we use direct
+implementations. By hand-coding each of the algorithms to use pointers, we
+can redress this imbalance, and the ratios agree reasonably well with the
+Java versions (for which no such problems arise).
+
+In \tableRef{tab-partition-algorithms} we report the results of these
+experiments; as usual, we report the amount of time taken by our ascending
+composition generation algorithm divided by the time taken by the
+algorithm in question. We can see that, for example, \accelAsc\ requires
+only 60\% of the time required by \twoAuthor{Fenner}{Loizou}'s
+algorithm (FL) 
+to generate all partitions of $130$. \twoAuthor{Fenner}{Loizou}'s
+algorithm is the most efficient known example of an algorithm to generate
+partitions in
+the multiplicity representation.  In \twoAuthor{Zoghbi}
+{\Stojmenovic}'s empirical evaluation~\cite{zoghbi-fast}, it was
+by far the most efficient multiplicity representation algorithm tested.
+For each of the other algorithms in \tableRef{tab-partition-algorithms} ---
+\twoAuthor{Zoghbi}{\Stojmenovic}'s algorithms~\cite{zoghbi-fast},
+Klimko's algorithm~\cite{klimko-algorithm} and Knuth's \emph{The Art of
+Computer Programming}
+algorithm~\cite[\pageNumber{2}]{knuth-generating-all-partitions} ---
+\accelAsc\ requires significantly less time to generate all partitions of
+$n$. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Summary} \label{sec-gap-summary}
+Having reached the end of this chapter on relative efficiencies of
+ascending and descending compositions as the encoding scheme for
+generating partitions, let us review the evidence we have accumulated, and
+attempt to draw some conclusions.  In summary, for each of the usage
+scenarios we have considered --- the recursive generation, direct 
+rule-based generation, and efficiency oriented generation --- there is a
+compelling efficiency advantage to encoding partitions as ascending, rather
+than descending, compositions. 
+
+To recapitulate the main results of this chapter, we studied recursive
+generation of partitions in \sectionRef{sec-gap-recursive-algorithms} and
+established that a simple recursive algorithm to generate ascending
+compositions requires approximately half the time required to generate all
+partitions using the most efficient known descending compositions
+generation algorithm. Then, in \sectionRef{sec-gap-succession-rules} we
+examined the succession rules for ascending and descending compositions,
+and demonstrated that there is a clear choice between the rules, if generating
+all partitions is our goal. The ascending composition succession rule
+implies a constant amount of work per partition generated, while the
+descending composition succession rule implies $\bigoh{\sqrt{n}}$ time per
+partition. Finally, in \sectionRef{sec-gap-accelerated-algorithms}, we
+compared the most efficient known examples of ascending and descending
+composition generation algorithms, and established that the ascending
+composition generation scheme is much more efficient. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+       
+    
+
+\iffullcompile\else
+    \bibliographystyle{alpha}
+    \bibliography{../thesis}
+    %\printindex
+    \end{document}
+\fi

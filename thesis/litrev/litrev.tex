@@ -1,0 +1,1779 @@
+% set the full compilation for the top level document.
+\providecommand{\setfullcompile}{\newif \iffullcompile \fullcompilefalse}
+\setfullcompile
+
+% If we are compiling the entire thesis skip this part; otherwise declare the
+% documentclass and continue.
+\iffullcompile\else
+    \input{../header.tex}
+    \input{../includes.tex}
+    \input{../definitions.tex}
+\newlabel{cha-irc}{{3}{1}}
+\newlabel{cha-girc}{{4}{1}}
+\newlabel{cha-gap}{{5}{1}}
+\newlabel{cha-cfw}{{6}{1}}
+\newlabel{sec-gap-recursive-algorithms-descending-compositions}{{5.2.2}{1}}
+\newlabel{sec-gap-succession-rules-descending-compositions}{{5.3.2}{1}}
+\newlabel{sec-gap-accelerated-algorithms-descending-compositions}
+  {{5.4.2}{1}}
+
+    \setcounter{chapter}{1}
+    \begin{document}
+    \tableofcontents
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% In this chapter we talk about related work
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Literature Review}\label{cha-litrev}
+In \sectionRef{sec-litrev-combinatorial-generation} we  briefly
+review the literature on combinatorial generation in general, and examine
+the most basic issues that arise in any generation algorithm: generation
+order and analysis. Then,
+in \sectionRef{sec-litrev-compositions-and-partitions},
+we take a more detailed look at partitions and compositions. We
+first examine the basic properties of both objects, and then address
+the problem of how to encode partitions efficiently for the purpose of
+generation. In \sectionRef{sec-litrev-generating-compositions} we 
+systematically review all known generation algorithms for partitions and
+compositions. We are interested in both algorithms to generate
+restricted classes of partition and algorithms to generate all
+partitions, and we therefore treat these cases separately.
+Finally, in \sectionRef{sec-litrev-summary} we summarise the
+state-of-the-art in the relevant literature.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Combinatorial Generation}
+\label{sec-litrev-combinatorial-generation}
+In this section we address the general issues common to
+all combinatorial generation algorithms. We begin by
+identifying some resources that address the problem of combinatorial
+generation explicitly in
+\sectionRef{sec-litrev-combinatorial-generation-general-background}. 
+Then, in \sectionRef{sec-litrev-combinatorial-generation-generation-order}
+we discuss the various orders that have been used to generate
+combinatorial objects. In 
+\sectionRef{sec-litrev-combinatorial-generation-analysis} we deal with the
+issue of the analysis of generation algorithms, and discuss the
+metrics that have been proposed to quantify the efficiency of
+generation. 
+In \sectionRef{sec-litrev-combinatorial-generation-auxiliary-problems} we
+review the problems of random selection and ranking/unranking, which are
+closely related to systematic generation.
+
+\subsection{General Background}
+\label{sec-litrev-combinatorial-generation-general-background}
+The first systematic exposition on the subject of
+combinatorial generation was presented by Lehmer~\cite{lehmer-machine} who
+described generation algorithms for permutations, combinations,
+partitions and compositions.
+Wells~\cite[\chapterNumber{5}]{wells-elements}, \threeAuthor{Reingold}
+{Nievergelt}{Deo}~\cite[\chapterNumber{5}]{reingold-combinatorial}  and
+\twoAuthor{Page}{Wilson}~\cite[\chapterNumber{5}]{page-introduction}
+each dedicate a
+chapter to the problem of generating \scarequote{elementary} combinatorial
+configurations and provide algorithms to generate permutations,
+combinations and several other fundamental combinatorial patterns.
+Sedgewick's  review of permutation generation
+methods~\cite{sedgewick-permutation} provides
+many deep insights into combinatorial generation.
+\twoAuthor{Nijenhuis}{Wilf}~\cite{nijenhuis-combinatorial} provide both
+generation and random
+selection algorithms for several classes of combinatorial pattern,
+including some lesser known objects such as Young 
+Tableaux~\cite{fulton-young}. More recently,
+\twoAuthor{Stanton}{White}~\cite{stanton-constructive},
+Skiena~\cite{skiena-implementing} and 
+\twoAuthor{Pemmaraju}{Skiena}~\cite{pemmaraju-computational}
+have provided algorithms to systematically generate combinatorial objects
+as part of their wider treatment of combinatorial algorithms, as do 
+\twoAuthor{Kreher}{Stinson}~\cite[\chapterNumber{2}]{kreher-combinatorial}.
+Ruskey's Combinatorial Object Server~\cite{ruskey-cos} provides a HTML
+interface to generation algorithms, along with an information page, for
+many different combinatorial objects. 
+
+Two books of interest for this dissertation are currently in preparation.
+Ruskey's monograph~\cite{ruskey-combinatorial} is dedicated to
+combinatorial generation and contains
+algorithms to generate many classes of object not covered in the references
+given above. The second work is volume four of \emph{The Art of Computer
+Programming}, which deals extensively
+with the problem of combinatorial generation. Specifically, Knuth studies
+generating all $n$-tuples~\cite{knuth-generating-all-n-tuples},
+permutations~\cite{knuth-generating-all-permutations},
+combinations~\cite{knuth-generating-all-combinations}, integer and set
+partitions~\cite{knuth-generating-all-partitions}, and
+trees~\cite{knuth-generating-all-trees}. The history
+of combinatorial generation is also discussed~\cite{knuth-history}, and
+the terminology and notation we use in this dissertation is largely that
+advocated by Knuth~\cite[\pageNumber{1}]{knuth-generating-all-n-tuples}. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Generation Order}
+\label{sec-litrev-combinatorial-generation-generation-order} 
+Lexicographic order is the most common generation order for
+combinatorial objects. Lexicographic corresponds
+to the common \scarequote{dictionary} order and, in certain instances,
+leads to direct and efficient generation algorithms. For example, the
+binary $3$-tuples  in lexicographic order are 
+\[
+000, 001, 010, 011, 100, 101, 110, 111.
+\]
+We can see that all tuples sharing a common prefix occur consecutively
+(e.g., $010$ and $011$
+share the prefix $01$) and this is a property of lexicographic generation
+algorithms in general. This property is useful, for instance, if we are
+searching for a feasible solution to some problem and we have some
+partial information about the solution. Kemp~\cite{kemp-generating}
+studied a general class of lexicographic generation algorithm and derived
+powerful general results concerning the complexity of generating all words
+of an ordered language in lexicographic order.
+
+After lexicographic order, the most commonly used ordering for generation
+is the Gray code (minimal change) ordering. A generation
+algorithm that utilises a Gray code order generates  objects such that
+successively visited objects differ in a small, pre-specified way.
+The canonical example is the binary-reflected Gray code, which produces
+$3$-tuples in the order
+\[
+000, 001, 011,010,110,111,101,100.
+\]
+In the binary reflected Gray code order we transition between consecutive
+tuples by flipping exactly one bit; in contrast, the lexicographic ordering
+above needs to flip a maximum of three bits.  Other examples of
+Gray code orders include generating all permutations of $1\dots n$ such
+that successive permutations differ only by interchanging one pair of
+adjacent elements~\cite[\pageNumber{2}]{knuth-generating-all-permutations}
+and generating all $k$-subsets of an $n$ element set so consecutive sets
+differ by exactly one
+element~\cite[\pageNumber{8}]{knuth-generating-all-combinations}.
+A comprehensive survey of combinatorial Gray codes and their
+applications has been compiled by Savage~\cite{savage-survey}. A variant
+on the idea of Gray codes has also been studied, where successive objects
+differ as \emph{much}
+as possible~\cite[\chapterNumber{3}]{wilf-combinatorial}.
+
+Gray codes  have two commonly attributed advantages over
+lexicographic generation orders. Firstly, as the difference between
+consecutive objects is small, it may be possible to
+implement these transitions highly efficiently. 
+(\threeAuthor{Bitner}{Ehrlich}{Reingold's}
+algorithm~\cite{bitner-efficient} to generate
+$n$-tuples in binary-reflected Gray code order is ``almost blindingly
+fast"~\cite[\pageNumber{11}]{knuth-generating-all-n-tuples}, as it requires
+only five assignment operations and one test for termination to perform
+each transition.) Secondly, a minimal change order potentially makes the
+consuming procedure significantly more efficient. If we know that
+successive objects differ in some well-defined way, then it may be possible
+to reduce the computation required when visiting each object. If we are
+searching for a feasible solution to some particular problem we may also
+improve the efficiency of the search as \inlinequote{it is likely that
+combinatorial objects which differ in only a small way are associated with
+feasible solutions which differ by only a small amount of
+computation}~\cite{savage-survey}.
+
+Gray code generation is not necessarily more efficient than lexicographic
+generation since the transition rules are rarely as simple as those
+required for the binary-reflected Gray code exemplified above. For
+instance,
+Akl~\cite{akl-comparison} performed an empirical analysis of nine different
+methods for generating combinations, and found that a lexicographic
+generator was more efficient than the various Gray code schemes. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Analysis}
+\label{sec-litrev-combinatorial-generation-analysis}
+\newcommand{\combuniv}{\ensuremath{U}}
+When generating all combinatorial objects of a given class there is
+one essential property required of the generation algorithms we define. We
+seek to define generation algorithms in which the total time spent
+generating objects is proportional to the number of objects generated. As
+we must systematically examine \emph{every} object in the combinatorial
+universe $\combuniv$, then clearly the minimum time required to generate
+all of these patterns is $\bigoh{\cardinality{\combuniv}}$. If the total
+time is not proportional to the number of objects generated, given
+the large number of objects we are potentially generating, systematic
+generation quickly becomes impracticable. This requirement, that the
+amount of time to generate all elements of $\combuniv$ must be 
+$\bigoh{\cardinality{\combuniv}}$, is the basic idea behind the concepts of
+\scarequote{loopless} and \scarequote{constant amortised time} algorithms,
+although there are some subtle and important differences between the two
+metrics.
+
+An algorithm is said to be loopless~\cite{ehrlich-loopless} if the amount
+of computation required between successive visits is bounded in advance
+and there is never a long delay while a new pattern is
+generated~\cite[\pageNumber{9}]{knuth-generating-all-n-tuples}.
+A slightly weaker requirement is that the amount of work to effect
+transitions is constant on average: the total amount of work required to
+generate all of the objects is proportional to the number of objects
+generated.  An algorithm 
+satisfying this requirement is said to be constant amortised 
+time~\cite[\sectionNumber{1.7}]{ruskey-combinatorial}, as the total time
+required to generate each object is constant in an amortised
+sense~\cite[\chapterNumber{18}]{cormen-introduction}. 
+More precisely, we say that an algorithm is constant amortised time
+if the average amount of time required to generate an element of
+$\combuniv$ is bounded, from above, by some constant. Many constant
+amortised time generation algorithms have been published, for
+example Ruskey \etal~\cite{ruskey-alley}, \twoAuthor{Effler}
+{Ruskey}~\cite{effler-cat} and Boyer~\cite{boyer-simple}. Constant
+amortised time performance has been referred to as the
+\inlinequote{ultimate goal in efficiency}~\cite{martinez-efficient} for
+combinatorial generation algorithms.
+
+Note that if we are only considering the total amount of time required to
+generate the  combinatorial universe $\combuniv$ the loopless and
+constant amortised time properties tell us essentially the same thing: the
+total time will be proportional to the number of elements in $\combuniv$.
+It is when we consider the expected time required to generate a
+\emph{particular} object in $\combuniv$ that the difference between the
+two properties arises. With a loopless algorithm the interval
+between any two visits is guaranteed to be constant, whereas with a constant
+amortised time algorithm the interval between any
+two particular visits may not be constant. Thus, we can see that any loopless
+algorithm is constant amortised time, but a constant amortised time
+algorithm is not necessarily loopless.
+
+Several concepts that are equivalent to either the loopless or constant
+ amortised time properties have been used in the literature to discuss the
+performance of combinatorial generation algorithms. 
+Goldberg~\cite{goldberg-efficient} for instance,  discusses the
+\scarequote{delay} (an
+algorithm with constant delay is loopless) or \scarequote{cumulative
+delay} (an algorithm with constant cumulative delay is constant amortised
+time). Similarly, \twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast}
+speak of the \scarequote{average delay} of a generation algorithm and
+\twoAuthor{Barnes}{Savage}~\cite{barnes-efficient}
+speak of the \scarequote{average time} required to generate objects. 
+All of the aforementioned concepts are equivalent to either the
+loopless or constant amortised time properties and we shall use the
+terms \scarequote{loopless} or \scarequote{constant amortised time} to
+describe the performance of algorithms throughout this dissertation.
+
+The loopless and constant amortised time properties provide us with a
+useful high-level means of describing the performance of algorithms. In
+this dissertation, however, we shall be making detailed comparisons of
+similar algorithms. We shall therefore require a more sophisticated metric
+for comparison. In his general treatment of the problem of generating all
+words in a formal language~\cite{kemp-generating}, Kemp pioneered the use
+of counting the total number of \emph{read} and \emph{write} operations.
+Kemp examines the general problem of generating all words in a formal
+language $\lang$ in lexicographic order. In his formulation we consider
+the problem of transforming each word $w \in \lang$ into its immediate
+lexicographic successor $w'$. To do this we let $w = uv$, where $u$ is the
+longest common prefix of $w$ and $w'$, and then generate the new suffix
+$v'$, thereby obtaining $w' = uv'$. The problem of generating $w'$ is then
+broken into two steps: 
+\begin{enumerate}
+\item scan $w$ from right-to-left until we find
+the last letter of the prefix $u$;  
+\item attach the new suffix $v'$ to the end of $u$.
+\end{enumerate}
+ The complexity of this process can be quantified by counting the number of
+letters of $w$ we must scan to find the last
+letter of $u$ (the number of \emph{read} operations), and counting the
+number of new letters we must write to produce $v'$ (the number of
+\emph{write} operations). By summing the total number of read and write
+operations over all words in the language, we then know the complexity of
+generating the language. Kemp then provides general results for the
+complexity of generating all fixed-length words in a language and provides
+specific results on the complexity of generating regular sets,
+permutations, subsets, semi-Dyck words,  Motzkin words, $t$-ary trees and
+ordered trees of various kinds.
+ 
+It is essential to note here that Kemp's method allows us to analyse the
+difficulty of generation without reference to a specific implementation of
+an algorithm. Indeed, Kemp's own analyses depend only on the
+combinatorial properties of the objects in question, and he pays attention
+to \inlinequote{algorithmic aspects but for the sake of a complete
+presentation only}~\cite[\pageNumber{83}]{kemp-generating}. He goes on to
+note that \inlinequote{the advantage of such a strict separation between
+algorithmic aspects and aspects concerning complexity is quite obvious:
+Generally, there are many different encodings of the combinatorial objects
+to be generated. We can determine the average running time for each of
+these encodings first and then decide which encoding is worthwhile to
+explicitly
+develop a generating algorithm.} The issue of encoding is intrinsic to
+this dissertation, and so we shall adopt Kemp's metric when performing
+our analyses in later chapters.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Auxiliary Problems}
+\label{sec-litrev-combinatorial-generation-auxiliary-problems}
+The problems of ranking/unranking~\cite{martinez-generic} and 
+randomly selecting~\cite{nijenhuis-method}
+elements of a combinatorial universe $\combuniv$ are closely
+related to the problem of generating all elements of
+$\combuniv$. There are important distinctions between these problems, however,
+and we therefore  discuss the concepts of ranking,
+unranking and random selection briefly in this subsection.
+
+Given a listing of $\combuniv$ in some order, the \emph{rank} of a given
+object is the number of objects preceding it in
+the list~\cite[\pageNumber{31}]{kreher-combinatorial}.
+For example, here again are the  binary $3$-tuples in lexicographic
+order where each tuple is accompanied by its rank.
+\[
+\begin{array}{cccccccc}
+\mathbf{0} & \mathbf{1} & \mathbf{2} & \mathbf{3} & \mathbf{4} & \mathbf{5}
+& \mathbf{6} & \mathbf{7} \\ 
+000,& 001,& 010,& 011,& 100,& 101,& 110,& 111
+\end{array}
+\]
+A ranking algorithm determines the number of objects that precede a
+given object in the listing. Thus, if we were asked to rank the tuple
+$100$ in the listing above we would return $4$. An unranking algorithm does
+the opposite: we return the object that occurs at a particular
+rank within a given list. Thus, if we were asked to unrank the value $6$
+in the above list, we would return the tuple $110$. Ranking and unranking
+algorithms can be obtained from enumeration formulas using general
+techniques~\cite[\chapterNumber{13}]{nijenhuis-combinatorial}.
+More efficient specialised algorithms also exist to rank and
+unrank many different types of combinatorial object, including
+permutations~\cite{myrvold-ranking}, B-trees~\cite{gupta-ranking-B},
+$2$-$3$-trees~\cite{gupta-ranking}, AVL-trees~\cite{li-ranking} and a
+generic class of labelled combinatorial object~\cite{martinez-generic}.
+
+Unranking algorithms can certainly be used as generation algorithms.
+It is a simple matter to iterate through all possible ranks and
+to visit the unranking of each. This approach is inefficient for two
+reasons. The first reason is that, given that the number of configurations
+is likely to be large, we will need to store and manipulate very large
+integers to perform the unranking. Secondly, each unranking is treated as a
+separate problem and does not reuse any shared elements of successive
+patterns.
+
+Another closely related problem to combinatorial generation is the 
+random selection of combinatorial objects. In this problem we
+wish to select \emph{one} object from the combinatorial universe
+$\combuniv$ such that all elements of $\combuniv$ have equal \emph{a
+priori} probability of being
+selected~\cite[\pageNumber{4}]{nijenhuis-combinatorial}.
+\twoAuthor{Nijenhuis}{Wilf}~\cite{nijenhuis-method} have devised a
+general means of
+solving this  problem, requiring only a recurrence relation to enumerate
+the objects in the universe in question. \threeAuthor{Flajolet}{Zimmermann}
+{Van Cutsem}~\cite{flajolet-calculus} have developed a very general
+approach for the random selection of decomposable combinatorial structures,
+requiring only a specification of the structure in question. Generating
+combinatorial objects at random is, in itself, a large area of study ---
+see \Stojmenovic~\cite{stojmenovic-on} for further references to the
+relevant literature.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Compositions and Partitions}
+\label{sec-litrev-compositions-and-partitions}
+The standard reference for the theory of partitions begins  by
+\inlinequote{acknowledging that the word \secondLevelQuote{partition} has
+numerous meanings in mathematics. Any time a division of some object
+ into subobjects is undertaken, the word partition is likely to pop
+up}~\cite[\pageNumber{xiii}]{andrews-theory}.
+This is also undoubtedly true of  computer science, where the
+term is used for many purposes. The term \scarequote{composition} is
+equally overloaded: we may speak of the composition of functions, the
+compositions of graphs and so forth. Indeed, we are likely to encounter 
+the word \scarequote{composition} any time the combining of parts to form
+a whole is undertaken.
+
+The purpose of this section is therefore largely terminological. In
+\sectionRef{sec-litrev-compositions-and-partitions-compositions} we
+examine the basic properties of compositions of integers, and repeat this
+in \sectionRef{sec-litrev-compositions-and-partitions-partitions}
+for partitions of integers. Then, in
+\sectionRef{sec-litrev-compositions-and-partitions-encoding-partitions} we
+examine an issue that will dominate \chapterRef{cha-gap}: the
+choice of encoding for partitions for the purpose of systematic generation.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Compositions}
+\label{sec-litrev-compositions-and-partitions-compositions}
+A composition of a positive integer $n$ is an expression of $n$ as an
+ordered sum of positive
+integers~\cite[\pageNumber{14}]{stanley-enumerative}.
+A composition $\longsum{a}{k} = n$ can be represented by the
+sequence $\sequence{a}{k}$ without loss of information. A composition with
+exactly $k$ summands (or \emph{parts}) is referred  to as a
+$k$-composition, and if the $k$ is omitted the number of parts
+is understood to be arbitrary, following the conventions of
+Stanley~\cite[\pageNumber{14}]{stanley-enumerative}. Enumerating
+compositions is trivial: there are (as we shall see momentarily) $2^{n -
+1}$ unrestricted compositions of $n$,  and $\binom{n - 1}{k -1}$
+$k$-compositions of $n$.
+
+Compositions have many connections to other combinatorial objects. For
+example, a direct correspondence between the $k$-compositions of $n$ and
+the
+$(k - 1)$-subsets of $\{1, \dots, n - 1\}$ exists, and can be established 
+using the following bijective function. Given a $k$-composition
+$\sequence{a}{k}$, we define the corresponding subset to be
+\[
+\theta(\sequence{a}{k}) = \{a_1, a_1 + a_2, \dots, \longsum{a}{k - 1}\},
+\]
+thus demonstrating that the number of $k$-compositions of $n$ is
+$\binom{n - 1}{k -1}$, and that the total number of
+compositions of $n$ is $2^{n -
+1}$~\cite[\pageNumber{14}]{stanley-enumerative}. 
+MacMahon~\cite[\pageNumber{887-888}]{macmahon-memoir} 
+demonstrated a correspondence between the compositions of $n$ and trees.
+MacMahon proved that there is a one-to-one correspondence between the
+ways we can place $q$ symbols between the summands in the compositions of
+$n$ and the trees of height $q$ with $n$ leaf nodes. Many other
+correspondences between compositions and well-known objects exist. For
+example, the number of compositions with no occurrence of the summand $1$
+is equal to the $(n - 
+1)$th Fibonacci number~\cite{grimaldi-compositions}.  
+The theory of compositions has also found applications to specific
+problems such as polyomino
+enumeration~\cite[\pageNumber{1104}]{odlyzko-asymptotic}
+and  the four colour conjecture~\cite[\pageNumber{62}]{castellini-four}.
+For further information on the theory of compositions see
+MacMahon~\cite{macmahon-memoir,macmahon-second},
+MacMahon~\cite[\volumeNumber{I}
+\majorSectionNumber{IV}]{macmahon-combinatory} or
+Andrews~\cite[\chapterNumber{3}]{andrews-theory}.
+
+A useful graphical representation for compositions was introduced by 
+MacMahon~\cite[\pageNumber{836}]{macmahon-memoir}. In this graphical
+representation we draw a line of length $n$ and mark each of the $n - 1$
+internal unit divisions along the line. Then, counting from the left hand
+side of the line, we put a (different)  mark at each point corresponding to
+a part of the composition. Thus, the composition $214$ becomes 
+\newcommand{\seglabel}[1]{\footnotesize{#1}}
+\[
+\begin{array}{c}
+\mbox{
+\setlength{\unitlength}{10mm}
+\begin{picture}(7,1)(0,0.5)
+\linethickness{\boxDiagramLinethickness}
+\put(0,1){\line(1,0){7}}
+\multiput(1,1)(1,0){6}{\line(0,1){0.1}}
+\multiput(1,1)(1,0){6}{\line(0,-1){0.1}}
+\put(2,1){\circle*{0.2}}
+\put(3,1){\circle*{0.2}}
+\put(0,0.5){\vector(1, 0){2}}
+\put(2,0.5){\vector(-1, 0){2}}
+\put(0.90, 0.2){\seglabel{2}}
+\put(2,0.5){\vector(1, 0){1}}
+\put(3,0.5){\vector(-1, 0){1}}
+\put(2.40, 0.2){\seglabel{1}}
+\put(3,0.5){\vector(1, 0){4}}
+\put(7,0.5){\vector(-1, 0){4}}
+\put(4.9, 0.2){\seglabel{4}}
+
+\end{picture}}
+\end{array}
+\]
+in MacMahon's graphical representation, as we have divided the line into
+ segments of size $2$, $1$ and $4$. The binary correspondence with
+this graphical representation is then obvious: for every point on the
+line, we record a $0$ if the point has not been marked, and a $1$ if it
+has. Thus, $214$ becomes $011000$ in what is know as the \scarequote{binary
+difference representation}~\cite[\sectionNumber{5.4}]{page-introduction}.
+We can also obtain this representation for an arbitrary composition
+$\sequence{a}{k}$ more directly. For each $1 \leq j \leq k$, append 
+$a_j - 1$ copies of $0$ and a single $1$; and finally strip away the last
+$1$.  Compositions can equivalently be viewed as tilings of a
+$1$-by-$n$ board with $1$-by-$q$ (where $q$ is
+arbitrary) tiles~\cite{chinn-integer}. In this case we associate each part
+$a_j$ in the composition $\sequence{a}{k}$ with a tile of length $a_j$.
+Thus, the total length of all the tiles is $n$, and each composition
+is associated with a unique tiling. All compositions of $4$ are
+given in \tableRef{tab-composition-interpretations}, along with the
+corresponding subset of $\{1, \dots, n - 1\}$, tiling and binary $(n -
+1)$-tuple in the difference representation.
+ 
+
+\begin{table}
+\begin{center}
+\begin{tabular}{llcc}
+\toprule
+$\longsum{a}{k}$ &  $A \subseteq \{1, \dots, n\}$ &
+Tiling & $\sequence{b}{n - 1}$ \\ \cmidrule(l{2mm}r{2mm}){1-4}
+$1 + 1 + 1 + 1$  & $\{1,2,3,4\}$ & \tiling{1}{1}{1} & $111$\\
+$1 + 1 + 2$ & $\{1,2,4\}$ &  \tiling{1}{1}{0} & $110$ \\  
+$1 + 2 + 1$ & $\{1,3,4\}$ &  \tiling{1}{0}{1} & $101$ \\
+$1 + 3 $ & $\{1,4\}$ &  \tiling{1}{0}{0} & $100$   \\
+$2 + 1 + 1$ & $\{2,3,4\}$ &  \tiling{0}{1}{1} & $011$  \\
+$2 + 2$& $\{2,4\}$ &  \tiling{0}{1}{0}  & $010$\\
+$3 + 1$& $\{3,4\}$ &  \tiling{0}{0}{1}  & $001$ \\
+$4$ & $\{4\}$ &  \tiling{0}{0}{0}  & $000$ \\ \bottomrule
+\end{tabular}
+\end{center}
+\caption{All compositions of $4$ with corresponding subsets of $\{1,\dots,
+n\}$, tilings of a $1$-by-$n$ board with $1$-by-$q$ tiles, and binary $(n
+- 1)$-tuples.\label{tab-composition-interpretations}}
+\end{table}
+
+Closely related to compositions are the representations  of $n$ as an 
+ordered sum of nonnegative parts --- compositions where parts with value
+$0$ are allowed. Following
+Stanley~\cite[\pageNumber{14}]{stanley-enumerative} we refer to
+such ordered sums as \emph{weak} compositions (or when the number of
+parts is fixed, weak $k$-compositions). We are not directly
+concerned with weak compositions in this dissertation and only mention
+them here to avoid confusion. There has been an unfortunate recent tendency
+in the literature on combinatorial generation to refer to weak
+compositions as \scarequote{compositions} without the qualifying
+prefix. For example, \twoAuthor{Pemmaraju}{Skiena} state that a 
+\inlinequote{composition of $n$ is a particular arrangement of
+nonnegative integers that sums
+to $n$}~\cite[\pageNumber{146}]{pemmaraju-computational}. (See  
+\twoAuthor{Nijenhuis}{Wilf}~\cite[\chapterNumber{5}]
+{nijenhuis-combinatorial} and 
+Skiena~\cite[\pageNumber{60}]{skiena-implementing} for similar
+definitions.)
+To further confuse matters,  B{\'o}na takes the opposite approach to
+Stanley~\cite[\pageNumber{14}]{stanley-enumerative}: he defines a
+composition as a collection of nonnegative integers and a weak composition
+as a collection of positive integers~\cite[\pageNumber{89}]{bona-walk}.
+
+We shall adhere to the MacMahon's original definition of the term
+\scarequote{composition}~\cite{macmahon-memoir} in this dissertation in
+accordance with the majority of the mathematical literature on the subject.
+See, for example, 
+Andrews~\cite[\pageNumber{54}]{andrews-theory},
+B{\'o}na~\cite[\pageNumber{46}]{bona-combinatorics},
+Charalambides~\cite[\pageNumber{401}]{charalambides-enumerative},
+Comtet~\cite[\pageNumber{123}]{comtet-advanced},
+\twoAuthor{Dence}{Dence}~\cite[\pageNumber{363}]{dence-elements},
+\twoAuthor{Goulden}
+{Jackson}~\cite[\pageNumber{51}]{goulden-combinatorial},
+\twoAuthor{Heubach}{Mansour}~\cite{heubach-compositions},
+Finch~\cite[\pageNumber{293}]{finch-mathematical},
+Riordan~\cite[\pageNumber{107}]{riordan-introduction} or 
+Schumer~\cite[\pageNumber{154--155}]{schumer-mathematical}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Partitions}
+\label{sec-litrev-compositions-and-partitions-partitions}
+A partition of a positive integer $n$ is an unordered collection of
+positive integers whose sum is $n$. We can therefore formalise a partition
+of $n$ as a multiset of positive integers that sums
+to $n$~\cite{gessel-algebraic}, as this encapsulates the fundamental
+requirement that the summands are \emph{unordered}. The function
+$\nump(n)$ is conventionally used to denote the number of partitions of
+$n$, and this function has been the subject of much study ---
+see Andrews~\cite{andrews-theory} for information on the 
+Hardy-Ramanujan-Radamacher formula for $\nump(n)$.  One simple
+combinatorial interpretation of partitions is to consider the distribution
+of $n$ identical balls into $n$ identical
+urns~\cite[\pageNumber{1}]{knuth-generating-all-partitions}. For example,
+if we have $3$ balls and $3$ urns the possibilities are
+\begin{equation*}\label{eqn-partitions-urns}
+\begin{array}{ccc}
+\mbox{
+\setlength{\unitlength}{4mm}
+\begin{picture}(6, 3)(0,0)
+% vertical lines
+\put(0,0){\line(0,1) {3}}
+\put(1,0){\line(0,1) {3}}
+\put(2,0){\line(0,1) {3}}
+\put(3,0){\line(0,1) {3}}
+\put(4,0){\line(0,1) {3}}
+\put(5,0){\line(0,1) {3}}
+% horizontal lines
+\put(0,0){\line(1,0) {1}}
+\put(2,0){\line(1,0) {1}}
+\put(4,0){\line(1,0) {1}}
+% Balls
+\put(0.5,0.5){\circle{1}}
+\put(2.5,0.5){\circle{1}}
+\put(4.5,0.5){\circle{1}}
+\end{picture}
+}
+&
+\mbox{
+\setlength{\unitlength}{4mm}
+\begin{picture}(6, 3)(0,0)
+% vertical lines
+\put(0,0){\line(0,1) {3}}
+\put(1,0){\line(0,1) {3}}
+\put(2,0){\line(0,1) {3}}
+\put(3,0){\line(0,1) {3}}
+\put(4,0){\line(0,1) {3}}
+\put(5,0){\line(0,1) {3}}
+% horizontal lines
+\put(0,0){\line(1,0) {1}}
+\put(2,0){\line(1,0) {1}}
+\put(4,0){\line(1,0) {1}}
+% Balls
+\put(4.5,0.5){\circle{1}}
+\put(4.5,1.5){\circle{1}}
+\put(2.5,0.5){\circle{1}}
+\end{picture}
+}
+&
+\mbox{
+\setlength{\unitlength}{4mm}
+\begin{picture}(6, 3)(0,0)
+% vertical lines
+\put(0,0){\line(0,1) {3}}
+\put(1,0){\line(0,1) {3}}
+\put(2,0){\line(0,1) {3}}
+\put(3,0){\line(0,1) {3}}
+\put(4,0){\line(0,1) {3}}
+\put(5,0){\line(0,1) {3}}
+% horizontal lines
+\put(0,0){\line(1,0) {1}}
+\put(2,0){\line(1,0) {1}}
+\put(4,0){\line(1,0) {1}}
+% Balls
+\put(4.5,0.5){\circle{1}}
+\put(4.5,1.5){\circle{1}}
+\put(4.5,2.5){\circle{1}}
+\end{picture}
+}
+\\
+\{1,1,1\} & \{1,2\} & \{3\} \\
+\end{array}
+\end{equation*}
+In each of the distributions the corresponding multiset of positive integers is
+given. Partitions have numerous connections to disparate areas of
+mathematics which are beyond the scope of this dissertation. See
+\sectionRef{sec-intro-compositions-and-partitions} for further references
+in this regard.
+
+The multiset formalisation of partitions correctly encapsulates the
+requirement that partitions are an unordered structure. It is, however,
+conventional to define partitions as an \emph{ordered} sequence of
+positive integers. For example, Andrews defines a partition of $n$ as a
+\inlinequote{a finite nonincreasing sequence
+of integers whose sum is $n$}~\cite[\pageNumber{xiii}]{andrews-theory}.
+As there is a unique way of writing any unordered collection in 
+nonincreasing order, there is a unique representation of
+each partition of $n$ as such an ordered sum\footnote{For our
+purposes the terms  \scarequote{ascending} and \scarequote{descending} are
+synonymous with \scarequote{nondecreasing} and \scarequote{nonincreasing},
+respectively.}. 
+
+It is therefore conventional to define a partition as a sequence of
+integers whose sum is $n$ with parts in descending order. This fact
+is of great importance to this dissertation, and so we shall take some
+care to trace the historical reasons for the convention. In the late 
+nineteenth century Sylvester et al.\ founded the modern combinatorial
+theory of partitions~\cite{andrews-sylvester}. Before the work of
+Sylvester et al., the theory of partitions consisted largely of the
+manipulation of algebraical identities~\cite{hardy-asymptotic} and rested
+on the \inlinequote{intuitive observation of
+Euler}~\cite[\volumeNumber{II}
+\majorSectionNumber{VII} \chapterNumber{I}]{macmahon-combinatory}.
+Sylvester's 1882 omnibus paper~\cite{sylvester-constructive} summarises
+many of the results obtained in the \inlinequote{new method of
+partitions}, and begins as follows.
+\begin{quote}
+In the new method of partitions it is essential to consider a
+partition as a \emph{definite thing}, which end is attained by
+regularization of the succession of its parts according to some prescribed
+law. The simplest law for the purpose is that the arrangement of the parts
+shall be according to their order of
+magnitude.~\cite[emphasis Sylvester's]{sylvester-constructive}
+\end{quote}
+Here, Sylvester initiates today's convention of defining a partition as a
+sequence of integers, although he does not specify the particular order to
+be applied. MacMahon developed Sylvester's \scarequote{constructive theory
+of partitions} further, and made the definition of a partition more
+concrete. 
+\begin{quote}
+A partition of a number may be regarded as any collection of positive
+integers whose sum is equal to the number. There is no specification of
+order amongst the numbers which are the parts of the partition, and
+that being so, we may import into the definition any order or
+arrangement that is convenient. There are only two arrangements that are
+universally applicable. We may in all cases arrange the parts either in
+descending order or ascending order of numerical magnitude. We choose the
+former of these and make a new definition of a partition of a number, viz.:
+``A partition of a number is any collection of positive integers
+\emph{arranged in descending order of magnitude} whose sum is equal to the
+number."\cite[\volumeNumber{II} \pageNumber{91},
+emphasis MacMahon's]{macmahon-combinatory}
+\end{quote}
+
+Sylvester and MacMahon considered it essential that partitions be given a
+fixed ordering (the theory they established on this premise has been
+extremely successful~\cite{pak-partition}) and the ordering that has
+emerged is the \scarequote{descending} order. Many computations involving
+partitions are indeed more convenient if we enforce the descending order,
+but the choice seems to be, fundamentally, an arbitrary one. It seems
+that MacMahon might equally have chosen the ascending order.
+
+There are exceptions to this rule. In one of the first texts on the
+subjects of combinatorial computing,
+Lehmer~\cite[\pageNumber{25}]{lehmer-machine} states that the
+\inlinequote{compositions of $n$ whose components are monotone
+nondecreasing are called the unrestricted partitions of $n$.}
+Tucker~\cite[\pageNumber{240}]{tucker-applied} defines a partition as a
+\inlinequote{collection of positive integers} and 
+states that \inlinequote{normally
+we write this collection as a sum and list the integers in increasing
+order}. There have been several recent examples in the applied 
+and mathematical literature of partitions with parts arranged in ascending
+order, such as  Lecture-hall
+partitions~\cite{bousquet-lecture,yee-combinatorics},
+non-squashing partitions~\cite{sloane-non-squashing},
+$M$-partitions~\cite{oshea-m}, in counting the total number of parts
+in partitions~\cite{knopfmacher-identities} and in applications to
+molecular symmetry~\cite[\pageNumber{114}]{ohrn-elements}.
+
+The point of this historical digression is that all known partition
+generation algorithms have followed this standard convention of enforcing
+a descending order on the parts in partitions. The consequences of
+generating partitions with an ascending order on parts has not been
+considered. We shall examine this problem in detail in
+\chapterRef{cha-gap}. For now, we shall make the problem a little
+more precise, by discussing the issue of \emph{encoding} for partitions in
+the next subsection.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Encoding Partitions}
+\label{sec-litrev-compositions-and-partitions-encoding-partitions}
+It is not controversial to state that  the encoding we use to represent
+combinatorial objects in memory affects the efficiency of generation. As
+Kemp noted, \inlinequote{generally, there are many different encodings of
+the combinatorial objects to be
+generated}~\cite[\sectionNumber{4}]{kemp-generating}; not all of
+ these encodings will lead to equally efficient algorithms. Considering the
+problem in the case of partitions, we appear to have three immediate
+options. The first choice is to encode partitions as an unordered
+multiset data structure. This provides us with the most direct encoding of
+partitions as they are fundamentally defined as an unordered structure.
+This approach, however, will inevitably lead to an inefficient generation
+algorithm because of the inherent difficulty of maintaining an unordered
+structure in computer
+memory~\cite[\majorSectionNumber{III}]{cormen-introduction}.
+Our other two options encode partitions as an ordered structure, as
+a sequence of positive integers in either ascending or
+descending order\footnote{Binary encodings of partitions have also
+been considered in the literature~\cite{comet-notations}; generation
+algorithms utilising these encodings have not been investigated, and so we
+shall not consider them further here.}. Such encodings mean that we are
+generating a subset of the \emph{compositions} of $n$, either the ascending
+or descending compositions. 
+
+For the remainder of this dissertation we shall not speak of
+\scarequote{partition} generation algorithms, but of
+ascending or descending composition generation algorithms, depending on
+the encoding used. This distinction may seem pedantic but, as we shall see
+in \chapterRef{cha-gap}, there are real and important differences between
+ascending and descending composition generation algorithms. For the
+moment it will suffice to demonstrate that generating ascending and
+descending compositions are at least \emph{different} problems. We do this
+by means of an example.
+
+
+In this example we examine the sets of ascending and descending
+compositions of $5$, $\sac(5)$ and $\sdc(5)$ respectively, arranged in
+lexicographic order. Each element in these sets corresponds to
+exactly one partition.
+\begin{equation*}\label{eqn-sac-sdc-ranked}
+\begin{array}{rccccccc}
+ & \mathbf{0} & \mathbf{1} & \mathbf{2} & \mathbf{3} & \mathbf{4} &
+\mathbf{5} & \mathbf{6} \\
+\sac(5) = & 11111 & 1112  & 113 & 122   & 14   & 23    &  5 \\
+\sdc(5) = & 11111 & 2111  & 221 & 311   & 32   & 41    &  5 \\   
+\end{array}
+\end{equation*}
+We can see in this example that the same partitions of $n$ occur at ranks 
+$0$, $1$ and $6$, as, for example, the compositions $1112$ and $2111$
+represent the same partition. At all other ranks, however, the partitions
+represented are \emph{not} equal. Clearly then, generating
+ascending and descending compositions are fundamentally different
+problems. We shall discuss this asymmetry in detail in
+\chapterRef{cha-gap}. For now it is sufficient to note that generating
+partitions is not \emph{necessarily} synonymous with generating
+descending compositions, and we are therefore justified in identifying
+algorithms as ascending or descending composition generators. Having
+established the basis for this terminological convention, we can now
+proceed with our review of all known composition generation algorithms ---
+ascending, descending or otherwise.
+  
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Generating Compositions}
+\label{sec-litrev-generating-compositions}
+In \sectionRef{sec-litrev-generating-compositions-representations} we
+discuss the particular details of the in-memory representation of
+compositions, and stress the distinction between this and \emph{encoding}
+for partitions. Then, in
+\sectionRef{sec-litrev-generating-compositions-generation-order},
+we review the various orderings that have been used in generating classes
+of composition.
+\sectionRef{sec-litrev-generating-compositions-unrestricted-generators}
+then begins the actual review of composition generation algorithms, where
+we consider the algorithms that generate \scarequote{unrestricted}
+classes of composition. In
+\sectionRef{sec-litrev-generating-compositions-restricted-generators}
+we then examine the algorithms that generate some class of restricted
+composition, and make the distinction between \scarequote{local} and
+\scarequote{global} restrictions. Finally, in 
+\sectionRef{sec-litrev-generating-compositions-miscellaneous-algorithms},
+we close this review of composition generation algorithms by briefly
+examining some algorithms of more tangential interest.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Representations}
+\label{sec-litrev-generating-compositions-representations}
+In this section we review algorithms that generate some subset of the
+compositions of $n$. For particular classes of composition certain
+representations are appropriate, which  we shall briefly
+examine in this subsection. It is important to note
+that the term \scarequote{representation} is distinct from our usage of
+\scarequote{encoding}. The encodings we are interested in are those that
+encode the partitions of $n$ in terms of some subset of the compositions of
+$n$. The term \scarequote{representation}, on the other hand, refers to the
+actual representation format of the compositions in computer memory. The
+distinction is admittedly a confusing one and there is no rubicon
+between encoding on one hand and representation on the other.
+Nevertheless, we shall persist with this distinction with the
+understanding that when we speak of \scarequote{encoding} it refers to
+high-level conceptual issues concerning the objects we are generating, and
+when we speak of a \scarequote{representation} it is in terms of
+implementing a particular encoding as a concrete generation algorithm.
+
+\newpage
+
+When generating the unrestricted compositions of $n$, the direct
+\scarequote{sequence} representation is most often used; to
+represent a composition $\longsum{a}{k} = n$ we simply store the sequence
+$\sequence{a}{k}$ of its parts. (This representation is also known as the
+\scarequote{signature} representation by Lehmer~\cite{lehmer-machine} and
+Wells~\cite{wells-elements}.)  Descending composition generators, on the
+other hand, use one of three representations: the sequence representation,
+the \scarequote{multiplicity} representation or the \scarequote{part-count}
+representation. The sequence representation for descending compositions is
+precisely the same as for unrestricted compositions: we store a 
+composition $\longsum{d}{k} = n$ with $d_1 \geq \dots \geq d_k$ as the
+sequence $\sequence{d}{k}$. The multiplicity and part-count
+representations both utilise the fact that equal parts are contiguous in
+descending compositions, although they do it in slightly different ways.
+
+In the multiplicity representation, the descending composition 
+$\longsum{d}{k} = n$ is stored as two separate sequences of positive
+integers, $\sequence{\delta}{p}$ and $\sequence{m}{p}$, where $p$ is the
+number of distinct parts in $\sequence{d}{k}$. As $\delta_1 > \dots >
+\delta_p$ we have $\delta_1 = d_1$ and $\delta_p = d_k$, and  $m_j$ is the
+number of times part  $\delta_j$ occurs in $\sequence{d}{k}$. For example,
+in the multiplicity representation the descending composition
+$\sequence{d}{5} = 55331$ will be stored as the sequences
+$\sequence{\delta}{3} = 531$ and $\sequence{m}{3} = 221$: there are two
+parts of size $5$, two parts of size $3$ and one part of size $1$.
+
+In the part-count representation we regard a descending
+composition of $n$ as an $n$-tuple of nonnegative integers $\sequence{c}{n}$,
+where $n = c_1 + 2c_2 + \dots + nc_n$;  $c_1$ counts the number of $1$s
+in the partition, $c_2$ the number of $2$s and so
+on~\cite[\pageNumber{3}]{knuth-generating-all-partitions}.
+For instance, the descending composition $4211$ becomes the  $8$-tuple
+$21030000$, since there are two parts of size $1$, one part of size
+$2$, zero parts of size $3$, etc. The part-count representation has at
+least one useful application. \FaadiBruno's formula~\cite{yang-derivatives}
+calculates the $n$th order derivative of a  composite function and requires
+as input all partitions of $n$ in part-count form~\cite{klimko-algorithm}.
+(The part-count representation is perhaps more correctly regarded as an
+encoding. To do so would further complicate our later discussions, as the
+concept of ordering becomes unclear, and so we shall continue to refer to
+it as a representation.)
+
+Note that both the part-count and multiplicity representations, although
+presented in terms of descending compositions, can equally be applied to
+ascending compositions. We have phrased the explanations here in terms of 
+descending compositions because all of the existing algorithms that utilise
+these representations generate descending compositions. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Generation Order}
+\label{sec-litrev-generating-compositions-generation-order}
+Unrestricted compositions are most commonly generated in
+lexicographic order, but there is another ordering to be
+considered. Since there is a direct correspondence between the unrestricted
+compositions of $n$ and binary $(n - 1)$-tuples, algorithms can be derived
+to generate compositions in orders corresponding to the various orders
+defined over binary $n$-tuples.  For example,
+Knuth~\cite[\exerciseNumber{12}]{knuth-generating-all-n-tuples} provides an
+algorithm to generate unrestricted compositions in an order corresponding
+to  the binary-reflected Gray
+code~\cite[\pageNumber{3}]{knuth-generating-all-n-tuples}. The order that
+arises for the compositions of $3$ is
+\begin{equation}
+3 (00), 21 (01), 111 (11), 12 (10),  \\
+\end{equation}
+where each composition is paired with its corresponding bit-string in the
+difference representation in parentheses.
+
+Several generation orders have been suggested in the case of descending
+compositions.  In \figureRef{fig-fenner-loizou-tree} we can see the
+descending compositions of $5$ arranged in a binary tree. The root of this
+tree is
+the composition $11111$, and each node represents a unique descending
+composition of $5$. The left child of a given node is produced by
+replacing two parts of size $1$ by one part of size $2$ (e.g., the left
+child of $311$ is $32$), and exists if and only if the descending
+composition has at least two parts of size $1$. The right child of a
+given node is derived by removing one part of size $1$ and increasing
+the smallest non-$1$ part by $1$ (e.g., the right child of $311$ is
+$41$), and exists if and only if there is at least one $1$ and there is
+exactly one copy of the smallest part greater than $1$. (See 
+\twoAuthor{Fenner}{Loizou}~\cite{fenner-binary, fenner-tree} or
+Knuth~\cite[\exerciseNumber{10}]{knuth-generating-all-partitions} for a
+complete discussion of these operations and further properties of this
+tree representation of the set of descending compositions.)
+\twoAuthor{Fenner}{Loizou}~\cite{fenner-tree} use the resulting binary tree
+to define three orders over the set of descending compositions,
+corresponding
+to preorder, inorder, and postorder traversals of the tree. These orders
+are referred to $L$-order, $M$-order and $P$-order respectively, and the
+descending compositions of $5$ in these orders are given in
+\figureRef{fig-fenner-loizou-tree}. $L$-order corresponds to
+lexicographic order. Furthermore, we can consider the reverse of each of
+the orders associated with the traversal of \twoAuthor{Fenner}{Loizou}'s
+tree,
+giving us a total of six orders in which we can generate descending
+compositions derived from this tree.
+
+
+\begin{figure}
+\begin{center}
+\begin{tabular}{ll}
+\inputGraphicsFile{fenner-loizou-tree-5.tex} 
+&
+\setlength{\unitlength}{8mm}
+\begin{picture}(10,7)(0,2)
+\put(1,4.85){$L\mbox{-order} = 11111, 2111, 221, 311, 32, 41, 5$}
+\put(1,6.5){$M\mbox{-order} = 221, 2111, 32, 311, 41, 5, 11111$}
+\put(1,3.2){$P\mbox{-order} =  221, 32, 5, 41, 311, 2111, 11111$}
+\end{picture}
+\end{tabular}
+\end{center}
+\caption{\twoAuthor{Fenner}{Loizou}'s binary tree representation of the set
+of descending compositions of $5$, and the orders corresponding to a
+inorder, preorder and postorder traversal of this tree.
+\label{fig-fenner-loizou-tree}}
+\end{figure}
+
+
+In Savage's~\cite{savage-gray} Gray code order for descending compositions,
+the succeeding composition is generated by adding $1$ to one part and
+subtracting $1$ from another. For example, the descending compositions of
+$5$ in this minimal-change order are
+\begin{equation}\label{eqn-gray-code-example}
+11111, 2111, 311, 221, 32, 41, 5. 
+\end{equation}
+(See also
+Knuth~\cite[\pageNumber{15--17}]{knuth-generating-all-partitions}.)
+Subsequent work~\cite{rasmussen-gray} extended the original Gray
+code to operate on restricted classes of descending composition, where
+all parts are distinct, or all parts satisfy certain congruence
+conditions. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Unrestricted Generators}
+\label{sec-litrev-generating-compositions-unrestricted-generators} 
+In this subsection we shall consider the algorithms in the literature to
+generate the unrestricted compositions, ascending
+compositions and descending compositions of a positive integer $n$. Many
+algorithms have been  suggested, which we shall attempt to
+categorise. Algorithms are discussed under the headings of
+\scarequote{recursive} and \scarequote{iterative}, as these
+strategies result in broadly different generation algorithms, each with
+particular advantages and disadvantages. The algorithms examined here are
+\scarequote{unrestricted} in that they can generate the entire set of
+compositions of interest if suitably invoked. It may be possible to
+enforce further restrictions on the compositions visited; we consider the
+problem of generating compositions with restrictions placed on the parts
+in the next subsection.
+
+\subsubsection{Recursive Generators}
+The best-known recursive composition generation technique is 
+\twoAuthor{Page}{Wilson}'s descending composition generation
+algorithm~\cite[\sectionNumber{5.5}]{page-introduction}, and the closely
+related  $k$-composition
+generator~\cite[\sectionNumber{5.4}]{page-introduction}.
+\twoAuthor{Page}{Wilson}'s algorithm operates by noting that a
+descending
+composition with largest part at most $m$ either begins with
+$m$ or it does not. Those that begin with $m$ can be constructed by
+prepending $m$ to all descending compositions of $n - m$ with largest part
+at most $m$. The descending compositions that do not contain $m$ are the
+descending compositions of $n$ with largest part at most $m -
+1$~\cite[\pageNumber{51}]{skiena-implementing}. \twoAuthor{Page}
+{Wilson}'s algorithms
+avoid the cost of generating and storing large sets of compositions
+during generation by using a single array to store the compositions
+involved. At each level of recursion an assignment is made to a particular
+array index, effectively prepending that value to all compositions
+generated by subsequent levels of recursion. 
+Variants of this algorithm have appeared in several texts, including
+\twoAuthor{Kreher}{Stinson}~\cite[\pageNumber{68}]{kreher-combinatorial},
+Skiena~\cite[\pageNumber{51}]{skiena-implementing} and 
+\twoAuthor{Pemmaraju}{Skiena}~\cite[\pageNumber{136}]
+{pemmaraju-computational}.
+\twoAuthor{Page}{Wilson}'s descending composition generator is, however,
+not constant amortised time.
+Ruskey~\cite[\sectionNumber{4.8}]{ruskey-combinatorial} improves 
+\twoAuthor{Page}{Wilson}'s basic algorithm by applying \scarequote{path
+elimination techniques}, and the resulting algorithm is constant amortised
+time. We study Ruskey's algorithm in detail in
+\sectionRef{sec-gap-recursive-algorithms-descending-compositions}.
+
+The only known means of generating all ascending compositions in
+lexicographic order is a recursive algorithm due to de
+Moivre~\cite{deMoivre-method}. In de Moivre's method we generate the
+ascending compositions of $n$ by prepending $m$ to all ascending
+compositions of $n - m$, for $m = 1, \dots,
+n$~\cite[\pageNumber{20}]{knuth-history}. Boyer's~\cite{boyer-simple}
+algorithm also generates ascending compositions, but it generates
+compositions into a fixed number of parts (that is, $k$-compositions). 
+Boyer's algorithm works on similar principles to \twoAuthor{Page}
+{Wilson}'s, and generates ascending $k$-compositions in constant amortised
+time.
+ 
+\twoAuthor{Fenner}{Loizou}'s tree construction
+operations~\cite{fenner-binary} can
+also be used to recursively generate descending compositions in
+lexicographic order (or any of the other five orders associated with 
+\figureRef{fig-fenner-loizou-tree}). Savage's~\cite{savage-gray} Gray
+code construction can be implemented recursively to generate descending
+$k$-compositions in minimal-change order. Tomasi~\cite{tomasi-two} has
+defined two recursive algorithms to generate all descending
+$k$-compositions. Both of these algorithms, unfortunately, are thoroughly
+inefficient as they require the computation, storage and subsequent
+reprocessing of large sets of compositions. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsubsection{Iterative Generators}
+The unrestricted compositions of $n$ are in one-to-one correspondence
+with the  binary $(n - 1)$-tuples; consequently, there are many
+different approaches and orders in which we can generate 
+unrestricted compositions. Directly translating
+binary $(n - 1)$-tuples into compositions in the sequence representation
+requires a linear pass through each tuple generated, and so a naive
+approach --- where we generate all binary $(n - 1)$-tuples and
+compute the corresponding composition for each tuple --- will be
+inefficient. We can, however,
+convert  the original $(n - 1)$-tuple generation algorithm to directly
+output compositions in the form that we require.
+Knuth~\cite[\exerciseNumber{12}]{knuth-generating-all-n-tuples} gives an 
+example of this approach, where an algorithm to generate $n$-tuples in
+binary-reflected Gray code order is modified to produce  unrestricted
+compositions in the sequence representation. 
+Lehmer~\cite[\sectionNumber{1.7}]{lehmer-machine},
+Wells~\cite[\pageNumber{147}]{wells-elements}, and
+\twoAuthor{Page}{Wilson}~\cite[\sectionNumber{5.4}]{page-introduction}
+proposed an
+algorithm to generate all compositions based on the difference
+representation. This algorithm involves converting each integer
+from $0$ to $2^{n - 1} - 1$ to its corresponding composition in the
+sequence representation, and is therefore more correctly regarded as an
+unranking algorithm. The only other known approach to generating all
+compositions of $n$ is \Narayana's fourteenth century
+algorithm~\cite[\exerciseNumber{15}]{knuth-history}, which generates
+compositions in reverse lexicographic order.
+
+Ehrlich~\cite{ehrlich-four,ehrlich-loopless} modified a composition
+generation algorithm to produce a loopless $k$-composition generation
+algorithm. Two other iterative algorithms have been published to generate
+unrestricted $k$-compositions and both output compositions in
+lexicographic order. \twoAuthor{Hellerman}{Ogden}'s
+algorithm~\cite{hellerman-composition} sequentially transforms the current
+$k$-composition into its lexicographic successor until the final
+composition has been found. The algorithm provided by
+Wells~\cite[\pageNumber{145}]{wells-elements}
+operates on similar principles. 
+
+\label{page-reverse-lexicographic-descending-composition-succession-rule}
+It is widely accepted that the most efficient means of generating
+descending compositions is in reverse lexicographic
+order: see Andrews~\cite[\pageNumber{230}]{andrews-theory},
+Knuth~\cite[\pageNumber{1}]{knuth-generating-all-partitions},
+\twoAuthor{Nijenhuis}
+{Wilf}~\cite[\pageNumber{65--68}]{nijenhuis-combinatorial},
+\twoAuthor{Page}{Wilson}~\cite[\sectionNumber{5.5}]{page-introduction},
+Skiena~\cite[\pageNumber{52}]{skiena-implementing}, 
+\twoAuthor{Stanton}{White}~\cite[\pageNumber{13}]{stanton-constructive},
+Wells~\cite[\pageNumber{150}]{wells-elements} or
+\twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast}.
+McKay~\cite{mckay-partitions} refers to reverse lexicographic order
+as
+the \inlinequote{natural order} for descending compositions. Many
+algorithms have been suggested to generate descending compositions in
+reverse lexicographic order, and all are based on the following succession
+rule.  Given a descending composition $\sequence{d}{k}$, we let $q$ be the
+index
+of the smallest part greater than $1$ (thus, $d_j = 1$ for $q < j \leq k$).
+Then, letting $d_q = x + 1$, we obtain the  next descending composition
+in reverse lexicographic order by replacing the suffix $(x + 1)1\dots1$ by
+$x\dots x r$ for the appropriate remainder $r \leq
+x$~\cite[\pageNumber{1}]{knuth-generating-all-partitions}. (We shall study
+this succession rule in detail
+in \sectionRef{sec-gap-succession-rules-descending-compositions}.) Many
+implementations of this particular succession rule have been published in
+the sequence (e.g.\ McKay~\cite{mckay-partitions}), multiplicity 
+(e.g.\
+\twoAuthor{Nijenhuis}{Wilf}~\cite[\chapterNumber{9}]
+{nijenhuis-combinatorial})
+and part-count~\cite{stockmal-generation} representations. Recently, 
+\twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast} have improved on the
+complexity of a direct implementation of this rule. By observing that
+when $d_q = 2$ we can implement the transition by setting $d_q
+= 1$ and appending an extra $1$ to the end of the composition,
+\twoAuthor{Zoghbi}{\Stojmenovic}'s provided a constant amortised time
+implementation of the succession rule.
+(We shall study \twoAuthor{Zoghbi}{\Stojmenovic}'s algorithm in detail in
+\sectionRef{sec-gap-accelerated-algorithms-descending-compositions}.)
+Knuth~\cite[\pageNumber{2}]{knuth-generating-all-partitions} uses the same
+idea, and provides an analysis of the resulting 
+algorithm~\cite[\pageNumber{13}]{knuth-generating-all-partitions}. 
+
+This succession rule can be reversed to provide us with an
+algorithm to generate all descending compositions of $n$ in lexicographic
+order, and several such algorithms have been published.
+Knuth~\cite[\pageNumber{147}]{knuth-stanford} and 
+\twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast} provide algorithms
+to generate
+descending compositions in lexicographic order in the sequence
+representation. \threeAuthor{Reingold}{Nievergelt}
+{Deo}~\cite[\pageNumber{193}]{reingold-combinatorial} and 
+\twoAuthor{Fenner}{Loizou}~\cite{fenner-analysis} describe algorithms
+using the multiplicity
+representation. \twoAuthor{Fenner}{Loizou} thoroughly analyse algorithms to
+generate descending compositions in the multiplicity representation in
+lexicographic and reverse lexicographic order~\cite{fenner-analysis}, and
+compare the
+total computation required for both orders.
+Klimko~\cite{klimko-algorithm} describes an algorithm to generate
+descending compositions in lexicographic order using the  part-count
+representation (see also
+Knuth~\cite[\exerciseNumber{5}]{knuth-generating-all-partitions}).
+
+Algorithms implementing the lexicographic succession rules for
+descending compositions in the multiplicity or part-count representations
+can be
+implemented looplessly~\cite{ehrlich-loopless}. This is because we can
+directly update  the multiplicities of individual parts without needing to
+iterate to make copies of a particular part. In practice, these algorithms
+tend to be less efficient than their sequence representation counterparts,
+as a large cost can be incurred by the extra multiplications implied by
+this approach~\cite[\exerciseNumber{5}]{knuth-generating-all-partitions}.
+In an
+empirical analysis, 
+\twoAuthor{Zoghbi}{\Stojmenovic}~\cite{zoghbi-fast} demonstrated that
+their sequence
+representation algorithms are significantly more efficient than all known
+multiplicity and part-count representation algorithms. 
+
+Algorithms to generate descending
+$k$-compositions have also been published.  
+\threeAuthor{Gupta}{Lee}{Wong}~\cite{gupta-ranking-B} provide an
+algorithm to generate
+descending $k$-compositions in lexicographic order as part of their methods
+for ranking, unranking and generating B-trees. 
+\twoAuthor{Riha}{James}~\cite{riha-efficient} provide algorithms to
+generate descending
+$k$-compositions in reverse lexicographic order, where an upper and lower
+bound on part values can be specified, or parts may be drawn from some
+extensionally defined set. Neither \threeAuthor{Gupta}{Lee}{Wong}'s nor
+\twoAuthor{Riha}{James}' algorithms generate descending
+$k$-compositions in constant amortised time.
+
+Several iterative algorithms exist to generate ascending $k$-compositions.
+The best known and most widely cited of these is
+Hindenburg's~\cite[\pageNumber{106}]{dickson-history}%
+\cite[\pageNumber{21}]{knuth-history} eighteenth century algorithm.
+Hindenburg's algorithm generates ascending $k$-compositions in
+lexicographic order (as do all other published ascending $k$-composition
+generators) and is regarded as the canonical method to generate partitions
+into a fixed number of parts. Using Hindenburg's algorithm, the successor
+of a given ascending $k$-composition $\sequence{a}{k}$ is found by
+scanning from right-to-left, stopping at the rightmost $a_t$ such that
+$a_k - a_t \geq 2$. We then replace $a_j$ by $a_j + 1$ for $t \leq j <
+k$ and replace $a_k$ by the remainder, ensuring that $\longsum{a}{k}
+= n$. See Knuth~\cite[\pageNumber{2}]{knuth-generating-all-partitions},
+Andrews~\cite[\pageNumber{232}]{andrews-theory} or 
+\threeAuthor{Reingold}{Nievergelt}
+{Deo}~\cite[\pageNumber{191}]{reingold-combinatorial} for a
+description of this algorithm and
+Knuth~\cite[\pageNumber{14--15}]{knuth-generating-all-partitions}
+for an analysis of the algorithm implemented in the sequence
+representation. The algorithm due to 
+\threeAuthor{Narayana}{Mathsen}{Sarangi}~\cite{narayana-algorithm}
+generates ascending
+$k$-compositions, and using Stockmal's
+algorithm~\cite{stockmal-generation-constraints}
+we can stipulate an upper bound on part values.
+
+There has been some recent interest in generating compositions in
+parallel. \twoAuthor{Akl}{\Stojmenovic}~\cite{akl-parallel}
+provide a range of algorithms to generate both descending compositions and
+unrestricted compositions in parallel.  
+ \twoAuthor{Akl}{\Stojmenovic}\ modify the generation algorithms
+discussed above to operate in a parallel context, and devise
+efficiency measures suitable for parallel generation.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% Begin Algorithms table.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\lexabbrv}{\ensuremath{\blacktriangle}}
+\newcommand{\revlexabbrv}{\ensuremath{\blacktriangledown}}
+\newcommand{\grayabbrv}{\ensuremath{\bigstar}}
+
+\newcommand{\iterabbrv}{\ensuremath{\!\circlearrowright\!}}
+\newcommand{\recabbrv}{\ensuremath{\!\looparrowright\!}}
+
+\newcommand{\seqabbrv}{\ensuremath{+}}
+\newcommand{\multabbrv}{\ensuremath{\times}}
+\newcommand{\partabbrv}{\ensuremath{\ominus}}
+
+\newcommand{\catabbrv}{\ensuremath{\dagger}}
+\newcommand{\truncated}{\ensuremath{\dots}}
+\newcolumntype{\authorcol}[0]{L@{\thinspace}}
+
+
+\begin{sidewaystable}
+\begin{center}
+\begin{small}
+\begin{tabularx}{\textwidth}
+{|l|%
+\authorcol%
+l@{\thinspace}c@{\thinspace}c@{\thinspace}c@{\thinspace}c@{\thinspace } %
+|%
+\authorcol%
+l@{\thinspace}c@{\thinspace}c@{\thinspace}c@{\thinspace}c@{\thinspace}%
+|%
+\authorcol%
+l@{\thinspace}c@{\thinspace}c@{\thinspace}c@{\thinspace}c@{\thinspace}%
+|%
+} % End table specifier
+
+\multicolumn{7}{c}{\textsc{Unrestricted Compositions}} & 
+\multicolumn{6}{c}{\textsc{Descending Compositions}} &
+\multicolumn{6}{c}{\textsc{Ascending Compositions}} \tabularnewline
+\toprule
+
+\multirow{18}*{\rotatebox{90}{\textsc{Arbitrary $k$}}}
+
+& \Narayana\ &\cite[\exerciseNumber{15}]{knuth-history}
+& 
+\revlexabbrv & \iterabbrv& \seqabbrv & \catabbrv
+
+& Andrews &\cite[\pageNumber{230}]{andrews-theory} & 
+\revlexabbrv & \iterabbrv& \seqabbrv & & 
+
+de Moivre & \cite[\pageNumber{20}]{knuth-history} & 
+\lexabbrv & \recabbrv & & \tabularnewline 
+
+& Knuth & \cite[\exerciseNumber{12}]{knuth-generating-all-n-tuples}&
+\grayabbrv & \iterabbrv & \seqabbrv & \catabbrv &
+
+Boscovich  & \cite[\pageNumber{21}]{knuth-history} & 
+\lexabbrv & \iterabbrv & & & &&&&& \tabularnewline
+
+&&&&&&& Fenner\truncated &\cite{fenner-binary} & 
+\lexabbrv & \iterabbrv & \multabbrv &\catabbrv &&&&&& \tabularnewline
+
+&&&&&&& Fenner\truncated &\cite{fenner-binary} & 
+\revlexabbrv & \iterabbrv &\multabbrv &\catabbrv &&&&&&\tabularnewline
+
+&&&&&&& Klimko&\cite{klimko-algorithm} & 
+\lexabbrv &\iterabbrv &\partabbrv & \catabbrv&&&&&&  \tabularnewline
+
+&&&&&&& Knuth&\cite[\pageNumber{147}]{knuth-stanford} &
+\lexabbrv & \iterabbrv& \seqabbrv & &&&&&& \tabularnewline
+
+&&&&&&& Knuth&\cite[\pageNumber{2}]{knuth-generating-all-partitions} &
+\revlexabbrv & \iterabbrv& \seqabbrv &\catabbrv &&&&&& \tabularnewline
+
+&&&&&&& Kreher\truncated &\cite[\pageNumber{68}]{kreher-combinatorial} &
+\lexabbrv& \recabbrv& \seqabbrv &  &&&&&& \tabularnewline 
+
+&&&&&&& McKay&\cite{mckay-partitions} & 
+\revlexabbrv& \iterabbrv &\seqabbrv& &&&&&& \tabularnewline
+
+&&&&&&& Nijenhuis\truncated
+&\cite[\chapterNumber{9}]{nijenhuis-combinatorial} &
+\revlexabbrv &\iterabbrv& \multabbrv &\catabbrv &&&&&& \tabularnewline
+
+&&&&&&& Page\truncated &\cite[\sectionNumber{5.5}]{page-introduction} & 
+\revlexabbrv &\recabbrv &\seqabbrv & &&&&&& \tabularnewline 
+
+&&&&&&& Page\truncated&\cite[\sectionNumber{5.5}]{page-introduction}  &
+\revlexabbrv& \iterabbrv& \seqabbrv &&& &&&& \tabularnewline 
+
+&&&&&&& Reingold\truncated
+&\cite[\pageNumber{193}]{reingold-combinatorial}& 
+\lexabbrv& \iterabbrv& \multabbrv& \catabbrv &&&&&& \tabularnewline 
+
+&&&&&&& Ruskey
+&\cite[\sectionNumber{4.8}]{ruskey-combinatorial}& 
+\lexabbrv& \recabbrv& \seqabbrv& \catabbrv &&&&&& \tabularnewline 
+
+&&&&&&& Savage &\cite{savage-gray} &  
+\grayabbrv &\recabbrv & & &&&&&&\tabularnewline 
+
+&&&&&&& Skiena&\cite[\pageNumber{51}]{skiena-implementing} &  
+\revlexabbrv &\recabbrv &\seqabbrv & &&&&&&\tabularnewline 
+
+&&&&&&& Stanton\truncated&\cite[\pageNumber{13}]{stanton-constructive} &
+ 
+\revlexabbrv & \iterabbrv &\multabbrv &\catabbrv &&&&&& \tabularnewline
+
+&&&&&&& Stockmal&\cite{stockmal-generation} &  
+\lexabbrv& \iterabbrv& \partabbrv & &&&&&& \tabularnewline
+
+&&&&&&& Wells&\cite[\pageNumber{151}]{wells-elements} & 
+\revlexabbrv &\recabbrv &\seqabbrv & &&&&&&\tabularnewline
+
+&&&&&&& Zoghbi\truncated &\cite{zoghbi-fast} &
+\lexabbrv& \iterabbrv &\seqabbrv &\catabbrv & &&&&& \tabularnewline
+
+&&&&&&& Zoghbi\truncated&\cite{zoghbi-fast}   & 
+\revlexabbrv &\iterabbrv& \seqabbrv& \catabbrv &&&&&& \tabularnewline
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\midrule
+\multirow{5}*{\rotatebox{90}{\textsc{Fixed $k$}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+&Hellerman\truncated&\cite{hellerman-composition} &  
+\lexabbrv &\iterabbrv &\seqabbrv & 
+
+& Gupta\truncated & \cite{gupta-ranking-B} &
+\lexabbrv& \iterabbrv &\multabbrv & 
+
+& Boyer&\cite{boyer-simple} &
+\lexabbrv& \recabbrv &\seqabbrv &\catabbrv \tabularnewline
+
+&Wells&\cite[\pageNumber{145}]{wells-elements} & 
+\lexabbrv& \iterabbrv& \seqabbrv & 
+
+& Riha\truncated&\cite{riha-efficient} & 
+\revlexabbrv &\iterabbrv &\seqabbrv& 
+
+&Hindenburg&
+\cite[\pageNumber{3}]{knuth-generating-all-partitions} 
+& \lexabbrv &\iterabbrv& \seqabbrv& \catabbrv  \tabularnewline
+
+&Page$\truncated$& \cite[\sectionNumber{5.4}]{page-introduction}
+& \revlexabbrv& \recabbrv &\seqabbrv& 
+&Tomasi&\cite{tomasi-two}& 
+\lexabbrv& \recabbrv &\seqabbrv& 
+
+& Lehmer&\cite[\pageNumber{26}]{lehmer-machine}  &
+\lexabbrv &\iterabbrv& \seqabbrv & \tabularnewline
+
+&Ehrlich &\cite{ehrlich-four} &\grayabbrv  & \iterabbrv & & \catabbrv
+& & & & &  &
+&Narayana$\truncated$&\cite{narayana-algorithm} &
+\lexabbrv& \iterabbrv &\seqabbrv& \tabularnewline 
+
+&&&&&&&&&&&&&
+Stockmal&\cite{stockmal-generation-constraints} &
+\lexabbrv& \iterabbrv& \seqabbrv &\tabularnewline 
+
+\bottomrule
+\end{tabularx}
+\end{small}
+\renewcommand{\thisCaptionSummary}[0]{Comparison of algorithms to generate
+unrestricted, descending and ascending compositions in lexicographic and
+reverse lexicographic order.}
+\caption[\thisCaptionSummary] {\thisCaptionSummary\ The number of parts is
+either arbitrary or fixed. The symbols are defined as follows: \lexabbrv\
+lexicographic order, \revlexabbrv\ reverse lexicographic order, 
+\grayabbrv\ Gray code order; \iterabbrv\ iterative,
+\recabbrv\ recursive; \seqabbrv\ sequence representation, \multabbrv\
+multiplicity representation, \partabbrv\ part count representation.
+\catabbrv\ indicates that a particular algorithm is constant amortised
+time and $\truncated$ indicates that the author list is incomplete.
+\label{tab-lexicographic-algorithms}}
+\end{center}
+\end{sidewaystable}
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% End Algorithms table.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+In summary, many algorithms exist to generate a variety of classes of
+composition in both lexicographic and reverse lexicographic order. All
+known algorithms to generate  unrestricted compositions, descending
+compositions and ascending compositions are given in
+Table~\ref{tab-lexicographic-algorithms}. Algorithms are classified
+according to whether they generate compositions into a either a fixed
+or arbitrary number of parts. Each algorithm is associated
+with the relevant information: the representation used; whether
+the algorithm is iterative or recursive; the order in which compositions
+are generated; and whether the algorithm has been proved to generate
+compositions in constant amortised time. Some clear patterns emerge from
+this table, which we shall discuss in the conclusion of this chapter.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Restricted Generators}
+\label{sec-litrev-generating-compositions-restricted-generators}
+In this subsection we are concerned with \emph{restricted} generation
+algorithms: algorithms that efficiently generate some well-specified
+subset of the six classes of composition identified in 
+\tableRef{tab-lexicographic-algorithms}, i.e., the unrestricted,
+ascending and descending compositions and $k$-compositions. 
+All of the algorithms discussed in the previous section are said to be
+\scarequote{unrestricted} in that they generate complete sets of
+compositions when suitably invoked. Some of these algorithms allow us
+to stipulate some further restrictions on the parts, and we shall discuss
+these algorithms again where necessary. 
+
+We consider here only restrictions that are not trivial to impose. 
+If, for example, we are generating descending compositions in
+reverse lexicographic order, we can easily restrict the value of 
+the largest part. We can, for instance, ensure that the largest part 
+is no greater than $m$ by first computing the lexicographically largest
+ descending composition  $\sequence{d}{k}$ of $n$ such that $d_1 = m$ 
+and iteratively apply the succession rule discussed on 
+\pageRef{page-reverse-lexicographic-descending-composition-succession-rule}.
+Similarly, when we are dealing with ascending compositions, it is trivial
+to restrict the value of the \emph{smallest} part in the corresponding
+partitions. It is also usually quite simple to modify algorithms to ensure
+that only compositions with a maximum number of parts are visited. 
+
+We shall discuss restricted composition generation under two 
+headings: \scarequote{local} and \scarequote{global} restrictions. Local
+restrictions are defined as specifying restrictions on individual parts,
+for example each part is at least $m$, or each part is odd, or each part
+is an element of some pre-specified set. Global restrictions, on the other
+hand, restrict the \emph{entire} composition, and may require complex
+interrelationships between parts. An example of a global restriction is
+the requirement that all parts be distinct: this is not a local
+restriction because the restriction is only defined in terms of the other
+parts. 
+
+\subsubsection{Local Restrictions}
+An algorithm enforces a local restriction on generated compositions if
+we can specify some bounds or congruence conditions on each part. Several
+algorithms exist to enforce magnitude restrictions on
+\scarequote{unrestricted} compositions.
+\Narayana's algorithm~\cite[\exerciseNumber{15}]{knuth-history} allows us
+to generate compositions where all parts are no greater than some
+specified value. Ehrlich~\cite{ehrlich-four,ehrlich-loopless} provides an
+algorithm to generate all $k$-compositions lower-bounded by a
+sequence of values $\sequence{l}{k}$: for all $k$-compositions
+$\sequence{a}{k}$ visited by Ehrlich's algorithm, we will have $l_1 \leq
+a_1, \dots, l_k \leq a_k$. An algorithm given by
+Wells~\cite[\pageNumber{145}]{wells-elements} allows us to generate
+$k$-compositions with a stipulated upper and lower bound on part
+values.
+
+Algorithms due to \twoAuthor{Riha}{James}~\cite{riha-efficient}
+allow us to generate descending $k$-compositions with a flexible set of
+restrictions. The first
+algorithm is a method to generate descending $k$-compositions with an
+upper and lower bound on part values (as well as specifying a minimum
+interpart distance --- we discuss this algorithm further under the 
+heading of global restrictions later in this subsection). The second
+algorithm developed by  \twoAuthor{Riha}{James} generates descending
+$k$-compositions where the parts must belong to
+some extensionally defined set. The algorithm also allows us to restrict
+the number of times a particular value appears in compositions. A slightly
+different version of this problem has been studied by 
+\twoAuthor{Horowitz}{Sahni}~\cite{horowitz-computing}, and was
+subsequently expanded on by Rubin~\cite{rubin-partition}. In this problem
+we are given a sequence $\sequence{s}{r}$ of values and we must generate
+all combinations of values from this sequence that sum to $n$. More
+precisely, the algorithms generate all sequences
+$\sequence{b}{r}$, where each $b_j \in \zeroAndOne$, such that $b_1s_1
++\dots + b_r s_r = n$. Horowitz and Sahni propose a number of solutions
+based on backtracking search and examine applications to the knapsack
+problem.  Rubin~\cite{rubin-partition} criticises some of the
+heuristics  adopted by \twoAuthor{Horowitz}{Sahni}, and provides a
+number of alternatives which are evaluated empirically.
+
+The algorithms of \twoAuthor{Riha}{James}~\cite{riha-efficient},
+\twoAuthor{Horowitz}{Sahni}~\cite{horowitz-computing} and
+Rubin~\cite{rubin-partition} are very
+general but do not generate compositions in constant amortised time. More
+efficient approaches exist for some specialised local restrictions.  Binary
+descending compositions (i.e., where all parts are powers of 2) can be
+generated 
+looplessly~\cite[\exerciseNumber{64}]{knuth-generating-all-partitions}
+using a Gray code sequence~\cite{colthurst-gray} in which each step
+replaces a part of size $2^j + 2^j$ by one of size $2^{j + 1}$, or
+vice-versa. Bhatt provides a method to generate
+descending compositions in which all parts are $2^j-1$ (e.g.\ $7311$ has
+the required form), and demonstrates the
+applications of such partitions to cryptographic
+problems~\cite{bhatt-interesting}.
+Boscovich~\cite[\exerciseNumber{30}]{knuth-history} described
+an algorithm  to generate descending compositions where all parts
+are $1$, $7$ or $10$. \threeAuthor{Rasmussen}{Savage}
+{West}~\cite{rasmussen-gray}
+developed a Gray code construction over descending compositions satisfying
+certain congruence conditions which can be implemented to generate, for
+example, descending compositions into strictly odd parts. Ruskey also
+provides an algorithm to generate descending compositions into odd
+parts~\cite{ruskey-cos}.
+
+
+\subsubsection{Global Restrictions}
+Local restrictions allow us to specify restrictions on \emph{individual}
+parts of compositions, but we can also specify restrictions that apply to 
+\emph{all} parts. Global restrictions specify some required relationship
+between all parts in compositions, and there are many possible
+restrictions of this type. As an example, \twoAuthor{Coleman}{Taylor}'s
+algorithm~\cite{coleman-circular} generates
+$k$-compositions that are equivalence classes under cyclic rotation, which
+they refer to as \scarequote{circular} compositions. The circular
+$3$-compositions of $8$ are 
+\begin{equation}\label{eqn-circular-compositions}
+116,125,134,143,152,224,233.
+\end{equation}
+The subset of the $3$-compositions of $8$ in this example are not specified
+in any way by the magnitude of the individual parts. They are restricted,
+rather, by a required relationship between parts. Each composition in this
+example is an equivalence class under circular rotation; thus, only the
+composition $116$, and not $611$ or $161$, appears in
+\equationRef{eqn-circular-compositions} as they are all equivalent under
+circular rotation.
+
+Several varieties of global restriction relating to graphs have been
+studied. A descending composition $\sequence{d}{k}$ is
+said to be graphical if it is the degree sequence of some simple
+graph (i.e., a graph that can be drawn without multiple edges or
+loops). As the sum of the degrees of the vertices in an undirected graph is
+equal to twice the number of edges, a necessary condition for a
+composition of $n$ to be graphical is that $n$ is
+even~\cite{nolan-graphical}. For example, the composition $433222$ is
+graphical, as it is the degree sequence of the graph
+\begin{equation}\label{eqn-undirected-graph}
+\begin{array}{c}
+\mbox{\inputGraphicsFile{undirected-graph-degrees.tex}}
+\end{array}
+\end{equation}
+in which each node is labelled with its degree. The problem of generating
+all the
+graphical partitions, or more
+precisely, the graphical descending compositions, has been studied. 
+\twoAuthor{Barnes}{Savage}~\cite{barnes-efficient} give a
+constant amortised time algorithm to generate all graphical partitions.
+Nolan \etal~\cite{nolan-graphical} provide an algorithm to generate all
+graphical basis partitions, which are
+the graphical partitions that are also basic. (Each basis partition
+is uniquely identified by a given rank vector, a
+quantity relating to the conjugate of a given partition and its Durfee
+square --- see \threeAuthor{Nolan}{Savage}{Wilf}~\cite{nolan-basis} for
+information on these partitions and the aforementioned concepts.) 
+Ruskey \etal~\cite{ruskey-alley} present an algorithm to generate all
+possible degree sequences of length $n$ and \twoAuthor{James}
+{Riha}~\cite{james-algorithm} provide an algorithm to generate all of the
+graphs which correspond to a given graphical partition (for example,
+\equationRef{eqn-undirected-graph} is not the only graph corresponding to
+the degree sequence $433222$).
+
+Another class of global restriction related to graphs has been
+studied. A round-robin tournament can be seen as a
+complete directed graph~\cite{ruskey-alley}. A sequence $\sequence{a}{k}$
+is a score vector of a round-robin tournament if $a_1 \leq \dots \leq
+a_k$,  $\longsum{a}{j} \geq \binom{j}{2}$ for $1 \leq j < k$ and
+$\longsum{a}{k} = \binom{k}{2}$ (note that in this instance, the
+restriction has been defined on ascending compositions). 
+\threeAuthor{Narayana}{Mathsen}
+{Sarangi}~\cite{narayana-algorithm}
+provide an algorithm to generate all score vectors. Ruskey
+\etal~\cite{ruskey-alley} provide two simple recursive algorithms to
+generate round-robin tournament score vectors, both of which have
+empirically observed constant amortised time performance.
+Round-robin tournament score vectors may also be computed as a special case
+of an algorithm that computes all descending compositions 
+majorised by a given descending composition and which majorise
+another~\cite[\exerciseNumber{56}]{knuth-generating-all-partitions}. (A
+descending composition $\sequence{d}{k}$ majorises the descending
+composition $\sequence{e}{l}$ if $\longsum{d}{j} \geq \longsum{e}{j}$ for
+all $j \geq
+0$~\cite[\exerciseNumber{54}]{knuth-generating-all-partitions}. A related
+concept is the lattice of
+integer partitions~\cite{brylawski-lattice,latapy-lattice}.) 
+
+A number of techniques have been developed to generate ascending and
+descending compositions into distinct parts (that is, where all parts in
+the compositions are different). Boyer~\cite{boyer-simple} demonstrates 
+the simple modifications required to his ascending $k$-composition
+generator to ensure that all parts are distinct. Furthermore, these
+modifications preserve the constant amortised time property of Boyer's
+algorithm. \threeAuthor{Rasmussen}{Savage}{West}'s Gray code
+construction~\cite{rasmussen-gray} can be implemented to generate
+descending compositions with distinct parts. Using
+\twoAuthor{Riha}{James}'s algorithm~\cite{riha-efficient} to generate
+descending $k$-compositions into prescribed parts, we can generate
+descending
+$k$-compositions into distinct prescribed parts, by limiting the number of
+occurrences of each part to $1$. Similarly, we can use 
+\twoAuthor{Horowitz}{Sahni}'s~\cite{horowitz-computing} or
+Rubin's~\cite{rubin-partition}
+algorithms to generate compositions into distinct parts by suitably
+invoking the algorithms. Ruskey also provides a non constant
+amortised time algorithm to generate descending compositions into
+distinct odd parts~\cite{ruskey-cos}.
+
+\twoAuthor{Riha}{James}'s algorithm~\cite{riha-efficient} to generate
+bounded descending $k$-compositions can also be used to generate descending
+$k$-compositions into distinct parts. More generally, it allows us to
+specify a minimum interpart distance $\delta$ such that for
+each descending $k$-composition $\sequence{d}{k}$ visited we will have 
+$d_{j} - \delta \geq d_{j + 1}$ for $1\leq j < k$. Thus, by setting
+$\delta = 1$ we obtain descending $k$-compositions such that $d_1 > \dots
+> d_k$. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Miscellaneous Algorithms}
+\label{sec-litrev-generating-compositions-miscellaneous-algorithms}
+In this subsection we review some algorithms of more tangential
+interest to this dissertation. Some of the algorithms mentioned are not
+true generation algorithms and some are generation algorithms but not for
+compositions of integers. We first consider ranking/unranking and random
+selection algorithms (see
+\sectionRef{sec-litrev-combinatorial-generation-auxiliary-problems}) for
+various classes of composition. We then summarise some algorithms for
+objects closely related to partitions and compositions, and finish by
+briefly reviewing the literature on weak $k$-compositions (i.e.\
+compositions into nonnegative parts).
+
+Many ranking and unranking algorithms exist for varieties of composition.
+In the case of the unrestricted compositions and $k$-compositions the
+problem
+is easily solved because convenient enumeration formulas exist, and is an
+easy application of more
+general techniques~\cite[\chapterNumber{13}]{nijenhuis-combinatorial}. (See
+Lehmer~\cite[\sectionNumber{1.7}]{lehmer-machine},
+Wells~\cite[\pageNumber{147}]{wells-elements} or
+\twoAuthor{Page}{Wilson}~\cite[\sectionNumber{5.4}]{page-introduction}
+for an
+unranking algorithm for compositions based on the binary-difference
+representation.) Ranking and unranking algorithms are also known for
+descending compositions. McKay developed algorithms to
+rank~\cite{mckay-map} and unrank~\cite{mckay-partition} descending
+compositions. White generalised McKay's work to give an algorithm to
+unrank descending compositions with a lower bound
+on part values~\cite{white-restricted}. Several texts provide methods to
+rank and unrank descending compositions: see
+Wells~\cite[\pageNumber{151}]{wells-elements},
+\twoAuthor{Stanton}{White}~\cite[\pageNumber{14}]{stanton-constructive}
+and 
+\twoAuthor{Kreher}{Stinson}~\cite[\pageNumber{77--78}]
+{kreher-combinatorial}.
+
+Random selection algorithms for unrestricted compositions are also easily
+obtained from general techniques~\cite{nijenhuis-method} because of the
+existence of simple enumeration formulas. \twoAuthor{Nijenhuis}{Wilf}'s 
+algorithm~\cite[\chapterNumber{10}]{nijenhuis-combinatorial}
+for the random selection of partitions remains the canonical method ---
+see \threeAuthor{Reingold}{Nievergelt}
+{Deo}~\cite[\pageNumber{193--196}]{reingold-combinatorial},
+Skiena~\cite[\pageNumber{58}]{skiena-implementing} or
+Knuth~\cite[\exerciseNumber{47}]{knuth-generating-all-partitions} for
+implementations of the algorithm.
+
+
+\twoAuthor{Nijenhuis}{Wilf}~\cite[\chapterNumber{14}]
+{nijenhuis-combinatorial}
+provide algorithms to randomly select and generate Young
+Tableaux; \twoAuthor{Bratley}{McKay}~\cite{bratley-multi} present an
+algorithm to generate multi-dimensional
+partitions~\cite[\chapterNumber{11}]{andrews-theory}. 
+ Knuth provides an algorithm to generate partition graphs
+in the \emph{Stanford
+Graphbase}~\cite[\pageNumber{145--149}]{knuth-stanford}. A
+partition graph (not to be confused with graphical partitions, see
+\sectionRef{sec-litrev-generating-compositions-restricted-generators}) is a
+graph of a \emph{set} of
+partitions, where each partition is a node in the graph. Two
+nodes in this graph are adjacent if one can be obtained by combining two
+parts in the other (each arc in the graph is of length $1$). For example,
+the partition graph of $5$ is
+\begin{equation}\label{eqn-partition-graph}
+\begin{array}{c}
+\mbox{\inputGraphicsFile{partition-graph.tex}}
+\end{array}.
+\end{equation}
+We can see in \equationRef{eqn-partition-graph} that $113$ and $122$ are
+both adjacent to $23$, as we can obtain $23$ by either adding together two
+$1$s
+in $113$ or adding a $1$ and a $2$ in $122$. For further information see
+Knuth~\cite[\pageNumber{35,145}]{knuth-stanford}.
+
+While weak $k$-compositions are not of direct relevance to this
+dissertation,
+we can quickly summarise the available algorithms in the interest of
+completeness. \twoAuthor{Nijenhuis}{Wilf} provide algorithms to
+efficiently generate~\cite[\chapterNumber{5}]{nijenhuis-combinatorial}
+and randomly select~\cite[\chapterNumber{6}]{nijenhuis-combinatorial}
+weak $k$-compositions. Skiena~\cite[\pageNumber{61}]{skiena-implementing}
+and Knuth~\cite[\exerciseNumber{3}]{knuth-generating-all-combinations}
+also provide algorithms to generate weak $k$-compositions.
+Klingsberg~\cite{klingsberg-gray} (see also
+Wilf~\cite{wilf-combinatorial}) developed a Gray code for weak
+$k$-compositions, which  Walsh~\cite{walsh-loopfree} has extended to weak
+$k$-compositions with bounds on the part
+values (see also
+Knuth~\cite[\exerciseNumber{59--62}]{knuth-generating-all-combinations}).
+\threeAuthor{Bitner}{Ehrlich}{Reingold}~\cite{bitner-efficient}
+consider
+the generation of weak $k$-compositions as an application of their
+algorithm to generate binary $n$-tuples with exactly $k$ $1$-bits in the
+binary reflected Gray code order.
+Knuth~\cite[\pageNumber{127--128}]{knuth-stanford} provides an
+algorithm to generate all weak $k$-compositions of $n$ where all parts are
+square, i.e., all solutions of $\longsum{a^2}{k} = n$ where each $a_j$ is
+nonnegative. This problem occurs in the context of constructing a graph
+based on the moves of generalised chess pieces on a generalised 
+chessboard~\cite[\pageNumber{122}]{knuth-stanford}.
+
+\section{Summary}
+\label{sec-litrev-summary}
+There are a number of trends we should note from the literature that are
+important to contextualise the remainder of this dissertation which we
+shall attempt to illustrate here. The first trend of note is that
+almost all known \scarequote{partition} generation algorithms generate
+\emph{descending compositions}. As we noted in
+\sectionRef{sec-litrev-compositions-and-partitions-encoding-partitions},
+descending composition are only one possible \emph{encoding} for
+partitions. Although ascending compositions are an equally valid
+encoding, the possibility has not been considered because of the tendency
+in the literature to \emph{literally} define partitions as descending
+compositions, as we saw in
+\sectionRef{sec-litrev-compositions-and-partitions-partitions}. Thus, we
+can see that although there is a large number of different
+\scarequote{partition} generation algorithms, by sharing the common
+property of generating descending compositions, an equally large space of
+possible algorithm designs has been largely uninvestigated, as illustrated
+in \tableRef{tab-lexicographic-algorithms}. In 
+chapters~\ref{cha-girc} and~\ref{cha-gap} we perform the first
+systematic investigation of algorithms drawn from this design space.
+
+The second trend from the literature we would like to call attention to
+here is the lack of a unified approach to specifying and generating
+restricted partitions. Ad hoc techniques exist to generate partitions with
+both local and global restrictions. (Recall that a \scarequote{local}
+restriction is defined as a restriction placed on individual parts,
+whereas \scarequote{global} restrictions are enforced on all parts.) With
+the exception of \twoAuthor{Riha}{James}'
+algorithms~\cite{riha-efficient} which
+are not constant amortised time, there has been no attempt made to
+generate a class of restricted partition. In the next chapter we begin the
+task of redressing this shortcoming in the literature by introducing a
+coherent framework within which we can express a wide variety of global
+restrictions.
+
+\iffullcompile\else
+    \bibliographystyle{alpha}
+    \bibliography{../thesis}
+    \end{document}
+\fi
