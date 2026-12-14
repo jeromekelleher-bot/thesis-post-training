@@ -1,0 +1,58 @@
+{
+  "formal_revision": "2b9e81af8fa9aff1a7f7efe1e9d1be7f8c9ee23d",
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "split": "counting-development",
+  "statement_review": "awaiting author decision",
+  "human_active_minutes": null,
+  "files": {
+    "lean/Thesis/IRC/Basic.lean": "a5e9fa1a06eb5bab88c37c6bb28baa30ea500af66481c04ab4a771458a1b3040",
+    "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
+    "lean/Thesis/IRC/Enumeration.lean": "fdd401e7e70bdbcf4cf4a5970dc6ba68dc66b124323e5909bd928b642e3e813f",
+    "lean/Thesis/IRC/Counting.lean": "ffdd05507c18a122a2dd4392529dbbcf228362dde8c05c12369886c72a392251",
+    "lean/Thesis/Algorithms/RecGen.lean": "ff10f28de630fb0963ea09711182679e46d870def9e7d3f8365452c179cb4edb",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "thesis/irc/irc.tex": "cd877b8138146bafc8d8c11ba60479b81130548b9e2f60ecd0043fcff78cfd9b",
+    "thesis/girc/girc.tex": "94dd67696b643185586fc3dfdce5a77e5622d02e56a50e668dd9a9c14c3de85b"
+  },
+  "targets": {
+    "the-sirc-bijection": {
+      "file": "Thesis/IRC/Bijection.lean",
+      "namespace": "Thesis.IRC",
+      "declarations": [
+        "fundamental_bijection",
+        "fundamental_image"
+      ],
+      "reading": "Under x+σ(x)≤n, prefixing x gives a bijection onto precisely the compositions headed by x."
+    },
+    "the-nirc": {
+      "file": "Thesis/IRC/Counting.lean",
+      "namespace": "Thesis.IRC",
+      "declarations": [
+        "C_two_term",
+        "C_diagonal",
+        "C_above",
+        "counter_eq_C"
+      ],
+      "reading": "Split positive m<n by first part. C(n,n)=1 for positive n and C(n,m)=0 above the diagonal."
+    },
+    "the-nirc-sum": {
+      "file": "Thesis/IRC/Counting.lean",
+      "namespace": "Thesis.IRC",
+      "declarations": [
+        "C_sum"
+      ],
+      "reading": "For positive m≤n, count the singleton plus all suffixes for x≥m with x+σ(x)≤n."
+    },
+    "the-rec-gen-correctness": {
+      "file": "Thesis/Algorithms/RecGen.lean",
+      "namespace": "Thesis.RecGen",
+      "declarations": [
+        "run_correct",
+        "correct"
+      ],
+      "reading": "For positive m≤n and σ positive and nondecreasing on positive inputs, RecGen terminates within n cells and visits every admissible composition once in lexicographic order."
+    }
+  }
+}

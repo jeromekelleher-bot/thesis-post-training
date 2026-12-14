@@ -37,3 +37,20 @@ reclassifies each compiler result. The three original prompts retain their origi
 The historical source ZIP contains the pinned Lean inputs for offline replay when Git no
 longer retains the original commit. Whole-file hashes authenticate the archive. Current
 definition-review hashes cover named declaration bodies and target signatures.
+
+## Counting and RecGen records
+
+`counting/tasks.jsonl` contains nine completions for four source claims. Each completion
+includes its leading whitespace. Append the separator ` :=` and then the completion to
+the stored declaration header in its exact prefix. All derivatives share the
+`counting-development` split. Review decisions and definition hashes are in
+`inventory/counting.json`. Run `python3 tools/replay_counting.py --export` to regenerate
+the records, or omit the flag to check their contents and transitive axioms in fresh
+Lean processes.
+
+`counting/evidence/authoring.jsonl` stores each provider's submitted prompt, proposed module,
+duration, token usage and reported price. `compiler.jsonl` records the compiler input as a
+character splice against the preceding submission for that module, both hashes, timestamp,
+elapsed seconds, exit code and diagnostics. Replay checks the first snapshot against the
+model proposal, the final snapshot against the source file, and each portable rejection
+against Lean. A missing compiled import is recorded as an environment observation.

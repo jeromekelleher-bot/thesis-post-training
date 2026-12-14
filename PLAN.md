@@ -15,8 +15,8 @@ made, using a domain the author knows well**. New results are not the aim. Decis
   "lessons learned" as a first-class output. Defer HF packaging and licensing.
 
 The thesis suits this well. Chapters 3–5 (`irc/irc.tex`, `girc/girc.tex`, `gap/gap.tex`)
-contain 97 items across the following environments: 19 definitions, 22 theorems, 12 lemmas, 7 corollaries,
-13 line-frequency lemmas, 12 read/write-count theorems and 12 algorithms. The mathematics uses finite
+contain 98 items across the following environments: 19 definitions, 22 theorems, 12 lemmas, 7 corollaries,
+14 line-frequency lemmas (one combines two lines), 12 read/write-count theorems and 12 algorithms. The mathematics uses finite
 combinatorics, induction and floors. The proof effort for program invariants and exact costs is still unknown. The author can also
 judge whether a formalization is faithful, which is the hardest step in autoformalization
 pipelines. Chapters 1, 2 and 6 (`intro`, `litrev`, `cfw`) and the empirical timing tables are out of
@@ -56,19 +56,19 @@ Keep a single thesis Lake package. Match the Lean and Mathlib versions when impo
 
 | Resource | Application to the thesis |
 |---|---|
-| TeX outliner | Run the pinned tool on each chapter file explicitly. The top-level scan missed chapters 3–5. Separate scans found 72 items. Extend extraction for the 13 `lineFrequencyLemma`, 6 `totalReadsTheorem` and 6 `totalWritesTheorem` environments, expanding their generated labels from `thesis/definitions.tex`. Use the resulting 97 environments as a coverage check and add table rows or claims in prose separately. [Outliner](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1c/scripts/tex_outline.py) |
+| TeX outliner | Run the pinned tool on each chapter file explicitly. The top-level scan missed chapters 3–5. Separate scans found 72 items. Extend extraction for the 13 `lineFrequencyLemma`, one `twoLineFrequencyLemma`, 6 `totalReadsTheorem` and 6 `totalWritesTheorem` environments, expanding their generated labels from `thesis/definitions.tex`. Use the resulting 98 environments as a coverage check and add table rows or claims in prose separately. [Outliner](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1c/scripts/tex_outline.py) |
 | Part multiplicities | Specialize `Nat.Partition.partCountSum_eq_sum_card_partition` at part size 1 and reindex to obtain the total number of ones, ∑_{j<n} p(j). Transport it across the ascending-composition equivalence. Record this as a library specialization. [Lean theorem](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1c/PaperLib/Combinatorics/Partition/PartMultiplicity.lean#L400) |
 | Rogers–Ramanujan | Bridge ascending lists with σ(x) = x+2 to `Nat.Partition.IsGapTwo` via `isGapTwo_iff_sort_getElem` on descending sorted parts. For the second row, also transport the minimum-part bound of 2. Then apply `card_rogersRamanujan_first` and `card_rogersRamanujan_second`. The declarations were inspected in source. Build the bridge and audit its dependencies before marking either row proved. [Lean module](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1c/PaperLib/NumberTheory/QSeries/RogersRamanujanPartitions.lean) |
 | Metadata and audits | Adapt the source-to-declaration annotations and the compiled declaration comparison to preserve reviewed statements. Audit transitive axioms per exported theorem. PaperLib's default audit accepts tagged axiom-backed megatheorems, so apply the thesis allowlist under Verification. [Annotations](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1c/annotations/PaperLib/Combinatorics/Partition/PartMultiplicity.jsonl) · [KernelCheck](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1c/scripts/KernelCheck.lean) · [Axiom audit](https://github.com/google-deepmind/formal-papers/blob/6fbdced1be1c/scripts/Axioms.lean) |
 
 ## Inventory of formal content
 
-`inventory/results.json` links a stable source ID to the thesis revision, chapter, file and line span,
-label where present, item kind, informal statement or listing, tier and Lean declaration(s).
-Store candidate references separately from reviewed proof dependencies. Track the approved revision
-of statements and definitions, reviewer decision, review minutes, proof origin (thesis argument,
-library specialization or new argument), evidence and status. Generate the blueprint, errata view
-and dataset source mappings from this inventory.
+`inventory/chapters.json` indexes all 98 statement environments and 24 additional source targets.
+It records source spans, tiers, candidate references and links to existing Lean declarations.
+Each batch ledger pins its reviewed or proposed reading, source revision and definition hashes.
+The pilot uses `inventory/results.json` and the counting batch uses `inventory/counting.json`.
+Keep the review decision and active review time with the batch. The blueprint, errata view
+and dataset mappings can use the chapter index's stable source IDs.
 
 | Group | Thesis items (labels) | Tier |
 |---|---|---|
@@ -187,7 +187,9 @@ yield and cost before projecting totals for the thesis.
 
 ```
 PLAN.md  LESSONS.md
-inventory/results.json        # one entry per thesis item (source of truth for status)
+inventory/chapters.json       # chapter inventory and source IDs
+inventory/results.json        # reviewed pilot ledger
+inventory/counting.json       # counting batch targets and definition hashes
 errata/ERRATA.md
 blueprint/                    # leanblueprint, built from thesis LaTeX + \lean{} tags
 lean/                         # Lake project `Thesis`

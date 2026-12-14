@@ -1,0 +1,2132 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "outliner_revision": "6fbdced1be1cb1154052f19f5ca64052e32dc819",
+  "counts": {
+    "Algorithm": 12,
+    "Corollary": 7,
+    "Definition": 19,
+    "Equation": 1,
+    "Lemma": 12,
+    "Prose": 2,
+    "TableRow": 13,
+    "Theorem": 22,
+    "WorkedExample": 8,
+    "lineFrequencyLemma": 13,
+    "totalReadsTheorem": 6,
+    "totalWritesTheorem": 6,
+    "twoLineFrequencyLemma": 1
+  },
+  "items": [
+    {
+      "id": "def-composition",
+      "kind": "Definition",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        132,
+        137
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-interpart-restriction",
+      "kind": "Definition",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        139,
+        144
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.Adjacent"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "def-sirc",
+      "kind": "Definition",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        175,
+        181
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.IRC.Bounded",
+        "Thesis.IRC.mem_ircs_iff"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "def-nirc",
+      "kind": "Definition",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        195,
+        199
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.IRC.C"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "def-feasible-initial-part",
+      "kind": "Definition",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        222,
+        227
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.Feasible"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "lem-n-feasible",
+      "kind": "Lemma",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        260,
+        263
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.IRC.bounded_singleton"
+      ],
+      "status": "formalized",
+      "through_proof": 276
+    },
+    {
+      "id": "lem-x-feasible-forward",
+      "kind": "Lemma",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        286,
+        293
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 305
+    },
+    {
+      "id": "lem-x-feasible-backward",
+      "kind": "Lemma",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        307,
+        312
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 323
+    },
+    {
+      "id": "the-feasible-initial-parts",
+      "kind": "Theorem",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        341,
+        347
+      ],
+      "tier": "easy",
+      "candidate_refs": [
+        "eqn-oooo-aaaa-eeee",
+        "lem-n-feasible",
+        "lem-x-feasible-backward",
+        "lem-x-feasible-forward"
+      ],
+      "declarations": [
+        "Thesis.feasible_initial_parts"
+      ],
+      "status": "formalized",
+      "through_proof": 360
+    },
+    {
+      "id": "the-sirc-bijection",
+      "kind": "Theorem",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        380,
+        389
+      ],
+      "tier": "easy",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.IRC.fundamental_bijection",
+        "Thesis.IRC.fundamental_image"
+      ],
+      "status": "formalized",
+      "inspected_source_dependencies": [
+        "def-sirc",
+        "def-interpart-restriction"
+      ],
+      "through_proof": 415
+    },
+    {
+      "id": "example/unrestricted-compositions",
+      "kind": "WorkedExample",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        451,
+        469
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-inequalities",
+        "the-feasible-initial-parts"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "example/unrestricted-partitions",
+      "kind": "WorkedExample",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        471,
+        509
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "cha-gap",
+        "eqn-inequalities",
+        "the-feasible-initial-parts"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "example/distinct-parts",
+      "kind": "WorkedExample",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        510,
+        551
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-inequalities",
+        "the-feasible-initial-parts"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "example/rogers-ramanujan",
+      "kind": "WorkedExample",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        552,
+        617
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "the-feasible-initial-parts"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "example/gollnitz-gordon",
+      "kind": "WorkedExample",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        618,
+        661
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "the-feasible-initial-parts"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "example/schur",
+      "kind": "WorkedExample",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        662,
+        666
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "example/gollnitz",
+      "kind": "WorkedExample",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        667,
+        672
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-conditional-restriction-functions-nondecreasing",
+      "kind": "Lemma",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        685,
+        691
+      ],
+      "tier": "easy",
+      "candidate_refs": [
+        "eqn-conditional-restrictions-one-case",
+        "eqn-conditional-restrictions-three-cases"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 720
+    },
+    {
+      "id": "example/multiplicative",
+      "kind": "WorkedExample",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        730,
+        795
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-minimum-real-quotient",
+        "the-feasible-initial-parts"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-nirc-sum",
+      "kind": "Theorem",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        953,
+        960
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "the-feasible-initial-parts",
+        "the-sirc-bijection"
+      ],
+      "declarations": [
+        "Thesis.IRC.C_sum"
+      ],
+      "status": "formalized",
+      "inspected_source_dependencies": [
+        "def-nirc",
+        "the-sirc-bijection",
+        "the-feasible-initial-parts"
+      ],
+      "through_proof": 975
+    },
+    {
+      "id": "the-nirc",
+      "kind": "Theorem",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1001,
+        1009
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-nirc-sum",
+        "the-feasible-initial-parts",
+        "the-nirc-sum"
+      ],
+      "declarations": [
+        "Thesis.IRC.C_two_term",
+        "Thesis.IRC.C_diagonal",
+        "Thesis.IRC.C_above"
+      ],
+      "status": "formalized",
+      "inspected_source_dependencies": [
+        "def-nirc",
+        "the-sirc-bijection",
+        "lem-n-feasible"
+      ],
+      "through_proof": 1030
+    },
+    {
+      "id": "alg-tabulate",
+      "kind": "Algorithm",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1084,
+        1101
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "tab-enumerative-dualities/distinct",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1139,
+        1141
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "tab-enumerative-dualities/rogers-ramanujan-1",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1144,
+        1146
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "tab-enumerative-dualities/rogers-ramanujan-2",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1147,
+        1149
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "restriction_from": "tab-enumerative-dualities/rogers-ramanujan-1"
+    },
+    {
+      "id": "tab-enumerative-dualities/even-no-repeat",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1152,
+        1155
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "tab-enumerative-dualities/odd-no-repeat",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1158,
+        1160
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "tab-enumerative-dualities/gollnitz-gordon-1",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1163,
+        1165
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "tab-enumerative-dualities/gollnitz-gordon-2",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1166,
+        1168
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "restriction_from": "tab-enumerative-dualities/gollnitz-gordon-1"
+    },
+    {
+      "id": "tab-enumerative-dualities/gollnitz-1",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1171,
+        1173
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "tab-enumerative-dualities/gollnitz-2",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1174,
+        1176
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "restriction_from": "tab-enumerative-dualities/gollnitz-1"
+    },
+    {
+      "id": "tab-enumerative-dualities/schur-1",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1179,
+        1183
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "tab-enumerative-dualities/schur-2",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1184,
+        1187
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "restriction_from": "tab-enumerative-dualities/schur-1"
+    },
+    {
+      "id": "tab-enumerative-dualities/alladi",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1191,
+        1195
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.Alladi.repaired_count"
+      ],
+      "status": "partial",
+      "coverage": "count-expression repair only"
+    },
+    {
+      "id": "tab-enumerative-dualities/gollnitz-big",
+      "kind": "TableRow",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1198,
+        1201
+      ],
+      "tier": "stretch",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-lexicographic-order",
+      "kind": "Definition",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        81,
+        88
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-lexmin",
+      "kind": "Definition",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        109,
+        113
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-lexsucc",
+      "kind": "Definition",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        115,
+        119
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-generate",
+      "kind": "Definition",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        130,
+        136
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-contiguity-of-feasible-initial-parts",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        201,
+        206
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 215
+    },
+    {
+      "id": "cor-nondecreasing-n-feasible",
+      "kind": "Corollary",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        217,
+        221
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "the-contiguity-of-feasible-initial-parts",
+        "the-feasible-initial-parts"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 230
+    },
+    {
+      "id": "alg-rec-gen",
+      "kind": "Algorithm",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        375,
+        389
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.RecGen.run"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "the-rec-gen-correctness",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        413,
+        417
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "cor-nondecreasing-n-feasible",
+        "the-contiguity-of-feasible-initial-parts"
+      ],
+      "declarations": [
+        "Thesis.RecGen.correct"
+      ],
+      "status": "formalized",
+      "inspected_source_dependencies": [
+        "alg-rec-gen",
+        "def-sirc",
+        "def-lexicographic-order",
+        "the-sirc-bijection",
+        "the-contiguity-of-feasible-initial-parts"
+      ],
+      "through_proof": 487
+    },
+    {
+      "id": "the-rec-gen-cat",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        502,
+        505
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rec-gen"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 521
+    },
+    {
+      "id": "lem-a_k-1-can-be-increased",
+      "kind": "Lemma",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        597,
+        603
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 617
+    },
+    {
+      "id": "the-lexsucc",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        641,
+        649
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "lem-a_k-1-can-be-increased"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 665
+    },
+    {
+      "id": "the-lexmin",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        697,
+        705
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "cor-nondecreasing-n-feasible",
+        "lem-n-feasible",
+        "the-sirc-bijection"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 729
+    },
+    {
+      "id": "alg-lexmin",
+      "kind": "Algorithm",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        794,
+        811
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-alg-lexmin-correctness",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        813,
+        816
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-lexmin-ak=x+y",
+        "alg-lexmin-k=k+1",
+        "alg-lexmin-s(x)<=y",
+        "eqn-lexmin"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 870
+    },
+    {
+      "id": "alg-rule-gen",
+      "kind": "Algorithm",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        926,
+        948
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-alg-rule-gen-correctness",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        951,
+        955
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-lexmin-ak=x+y",
+        "alg-lexmin-s(x)<=y",
+        "alg-rule-gen-ak=x+y",
+        "alg-rule-gen-k-neq-1",
+        "alg-rule-gen-s(x)<=y",
+        "alg-rule-gen-visit",
+        "the-alg-lexmin-correctness",
+        "the-lexsucc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1006
+    },
+    {
+      "id": "lem-freq-alg-rule-gen-k=k-1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1043,
+        1050
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-gen",
+        "alg-rule-gen-k=k-1",
+        "alg-rule-gen-visit",
+        "the-alg-rule-gen-correctness"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-rule-gen-k=k+1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1052,
+        1060
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-gen",
+        "alg-rule-gen-k=k+1",
+        "alg-rule-gen-k=k-1",
+        "lem-freq-alg-rule-gen-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-trs-alg-rule-gen",
+      "kind": "totalReadsTheorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1067,
+        1073
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-gen",
+        "alg-rule-gen-x=ak+1",
+        "alg-rule-gen-y=ak-1",
+        "lem-freq-alg-rule-gen-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-tws-alg-rule-gen",
+      "kind": "totalWritesTheorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1075,
+        1083
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-gen",
+        "alg-rule-gen-ak=x",
+        "alg-rule-gen-ak=x+y",
+        "lem-freq-alg-rule-gen-k=k+1",
+        "lem-freq-alg-rule-gen-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-terminal-compositions",
+      "kind": "Definition",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1300,
+        1308
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-nonterminal-compositions",
+      "kind": "Definition",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1309,
+        1317
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-nonterminal-lexmin-two-parts",
+      "kind": "Lemma",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1337,
+        1342
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "the-lexmin"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1354
+    },
+    {
+      "id": "the-nonterminal-lexsucc",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1365,
+        1377
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "lem-nonterminal-lexmin-two-parts",
+        "the-lexmin",
+        "the-lexsucc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1407
+    },
+    {
+      "id": "the-ntirc",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1438,
+        1445
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-nirc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1464
+    },
+    {
+      "id": "alg-lexmin'",
+      "kind": "Algorithm",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1552,
+        1575
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-alg-lexmin'-correctness",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1577,
+        1580
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-lexmin'-ak=x",
+        "alg-lexmin'-ak=x+y",
+        "alg-lexmin'-ak=x-if",
+        "alg-lexmin'-k=k+1",
+        "alg-lexmin'-s(x)+s(s(x))<=y",
+        "alg-lexmin'-s(x)<=y",
+        "eqn-lexmin",
+        "lem-nonterminal-lexmin-two-parts"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1646
+    },
+    {
+      "id": "lem-lexmin-terminal-nonterminal",
+      "kind": "Lemma",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1656,
+        1662
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "alg-lexmin'",
+        "alg-lexmin'-return",
+        "alg-lexmin'-return-if",
+        "alg-lexmin'-s(x)<=y"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1679
+    },
+    {
+      "id": "alg-accel-gen",
+      "kind": "Algorithm",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1704,
+        1735
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-alg-accel-gen-correctness",
+      "kind": "Theorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1737,
+        1741
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-gen",
+        "alg-accel-gen-k-neq-1",
+        "alg-accel-gen-s(x)+s(s(x))<=y",
+        "alg-accel-gen-s(x)<=y",
+        "alg-accel-gen-visit-o",
+        "alg-accel-gen-visit-v",
+        "alg-lexmin'",
+        "alg-lexmin'-s(x)+s(s(x))<=y",
+        "the-alg-lexmin'-correctness",
+        "the-nonterminal-lexsucc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1807
+    },
+    {
+      "id": "lem-freq-alg-accel-gen-visit-v",
+      "kind": "lineFrequencyLemma",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1830,
+        1847
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-gen",
+        "alg-accel-gen-visit-o",
+        "alg-accel-gen-visit-v",
+        "alg-lexmin'",
+        "lem-lexmin-terminal-nonterminal"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-accel-gen-k=k-1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1861,
+        1873
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-gen",
+        "alg-accel-gen-k=k-1",
+        "alg-accel-gen-visit-o",
+        "alg-accel-gen-visit-v",
+        "lem-freq-alg-accel-gen-visit-v",
+        "the-alg-accel-gen-correctness"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-accel-gen-k=k+1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1875,
+        1883
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-gen",
+        "alg-accel-gen-k=k+1",
+        "alg-accel-gen-k=k-1",
+        "lem-freq-alg-accel-gen-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-trs-alg-accel-gen",
+      "kind": "totalReadsTheorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1894,
+        1900
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-gen",
+        "alg-accel-gen-x=ak+1",
+        "alg-accel-gen-y=ak-1",
+        "lem-freq-alg-accel-gen-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-tws-alg-accel-gen",
+      "kind": "totalWritesTheorem",
+      "chapter": 4,
+      "file": "thesis/girc/girc.tex",
+      "lines": [
+        1902,
+        1916
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-gen",
+        "alg-accel-gen-ak=x",
+        "alg-accel-gen-ak=x+y",
+        "alg-accel-gen-ak=x-v",
+        "alg-accel-gen-al=y",
+        "lem-freq-alg-accel-gen-k=k+1",
+        "lem-freq-alg-accel-gen-k=k-1",
+        "lem-freq-alg-accel-gen-visit-v"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-ascending-composition",
+      "kind": "Definition",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        99,
+        104
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-ascending-composition-functions",
+      "kind": "Definition",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        108,
+        115
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-descending-composition",
+      "kind": "Definition",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        136,
+        142
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-descending-composition-functions",
+      "kind": "Definition",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        147,
+        154
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "alg-rec-asc",
+      "kind": "Algorithm",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        285,
+        299
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-ti-alg-rec-asc",
+      "kind": "Theorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        336,
+        338
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rec-asc",
+        "the-rec-gen-correctness"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 346
+    },
+    {
+      "id": "cor-ai-alg-rec-asc",
+      "kind": "Corollary",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        361,
+        363
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "the-ti-alg-rec-asc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 368
+    },
+    {
+      "id": "cor-alg-rec-asc-cat",
+      "kind": "Corollary",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        378,
+        380
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rec-asc",
+        "cor-ai-alg-rec-asc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 387
+    },
+    {
+      "id": "alg-rec-desc",
+      "kind": "Algorithm",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        454,
+        471
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-ti-alg-rec-desc-ndcf",
+      "kind": "Lemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        583,
+        589
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "eqn-almost-there-almost-there",
+        "eqn-awkward-hoor",
+        "eqn-ndcf",
+        "eqn-shitfuck-donkey-cunt",
+        "eqn-tip-alg-rec-desc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 678
+    },
+    {
+      "id": "the-ti-alg-rec-desc",
+      "kind": "Theorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        691,
+        693
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "lem-ti-alg-rec-desc-ndcf"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 709
+    },
+    {
+      "id": "cor-alg-rec-desc-cat",
+      "kind": "Corollary",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        747,
+        749
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rec-desc",
+        "the-ti-alg-rec-desc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 758
+    },
+    {
+      "id": "partition-count-increasing",
+      "kind": "Prose",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        754,
+        755
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "cor-ai-alg-rec-desc",
+      "kind": "Corollary",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        767,
+        773
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "cor-alg-rec-desc-cat",
+        "the-ti-alg-rec-desc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 785
+    },
+    {
+      "id": "def-lexminA",
+      "kind": "Definition",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        974,
+        977
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-lexsuccA",
+      "kind": "Definition",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        995,
+        999
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-lexminA",
+      "kind": "Lemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1018,
+        1026
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-rec-lexminA"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1065
+    },
+    {
+      "id": "the-lexsuccA",
+      "kind": "Theorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1074,
+        1084
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "lem-lexminA",
+        "the-lexsucc"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1087
+    },
+    {
+      "id": "alg-rule-asc",
+      "kind": "Algorithm",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1138,
+        1159
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [
+        "Thesis.RuleAsc.run_halts",
+        "Thesis.RuleAsc.visits_sorted"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "lem-freq-alg-rule-asc-k=k-1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1182,
+        1188
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-asc",
+        "alg-rule-asc-k=k-1",
+        "alg-rule-asc-visit"
+      ],
+      "declarations": [
+        "Thesis.RuleAsc.line_counts"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "lem-freq-alg-rule-asc-k=k+1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1190,
+        1200
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-asc",
+        "alg-rule-asc-k-neq-1",
+        "alg-rule-asc-k=2",
+        "alg-rule-asc-k=k+1",
+        "alg-rule-asc-k=k-1",
+        "lem-freq-alg-rule-asc-k=k-1"
+      ],
+      "declarations": [
+        "Thesis.RuleAsc.line_counts"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "the-trs-alg-rule-asc",
+      "kind": "totalReadsTheorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1207,
+        1213
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-asc",
+        "alg-rule-asc-x=ak+1",
+        "alg-rule-asc-y=ak-1",
+        "lem-freq-alg-rule-asc-k=k-1"
+      ],
+      "declarations": [
+        "Thesis.RuleAsc.line_counts"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "the-tws-alg-rule-asc",
+      "kind": "totalWritesTheorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1216,
+        1226
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-asc",
+        "alg-rule-asc-ak=x",
+        "alg-rule-asc-ak=x+y",
+        "alg-rule-asc-k=k+1",
+        "lem-freq-alg-rule-asc-k=k+1",
+        "lem-freq-alg-rule-asc-k=k-1"
+      ],
+      "declarations": [
+        "Thesis.RuleAsc.charged_writes"
+      ],
+      "status": "formalized"
+    },
+    {
+      "id": "the-ak-pn",
+      "kind": "Theorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1266,
+        1276
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "alg-rule-asc",
+        "lem-freq-alg-rule-asc-k=k+1",
+        "the-lexsuccA"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 1316
+    },
+    {
+      "id": "alg-rule-desc",
+      "kind": "Algorithm",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1446,
+        1472
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-rule-desc-k=k-1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1532,
+        1551
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-desc",
+        "alg-rule-desc-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "total-ones",
+      "kind": "Prose",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1545,
+        1550
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-rule-desc-k=k+1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1561,
+        1573
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-desc",
+        "alg-rule-desc-k=k+1",
+        "alg-rule-desc-k=k-1",
+        "lem-freq-alg-rule-desc-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-trs-alg-rule-desc",
+      "kind": "totalReadsTheorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1582,
+        1591
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-desc",
+        "alg-rule-desc-k=k-1",
+        "alg-rule-desc-m=dq-i",
+        "alg-rule-desc-m=dq-o",
+        "lem-freq-alg-rule-desc-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-tws-alg-rule-desc",
+      "kind": "totalWritesTheorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1594,
+        1609
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-rule-desc",
+        "alg-rule-desc-dk=m",
+        "alg-rule-desc-dk=n'",
+        "alg-rule-desc-k=k+1",
+        "lem-freq-alg-rule-desc-k=k+1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "eqn-sum-pn-m-n'",
+      "kind": "Equation",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1635,
+        1645
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-terminal-ascending-compositions",
+      "kind": "Definition",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1895,
+        1903
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "def-nonterminal-ascending-compositions",
+      "kind": "Definition",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1905,
+        1912
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-mx-leq-n-implies-x-leq-n-over-m",
+      "kind": "Lemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        1985,
+        1988
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 2000
+    },
+    {
+      "id": "the-nac-iter",
+      "kind": "Theorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2009,
+        2014
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-nirc-sum",
+        "lem-mx-leq-n-implies-x-leq-n-over-m"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 2026
+    },
+    {
+      "id": "the-ntac-iter",
+      "kind": "Theorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2040,
+        2045
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-ntac",
+        "lem-mx-leq-n-implies-x-leq-n-over-m",
+        "sec-girc-accelerated-algorithm-basic-principle"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 2067
+    },
+    {
+      "id": "lem-x-leq-floor-n--x-m",
+      "kind": "Lemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2080,
+        2083
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 2099
+    },
+    {
+      "id": "lem-ascending-tail-ones",
+      "kind": "Lemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2115,
+        2121
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-ascending-tail-ones-lhs",
+        "eqn-ascending-tail-ones-rhs",
+        "eqn-nac-iter",
+        "lem-x-leq-floor-n--x-m"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 2152
+    },
+    {
+      "id": "the-ntac",
+      "kind": "Theorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2163,
+        2166
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "eqn-ntac-iter",
+        "lem-ascending-tail-ones",
+        "lem-x-leq-floor-n--x-m",
+        "mervin-muffly"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 2211
+    },
+    {
+      "id": "cor-ntac",
+      "kind": "Corollary",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2219,
+        2221
+      ],
+      "tier": "medium",
+      "candidate_refs": [
+        "the-ntac"
+      ],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 2227
+    },
+    {
+      "id": "cor-nnac",
+      "kind": "Corollary",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2229,
+        2231
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "through_proof": 2237
+    },
+    {
+      "id": "alg-accel-asc",
+      "kind": "Algorithm",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2292,
+        2321
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-accel-asc-visit-v",
+      "kind": "lineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2379,
+        2413
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-asc",
+        "alg-accel-asc-l=k+1",
+        "alg-accel-asc-visit-o",
+        "alg-accel-asc-visit-v",
+        "alg-accel-asc-y=y+x-1",
+        "cor-nnac",
+        "sec-girc-accelerated-algorithm"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-accel-asc-k=k-1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2415,
+        2426
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-asc",
+        "alg-accel-asc-k=k-1",
+        "alg-accel-asc-visit-o",
+        "alg-accel-asc-visit-v",
+        "lem-freq-alg-accel-asc-visit-v"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-accel-asc-k=k+1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2428,
+        2439
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-asc",
+        "alg-accel-asc-k=k+1",
+        "alg-accel-asc-k=k-1",
+        "lem-freq-alg-accel-asc-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-trs-alg-accel-asc",
+      "kind": "totalReadsTheorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2450,
+        2458
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-asc",
+        "alg-accel-asc-k=k-1",
+        "alg-accel-asc-x=ak+1",
+        "lem-freq-alg-accel-asc-k=k-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-tws-alg-accel-asc",
+      "kind": "totalWritesTheorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2461,
+        2474
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-asc",
+        "alg-accel-asc-ak=x-e",
+        "alg-accel-asc-ak=x-v",
+        "alg-accel-asc-ak=y+1",
+        "alg-accel-asc-al=y",
+        "lem-freq-alg-accel-asc-k=k+1",
+        "lem-freq-alg-accel-asc-k=k-1",
+        "lem-freq-alg-accel-asc-visit-v"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "alg-accel-desc",
+      "kind": "Algorithm",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2583,
+        2622
+      ],
+      "tier": "hard",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-accel-desc-q=q-1",
+      "kind": "lineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2666,
+        2675
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-desc",
+        "alg-accel-desc-dq-eq-2",
+        "alg-accel-desc-q=q-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "lem-freq-alg-accel-desc-q=q+1-e+freq-alg-accel-desc-q=q+1-p",
+      "kind": "twoLineFrequencyLemma",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2677,
+        2690
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-desc",
+        "alg-accel-desc-q=1",
+        "alg-accel-desc-q=q+1-e",
+        "alg-accel-desc-q=q+1-p",
+        "alg-accel-desc-q=q-1",
+        "lem-freq-alg-accel-desc-q=q-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-trs-alg-accel-desc",
+      "kind": "totalReadsTheorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2700,
+        2710
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-desc",
+        "alg-accel-desc-dq-eq-2",
+        "alg-accel-desc-m=dq-1",
+        "alg-accel-desc-visit",
+        "lem-freq-alg-accel-desc-q=q-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    },
+    {
+      "id": "the-tws-alg-accel-desc",
+      "kind": "totalWritesTheorem",
+      "chapter": 5,
+      "file": "thesis/gap/gap.tex",
+      "lines": [
+        2713,
+        2727
+      ],
+      "tier": "hard",
+      "candidate_refs": [
+        "alg-accel-desc",
+        "alg-accel-desc-dq=1",
+        "alg-accel-desc-dq=m",
+        "alg-accel-desc-dq=m-e",
+        "alg-accel-desc-dq=n'",
+        "lem-freq-alg-accel-desc-q=q+1-e+freq-alg-accel-desc-q=q+1-p",
+        "lem-freq-alg-accel-desc-q=q-1"
+      ],
+      "declarations": [],
+      "status": "indexed"
+    }
+  ]
+}
