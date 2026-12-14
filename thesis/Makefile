@@ -22,13 +22,8 @@ clean:
 	rm -f *.aux *.log *.dvi *.bbl *.blg *.toc *.lof *.loa *.lot
 	rm -f *.idx *.ilg *.ind
 	rm -f *.backup *.tex~
-	cd intro && make mrproper
-	cd irc && make mrproper
-	cd litrev && make mrproper
-	cd ga && make mrproper
-	cd gap && make mrproper
-	cd cfw && make mrproper
-        
+	rm -f */*.aux */*.log */*.dvi */*.bbl */*.blg */*.toc
+
 mrproper:
 	make clean
 	rm -f *.ps *.pdf
