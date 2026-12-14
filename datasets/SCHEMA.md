@@ -7,7 +7,7 @@ its source. The two revision fields identify the historical thesis and formaliza
 | Field | Meaning |
 |---|---|
 | `id`, `kind`, `family`, `split` | Record identity, replay mode and evaluation grouping. |
-| `source_revision`, `informal` | Source commit and verbatim LaTeX at the inventory span. |
+| `source_revision`, `informal` | Source commit and verbatim LaTeX at the inventory span. The separate `reviewed_target` gives the agreed mathematical reading. The repaired row also has an `alignment` note. |
 | `formal_revision`, `context` | Lean commit, source path, number of prefix lines, and SHA-256 of those lines including line endings. The inventory also pins source files, toolchain and dependency lock. |
 | `declaration`, `statement`, `completion` | Qualified target name, exact theorem header and proof term. A proof consumer receives only the prefix and the statement followed by `:=`. |
 | `expected` | Success criterion for the finished proof or for the rejection/repair sequence. |

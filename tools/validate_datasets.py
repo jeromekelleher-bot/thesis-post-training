@@ -119,6 +119,8 @@ def main():
         family = families[r["family"]]
         check(r["split"] == family["split"] and r["source_revision"] == inv["source_revision"]
               and r["formal_revision"] == revision, "family split or provenance mismatch")
+        check(r["reviewed_target"] == family["statement"] and r["declaration"] in family["declarations"],
+              "reviewed target mismatch")
         loc = family["source"]
         lines = git_file(inv["source_revision"], loc["path"]).splitlines()
         check(r["informal"] == "\n".join(lines[loc["first_line"]-1:loc["last_line"]]), "source span drift")
