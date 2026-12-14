@@ -2,7 +2,8 @@
 import json
 import re
 
-from validate_datasets import ROOT, git_file, sha
+from pilot_snapshot import ROOT, git_file, sha
+from pilot_program import program_bundle
 
 
 def theorem_record(inv, family, identifier, kind, path, declaration):
@@ -13,7 +14,7 @@ def theorem_record(inv, family, identifier, kind, path, declaration):
     # These are ordinary theorems with indented tactic bodies. Stop at the next
     # top-level declaration, doc comment or namespace end.
     boundary = re.search(r"\n(?=\S)", source[split:])
-    stop = split + boundary.start() if boundary else len(source)
+    stop = split + boundary.start() if boundary is not None else len(source)
     prefix = source[:begin]
     loc = family["source"]
     lines = git_file(inv["source_revision"], loc["path"]).splitlines()
@@ -27,7 +28,7 @@ def theorem_record(inv, family, identifier, kind, path, declaration):
 
 
 def main():
-    inv = json.loads((ROOT / "inventory/results.yaml").read_text())
+    inv = json.loads((ROOT / "inventory/results.json").read_text())
     observed = json.loads((ROOT / "datasets/evaluation/capture.json").read_text())
     feasibility, alladi, rule = inv["results"]
     f = theorem_record(inv, feasibility, "feasible.proof", "proof",
@@ -50,6 +51,7 @@ def main():
     p.update(specification=rule["statement"], implementation="lean/Thesis/Algorithms/RuleAsc.lean",
              entry="Thesis.RuleAsc.run", cost_source=rule["cost_source"],
              supporting_declarations=rule["declarations"][:-1])
+    p.update(program_bundle(inv))
     records = [f, tactic, repair, a, c, p]
     for kind in sorted({r["kind"] for r in records}):
         dest = ROOT / "datasets" / kind / "pilot.jsonl"

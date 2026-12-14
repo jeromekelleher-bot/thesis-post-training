@@ -10,17 +10,22 @@ namespace Thesis.Alladi
 /-- A gap of at least six, strict after an even part. -/
 def gap (x : Nat) := x + 6 + (if x % 2 = 0 then 1 else 0)
 
-instance adjacentDecidable (σ : Nat → Nat) (l : List Nat) :
-    Decidable (Adjacent σ l) :=
-  match l with
-  | [] | [_] => isTrue trivial
-  | x :: y :: rest =>
-    letI := adjacentDecidable σ (y :: rest)
-    inferInstanceAs (Decidable (σ x ≤ y ∧ Adjacent σ (y :: rest)))
-
 /-- The table's C(n,m), before excluding part 2. -/
 def rows (n m : Nat) : Finset (Composition n) :=
   Finset.univ.filter fun c => Adjacent gap c.blocks ∧ m ≤ c.blocks.headD 0
+
+theorem mem_rows_iff {n m : Nat} (hn : 0 < n) (c : Composition n) :
+    c ∈ rows n m ↔ IsIRC gap n c.blocks ∧ m ≤ c.blocks.headD 0 := by
+  simp only [rows, Finset.mem_filter, Finset.mem_univ, true_and]
+  constructor
+  · rintro ⟨ha, hm⟩
+    refine ⟨⟨?_, c.blocks_sum, fun _ h => c.blocks_pos h, ha⟩, hm⟩
+    intro he
+    have hs := c.blocks_sum
+    simp [he] at hs
+    omega
+  · rintro ⟨⟨_, _, _, ha⟩, hm⟩
+    exact ⟨ha, hm⟩
 
 def withoutTwo (n : Nat) : Finset (Composition n) :=
   (rows n 1).filter fun c => 2 ∉ c.blocks

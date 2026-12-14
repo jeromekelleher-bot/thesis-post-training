@@ -63,7 +63,7 @@ Keep a single thesis Lake package. Match the Lean and Mathlib versions when impo
 
 ## Inventory of formal content
 
-`inventory/results.yaml` links a stable source ID to the thesis revision, chapter, file and line span,
+`inventory/results.json` links a stable source ID to the thesis revision, chapter, file and line span,
 label where present, item kind, informal statement or listing, tier and Lean declaration(s).
 Store candidate references separately from reviewed proof dependencies. Track the approved revision
 of statements and definitions, reviewer decision, review minutes, proof origin (thesis argument,
@@ -187,7 +187,7 @@ yield and cost before projecting totals for the thesis.
 
 ```
 PLAN.md  LESSONS.md
-inventory/results.yaml        # one entry per thesis item (source of truth for status)
+inventory/results.json        # one entry per thesis item (source of truth for status)
 errata/ERRATA.md
 blueprint/                    # leanblueprint, built from thesis LaTeX + \lean{} tags
 lean/                         # Lake project `Thesis`

@@ -3,5 +3,5 @@ module
 public import Thesis.IRC.Basic
 public import Thesis.IRC.Alladi
 public import Thesis.Partitions
-public import Thesis.Algorithms.InnerLoop
 public import Thesis.Algorithms.RuleAscCount
+public import Thesis.Algorithms.RuleAscLog

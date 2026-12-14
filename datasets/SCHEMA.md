@@ -1,6 +1,6 @@
 # Pilot records
 
-Each line of `<kind>/pilot.jsonl` is one JSON object. All files are UTF-8. The six records
+Each line of `<kind>/pilot.jsonl` is one JSON object. JSONL files use UTF-8. The six records
 share stable IDs and three source families. The `pilot` split keeps every derivative with
 its source. The two revision fields identify the historical thesis and formalization.
 
@@ -15,7 +15,9 @@ its source. The two revision fields identify the historical thesis and formaliza
 Proofs elaborate in fresh processes. Tactic records also replay the named step and compare both
 goal snapshots. Compiler repairs include the rejected proof term and the observed diagnostic.
 Critic records contain the counterexample values and link to the proof of the repair. The program
-record links to the executable entry, source listing, cost theorem and supporting declarations.
+record embeds the listing, complete Lean module sources, toolchain, dependency lock,
+termination, visit and cost proofs. Its machine-only subtask includes the definition-only
+prompt and the reference proof. The historical top-level completion is the cost corollary.
 The validator audits supporting declarations in a separate process from the consumer proof.
 
 `evaluation/capture.json` preserves the actual failed feasibility edit and compiler observation.
@@ -24,3 +26,14 @@ outcomes, model settings, timings and reported costs. The first attempts precede
 Lean's module header. The inventory pins those exact historical prompts by digest. Replay checks the target against the frozen declaration.
 `evaluation/authoring_attempts.jsonl` records two unsuccessful external authoring sessions as
 tool-event summaries. These summaries contribute to the cost denominator.
+
+
+`evaluation/machine_attempt.jsonl` holds the separate definition-only program attempt.
+New attempts store the model as a string, full usage, exact prompt, candidate, normalized
+client version, measured latency and cost, and the observed acceptance and diagnostic.
+A successful historical row's omitted diagnostic denotes the empty string. The validator
+reclassifies each compiler result. The three original prompts retain their original hashes.
+
+The historical source ZIP contains the pinned Lean inputs for offline replay when Git no
+longer retains the original commit. Whole-file hashes authenticate the archive. Current
+definition-review hashes cover named declaration bodies and target signatures.

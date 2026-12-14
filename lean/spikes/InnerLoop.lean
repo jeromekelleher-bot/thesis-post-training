@@ -14,7 +14,7 @@ structure Inner where
   writes : Nat
 
 /-- A successful inner test writes x, removes x from y and advances k.
-The initial y is sufficient fuel when x is positive. -/
+The spike checks balance after any supplied number of iterations. -/
 def innerStep (x : Nat) (s : Inner) : Inner :=
   if x ≤ s.remaining then ⟨s.remaining - x, s.index + 1, s.writes + 1⟩ else s
 

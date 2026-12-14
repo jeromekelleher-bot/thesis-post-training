@@ -1,34 +1,31 @@
 # Phases 0 and 1
 
-Three author-reviewed targets have kernel-checked proofs. The pilot produced six curated records
-and three independent proof attempts. The review covered the mathematical statements and boundary
-conventions. The author estimated less than one active minute across both decisions.
+The author approved (1) the boundary and charging conventions and (2) the three informal
+target statements, reporting less than one active minute for those decisions together.
+Direct author review of the Lean definitions is pending. The pilot produced six curated
+records from three source results.
 
-| Source result | Evidence | Fresh proof attempt | Reported fresh cost |
+| Task | What the fresh process had to prove | First submission | Reported cost of this call (total authoring cost unknown) |
 |---|---|---|---|
-| Feasible initial parts | The one-part case gives x=n. In the other case the witness is [x,n−x]. A real first proof attempt failed until it used positivity of σ(x). The original error and the goals around `constructor` replay. | Accepted on first submission | $0.014980 |
-| Alladi table row | Separating first part 1 from first part at least 3 gives the corrected expression. Part 2 can occur only at the head. At n=1 the printed expression is −1 and the admissible count is 1. | Accepted on first submission | $0.020114 |
-| RuleAsc | A two-branch traversal describes consecutive segments of the literal machine. The machine halts with fuel 3p(n)−1, visits the positive sorted lists once in lexicographic order, and makes 2p(n)−1 charged writes. A bijection identifies the visited lists with Mathlib partitions. | Accepted on first submission | $0.010378 |
+| Feasible initial parts | Construct both directions from the definitions, including the singleton case. | Accepted | $0.014980 |
+| Alladi repair | Combine finite sets after the supplied `two_iff_head` lemma establishes where part 2 can occur. | Accepted | $0.020114 |
+| RuleAsc charged writes | Combine the supplied visit count and block write balance. A hand-selected interface excerpt named the relevant imported lemmas. | Accepted | $0.010378 |
+| RuleAsc block writes, review follow-up | Discover and prove the write/visit invariant from the machine and trace definitions. No solution lemmas or hand-selected interface excerpt were supplied. | Rejected | $0.018954 |
 
 ## What the experiments measured
 
-Each fresh Claude Sonnet 5.5 process received only the pre-declaration Lean prefix and the
-target. For RuleAsc it also received the signatures of the imported trace and write-balance
-results. Each process ran in an empty directory with tools disabled. The prompts, candidates,
-CLI version, usage and latency are saved. These are three theorem-completion tasks. The RuleAsc
-attempt tests composition of available lemmas. Building its machine and discovering the
-correctness invariant took separate work. All three families are reserved as pilot evidence.
+The original three successes comprise **one definition-only proof and two lemma-composition
+tasks**. The RuleAsc hint was selected with knowledge of the answer. The fourth, separate
+attempt used induction on the event traversal. Its proof used deprecated tactic lemmas and
+a simplification made no progress under the pinned compiler. The recorded rejection replays.
+These results measure completion given a specific context. They provide no estimate of the
+success rate for building an unseen generator and proving its correctness end to end.
 
-The three fresh calls totalled **$0.045472** at the CLI's reported list price. Two discarded
-Claude Opus 5.5 authoring sessions on RuleAsc stopped before producing a proof and cost
-$1.0485752 combined at the reported rate. Their public tool-event summaries are retained.
-Codex implemented the reference proofs with compiler feedback. Its cost and per-result active
-author minutes were unavailable. The measured Claude subtotal is $1.0940472 across the three
-source results. This is a partial cost measure. A subscription bill may differ.
-
-The first-pass consumer success rate was 3/3. Six curated records have distinct IDs but represent
-only three source results. Feasibility alone supplies a proof, a tactic transition and a
-compiler repair. Reporting those as three independent theorems would inflate yield.
+The original three fresh calls cost $0.045472 at the CLI's reported list price. Two discarded
+RuleAsc authoring sessions cost $1.0485752 combined. Including the follow-up call brings
+the recorded subtotal to $1.1130012. Codex authoring costs and per-result active author
+minutes were unavailable. All four prompts and compiler outcomes are retained separately
+from the reference proofs. Every derivative remains in its source family's pilot split.
 
 ## What the checks established
 
@@ -40,10 +37,18 @@ compiler repair. Reporting those as three independent theorems would inflate yie
   distinct-odd subset count for 1 ≤ n ≤ 25. The Mathlib-based Lean evaluator was also checked
   through n=10. The proof establishes the counting-expression repair for all n. The literature's
   distinct-odd partition identity remains a separate theorem.
-- Both the explicit inner-loop recursion and the `Std.Do`/`mvcgen` version prove the same
-  index/write invariant. The explicit transition relation additionally exposes write indices,
-  visit boundaries and fuel exhaustion directly. Use it for the other costed listings.
-  The pinned toolchain deprecates the older `mvcgen` spelling, which the comparison uses locally.
+- The isolated `spikes/InnerLoop.lean` experiment compares two proofs of an index/write
+  balance invariant. It uses the deprecated Std.Do proof mode on a toy loop. It establishes
+  neither a fuel bound nor a comparison with current `Std.WP.vcgen` on RuleAsc.
+- The RuleAsc interpreter takes loop-body steps. The source-labelled log records both
+  reads (index and value), both charged writes, cursor increments and decrements, visits,
+  and the initialization phase. Erasing the extra observations provably recovers the original
+  run. For positive n, Lean proves 2p(n) reads, p(n) decrements and p(n)−1 increments.
+  The independent transcription compares the entire tagged log through n=25.
+- The original failed feasibility proof needed positivity of σ(x) for its two-part witness.
+  The generalized theorem splits off x=n first and only needs positive x. For positive n,
+  the Alladi membership bridge identifies Mathlib's composition rows with the same IsIRC
+  predicate used in feasibility.
 - The array model retains the live prefix. A transition to the next iteration can read only the
   last two live parts. Charged write indices are bounded by the size of the generated partition.
   The proof concerns the thesis listing at this abstraction level.
