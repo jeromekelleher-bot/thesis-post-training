@@ -1,7 +1,7 @@
 """Compare Lean's executable counter and buffer interpreter with all binary cut patterns."""
 import json
 import subprocess
-from validate_datasets import LEAN, ROOT
+from pilot_snapshot import LEAN, ROOT, check
 
 
 def compositions(n):
@@ -21,19 +21,20 @@ def main():
     for line in raw.splitlines():
         name, n, m, count, visits = json.loads(line)
         key = (name, n, m)
-        assert key not in cases
+        check(key not in cases, f"duplicate input {key}")
         cases.add(key)
         sigma = restrictions[name]
         rows = sorted(l for l in compositions(n)
                       if m <= l[0] and all(sigma(x) <= y for x, y in zip(l, l[1:])))
-        assert len(rows) == count, (key, rows, count)
+        check(len(rows) == count, f"count mismatch at {key}")
         if name != "gap" and m <= n:
-            assert rows == visits, (key, rows, visits)
+            check(rows == visits, f"visit mismatch at {key}")
             matched_visits += 1
         if key == ("gap", 3, 1):
-            assert rows == [[2, 1], [3]] and visits == [[3]]
-    assert cases == {(name, n, m) for name in restrictions for n in range(1, 12)
-                     for m in range(1, n+2)}
+            check(rows == [[2, 1], [3]] and visits == [[3]], "nonmonotone witness changed")
+    expected = {(name, n, m) for name in restrictions for n in range(1, 12)
+                for m in range(1, n+2)}
+    check(cases == expected, "case coverage mismatch")
     print(f"{len(cases)} counts and {matched_visits} ordered visit lists matched; "
           "nonmonotone counterexample reproduced")
 
