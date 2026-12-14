@@ -1,0 +1,12 @@
+{
+  "producer": "Codex GPT-6 via command-line Lean",
+  "lean": "4.36.0",
+  "thesis_source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "command": "lean Thesis/IRC/Basic.lean",
+  "exit_code": 1,
+  "failed_completion": "by\n  constructor\n  · rintro ⟨tail, _, hsum, _, hadj⟩\n    cases tail with\n    | nil => exact Or.inr (by simpa using hsum)\n    | cons y ys =>\n      have hxy : σ x ≤ y := hadj.1\n      simp only [List.sum_cons] at hsum\n      omega\n  · rintro (hle | rfl)\n    · refine ⟨[n - x], by simp [IsIRC, Adjacent, hx, *, Nat.sub_pos_iff_lt] <;> omega⟩\n    · exact ⟨[], by simp [IsIRC, Adjacent, hx]⟩",
+  "expected_error": "omega could not prove the goal",
+  "observed_output": "Thesis/IRC/Basic.lean:29:80: error: omega could not prove the goal:\na possible counterexample may satisfy the constraints\n  c ≥ 0\n  b ≥ 1\n  a ≥ 1\n  a - b ≤ 0\n  a - b - c ≥ 0\nwhere\n a := ↑n\n b := ↑x\n c := ↑(σ x)\nThesis/IRC/Basic.lean:29:49: warning: This simp argument is unused:\n  hx\n\nHint: Omit it from the simp argument list.\n  [apply] simp [IsIRC, Adjacent, *, Nat.sub_pos_iff_lt]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n",
+  "goals_before": "σ : Nat → Nat\nhσ : ∀ (x : Nat), 0 < x → 0 < σ x\nn x : Nat\n_hn : 0 < n\nhx : 0 < x\n⊢ Feasible σ n x ↔ x + σ x ≤ n ∨ x = n",
+  "goals_after": "case mp\nσ : Nat → Nat\nhσ : ∀ (x : Nat), 0 < x → 0 < σ x\nn x : Nat\n_hn : 0 < n\nhx : 0 < x\n⊢ Feasible σ n x → x + σ x ≤ n ∨ x = n\n\ncase mpr\nσ : Nat → Nat\nhσ : ∀ (x : Nat), 0 < x → 0 < σ x\nn x : Nat\n_hn : 0 < n\nhx : 0 < x\n⊢ x + σ x ≤ n ∨ x = n → Feasible σ n x"
+}

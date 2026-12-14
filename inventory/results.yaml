@@ -1,0 +1,112 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "formal_revision": "e7983b0e1671983a4a4271dfb1cb55e695e75366",
+  "author_review": {
+    "date": "2026-12-14",
+    "active_minutes_total": "<1 (self-reported for both decisions)",
+    "conventions": [
+      "positive σ on positive inputs",
+      "nonempty positive compositions",
+      "p(0)=1 and p(k)=0 for k<0",
+      "post-initialization array writes charged, visit free"
+    ],
+    "scope": "Author approved the conventions and three mathematical targets. Lean source hashes identify the implementation reviewed by the compiler."
+  },
+  "definition_files": {
+    "lean/Thesis/Algorithms/InnerLoop.lean": "54d10830a7bf7fabcf96933fa23d77a5e34d0e2864111c895ca85a571b01d4d1",
+    "lean/Thesis/Algorithms/RuleAsc.lean": "712b731aee705f964d5e5dae76fca1b041109a6c4eb4409665d94b70d3b6e5f0",
+    "lean/Thesis/Algorithms/RuleAscCount.lean": "32ca2cd319f1fd8563b37e320af6fe014aed22e161ace780f75dd30d8ba6b397",
+    "lean/Thesis/IRC/Alladi.lean": "1fce00d2ba843dc2eb76bed0e8bae541ef9e722467854a57981caf4d18c6e7c5",
+    "lean/Thesis/IRC/Basic.lean": "a5e9fa1a06eb5bab88c37c6bb28baa30ea500af66481c04ab4a771458a1b3040",
+    "lean/Thesis/Partitions.lean": "1b033b7d56d0415c7a5978f39ed20faeba00c3588d714d43988c71d2735af382"
+  },
+  "results": [
+    {
+      "id": "the-feasible-initial-parts",
+      "source": {
+        "path": "thesis/irc/irc.tex",
+        "first_line": 341,
+        "last_line": 347
+      },
+      "split": "pilot",
+      "status": "proved",
+      "review": "Author approved the mathematical target on 2026-12-14.",
+      "statement": "A positive x starts an IRC of positive n iff x+σ(x)≤n or x=n.",
+      "declarations": [
+        "Thesis.feasible_initial_parts"
+      ],
+      "proof_origin": "thesis singleton and two-part witnesses",
+      "first_attempt_context_sha256": "dedeed27af98feb9fea291cf4f621945e3d82dd34862e7e5bea8bc26c63db2cf"
+    },
+    {
+      "id": "tab-enumerative-dualities/alladi",
+      "source": {
+        "path": "thesis/irc/irc.tex",
+        "first_line": 1189,
+        "last_line": 1195
+      },
+      "split": "pilot",
+      "status": "proved",
+      "review": "Author approved the mathematical target on 2026-12-14.",
+      "statement": "Exclude part 2 under the Alladi gap rule. The repaired expression is C(n,1)−C(n,2)+C(n,3).",
+      "declarations": [
+        "Thesis.Alladi.repaired_count",
+        "Thesis.Alladi.printed_counterexample"
+      ],
+      "proof_origin": "finite-set decomposition and a one-element witness",
+      "first_attempt_context_sha256": "e77971772634c77cd86657eef54e6c03e77005182a425f5697ae918f955c3904"
+    },
+    {
+      "id": "alg-rule-asc",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "first_line": 1138,
+        "last_line": 1158
+      },
+      "split": "pilot",
+      "status": "proved",
+      "review": "Author approved the mathematical target on 2026-12-14.",
+      "statement": "For positive n, halt after visiting every ascending composition exactly once in lexicographic order, with 2p(n)−1 charged writes.",
+      "declarations": [
+        "Thesis.RuleAsc.run_partition_bound",
+        "Thesis.RuleAsc.run_halts",
+        "Thesis.RuleAsc.visits_iff",
+        "Thesis.RuleAsc.visits_sorted",
+        "Thesis.RuleAsc.write_in_bounds",
+        "Thesis.RuleAsc.visit_count",
+        "Thesis.RuleAsc.charged_writes"
+      ],
+      "proof_origin": "two recursive blocks refine the listing's small steps; match sorted lists to Mathlib partitions",
+      "cost_source": {
+        "path": "thesis/gap/gap.tex",
+        "first_line": 1215,
+        "last_line": 1226
+      },
+      "first_attempt_context_sha256": "b79c4c7e495b1439fcd858c49be2e881d80e4057996323ab83851f1bfe2d8627"
+    }
+  ],
+  "record_ids": [
+    "feasible.proof",
+    "feasible.constructor",
+    "feasible.repair",
+    "alladi.repair",
+    "alladi.witness",
+    "ruleasc.program"
+  ],
+  "snapshot_files": {
+    "thesis/irc/irc.tex": "cd877b8138146bafc8d8c11ba60479b81130548b9e2f60ecd0043fcff78cfd9b",
+    "thesis/gap/gap.tex": "21058be116440e51114c2bfc06a3be1fb9f4ad13b03fcf2d102c86d2a22455e3",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a"
+  },
+  "tool_versions": {
+    "lean": "4.36.0",
+    "lake": "5.0.0-src+611c117",
+    "python": "3.12.3",
+    "git": "2.43.0",
+    "fresh_prover_client": "Claude Code 2.1.346",
+    "goals": "Lean trace_state",
+    "fresh_prover_model": "claude-sonnet-5-5"
+  }
+}
