@@ -1,0 +1,51 @@
+% This file contains all of the includes required for the thesis.
+
+% Macro to allow use use local packages transparently
+\newcommand{\uselocalpackage}[2][] {
+\iffullcompile
+    \usepackage[#1]{./includes/#2}
+\else
+    \usepackage[#1]{../includes/#2}
+\fi
+}
+
+
+% AMS fonts for maths
+\usepackage[]{amsmath}
+\usepackage[]{amsfonts}
+\usepackage[]{amssymb}
+% theorem environments
+\usepackage[]{amsthm}
+
+
+% Typeset algorihms. Algorithm defines the standard floating environment,
+% and algorithmic is the actual typesetting environment.
+\uselocalpackage[ruled,chapter]{algorithm}
+\uselocalpackage{algorithmic}
+\usepackage{afterpage}
+
+% Use the \url{} command for typesetting URLs in the bibliography.
+\usepackage[]{url}
+
+% Extended tabular package --- allows for equal spacing of columns
+\usepackage[]{tabularx}
+\usepackage[]{booktabs}
+\usepackage[]{rotating}
+\usepackage[]{array}
+\usepackage[]{multirow}
+
+\usepackage[]{floatflt} 
+
+% Handy looping package
+\usepackage[]{multido} 
+
+%\usepackage[twoside]{geometry} 
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\setlength{\headheight}{14.5pt}
+\fancyhf{} %delete current setting for header and footer
+\fancyhead[L]{\iffloatpage{}{\bfseries\rightmark}}
+\fancyfoot[C]{\thepage}
+
+\renewcommand{\sectionmark}[1]{\markright{\S\thinspace\thesection.\ #1}}
+\renewcommand{\headrulewidth}{\iffloatpage{0pt}{0.4pt}}

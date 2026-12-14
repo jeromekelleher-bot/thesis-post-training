@@ -1,0 +1,2169 @@
+% set the full compilation for the top level document.
+\providecommand{\setfullcompile}{\newif \iffullcompile \fullcompilefalse}
+\setfullcompile
+
+% If we are compiling the entire thesis skip this part; otherwise declare the
+% documentclass and continue.
+\iffullcompile\else
+    \input{../header.tex}
+    \input{../includes.tex}
+    \input{../definitions.tex}
+
+
+\newlabel{lem-n-feasible}{{3.1}{1}}
+\newlabel{the-feasible-initial-parts}{{3.1}{1}}
+\newlabel{the-sirc-bijection}{{3.2}{1}}
+
+\newlabel{sec-irc-an-algorithmic-framework-examples}{{3.2.4}{1}}
+\newlabel{sec-irc-enumeration-a-general-recurrence-equation}{{3.3.1}{1}}
+\newlabel{sec-gap-succession-rules-descending-compositions}{{5.3.2}{1}}
+\newlabel{sec-irc-fundamental-results}{{3.2.3}{1}}
+
+\newlabel{cha-irc}{{3}{1}}
+\newlabel{cha-gap}{{5}{1}}
+\newlabel{the-nirc-sum}{{3.1}{1}}
+\newlabel{the-nirc}{{3.2}{1}}
+\newlabel{eqn-nirc}{{3.8}{1}}
+\newlabel{eqn-nirc-sum}{{3.7}{1}}
+
+\setcounter{chapter}{3}
+    \begin{document}
+    \tableofcontents
+
+\fi
+
+\newcommand{\generalAlgorithmRequirements}{$1\leq m \leq n$ \textbf{and}
+$\interrfType$ is nondecreasing}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% In this chapter we talk about the recursive generation of interpart
+% restricted compositions.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Generating Interpart Restricted Compositions}\label{cha-girc}
+This chapter is concerned with defining efficient algorithms to generate
+interpart restricted compositions. In \sectionRef{sec-girc-preliminaries}
+we deal with some preliminary issues such as the basic definitions we shall
+require for the purposes of discussing generation algorithms, and discuss
+the specific subset of the interpart restricted compositions for which we
+shall develop generation algorithms. Then, in
+\sectionRef{sec-girc-recursive-algorithm} we begin our development of
+generation algorithms for interpart restricted compositions with a simple
+recursive method. We then move on to develop an abstract succession rule
+for interpart restricted compositions in
+\sectionRef{sec-girc-succession-rule}, and provide a concrete
+implementation of this rule as a generation algorithm, pausing briefly to
+compare this algorithm with some existing algorithms from the literature.
+In \sectionRef{sec-girc-accelerated-algorithm} we develop a coherent means
+of improving the efficiency of this algorithm for all instances of the
+restriction function by introducing the theory of \scarequote{terminal}
+and \scarequote{nonterminal} compositions. We implement the resulting
+algorithm, and compare it with the direct implementation of the 
+succession rule to determine what, if any, improvements we can expect.
+Finally, in
+\sectionRef{sec-girc-summary} we summarise the results of this chapter.
+
+\section{Preliminaries} \label{sec-girc-preliminaries}
+In \sectionRef{sec-girc-preliminaries-definitions-and-notation} we define
+the basic concepts we require for discussing generation algorithms. Then,
+in \sectionRef{sec-girc-preliminaries-nondecreasing-restriction-functions}
+we discuss our fundamental requirement of the restriction functions we
+shall be considering in this chapter.
+
+\subsection{Definitions and Notation}
+ \label{sec-girc-preliminaries-definitions-and-notation}
+In this subsection we are concerned with the basic properties required in
+any generation algorithm, the ideas of ordering and succession. We shall
+therefore formally define lexicographic order, and also
+define the notation we shall be using throughout this chapter. 
+
+\begin{definition}[Lexicographic Order]
+\label{def-lexicographic-order}
+Let $a = \sequence{a}{k}$ and $b = \sequence{b}{l}$,
+where $a, b \in \sirc(n)$ for some $n \geq 1$, be arbitrary. We say that
+\emph{$a$ precedes $b$ lexicographically}, or $a \lexless b$, if there
+exists some $t < \mathit{min}(k, l)$ such that $a_j = b_j$ for $1 \leq j < t$ and $a_t <
+b_t$. 
+\end{definition}
+
+\definitionRef{def-lexicographic-order} defines the relation $\lexless$
+over interpart restricted compositions, and is adapted from Williamson's
+definition of lexicographic order over 
+functions~\cite[\pageNumber{14}]{williamson-combinatorics}. An equivalent
+definition, which will be useful in certain contexts, can be made 
+recursively (also adapted from 
+Williamson~\cite[\pageNumber{15}]{williamson-combinatorics}).
+In this case we let $\sequence{a}{k}$ and $\sequence{b}{l}$
+$\in \sirc(n)$ for some $n \geq 1$. We then say that 
+$\sequence{a}{k}\lexless \sequence{b}{l}$ if $a_1 < b_1$ or 
+$\sequence[2]{a}{k}\lexless \sequence[2]{b}{l}$. 
+
+In defining lexicographic succession rules, where we derive the next 
+composition in the succession from the current, it is useful to 
+have formal functions that compute the lexicographically least
+element of a given set of compositions. We also define the function 
+that computes the immediate lexicographic successor of a given 
+composition.
+
+\begin{definition}[Lexicographic Minimum]\label{def-lexmin}
+For some positive integers $m \leq n$ and a function $\interrfType$,
+the function $\lexmin(n, m)$ computes the lexicographically least element
+of the set $\sirc(n, m)$.
+\end{definition}
+
+\begin{definition}[Lexicographic Successor]\label{def-lexsucc}
+For any $\sequence{a}{k}\in \sirc(n) \setminus
+\{\singletonSequence{n}\}$ the function $\lexsucc(\sequence{a}{k})$
+computes the immediate lexicographic successor of $\sequence{a}{k}$.
+\end{definition}
+
+\definitionRef{def-lexsucc} does not define the value of the function
+$\lexsucc(\sequence{a}{k})$ when $\sequence{a}{k} =
+\singletonSequence{n}$. This is because the composition 
+$\singletonSequence{n}$ is the lexicographically largest composition and
+hence has no lexicographic successor.
+
+Finally, in discussing and proving properties of generation algorithms, it
+is useful  to have a formal and concrete definition of the term
+\scarequote{generate}.
+\begin{definition}[Generate]
+\label{def-generate}
+An algorithm \emph{generates the set $\sirc(n)$} if it
+executes the statement $\visit$ $\sequence{a}{k}$ exactly once for each
+$\sequence{a}{k} \in \sirc(n)$, and does not execute the statement   
+$\visit$ $\sequence{a}{k}$ for any $\sequence{a}{k} \not \in \sirc(n)$.
+\end{definition}
+
+Having defined the basic concepts we shall require for this chapter, we
+shall now attend to a pressing issue. The problem we turn to now is
+essential in ensuring that the algorithms we define are as efficient as
+possible. To do this, we require a simple property of the restriction
+function: for the algorithms we define in this chapter the restriction
+function must be \emph{nondecreasing}.
+
+
+\subsection{Nondecreasing Restriction Functions}
+\label{sec-girc-preliminaries-nondecreasing-restriction-functions}
+In the previous chapter we developed necessary and sufficient conditions
+for a positive integer to be a feasible initial part for any $n \geq 1$ and
+$\interrfType$. These conditions allowed us compute $\nirc(j,m)$
+for an all $1 \leq m \leq j \leq n$ and an arbritrary function
+$\interrfType$ in $\bigoh{n^2}$ time and space. For the purposes of
+efficient generation, however, we require an extra property of the
+restriction functions which we shall consider: any restriction function
+$\interrfType$ must be \emph{nondecreasing}. That is, for an arbitrary
+positive integer $x$, the condition $\interrf(x) \leq \interrf(x +
+1)$ must hold. To see why we must impose this condition, consider the following example.
+
+Suppose we let $\interrf(x) = x + 1 +
+10\iverson{x = 3 \vee x = 4}$;
+thus, if $x$ is not equal to $3$ or $4$ we return $x + 1$, but if $x$ is
+one of these values, we return $x + 11$. The set of compositions of $13$
+interpart restricted by this function is given by 
+\[
+1+ 2+ 10=
+1+ 5+ 7=
+1+ 12=
+2+ 5+ 6=
+2+ 11=
+5+ 8=
+6+ 7=
+13.
+\]
+The crux of the problem is shown in above the example: $1$ and $2$ are
+feasible initial parts for $13$ and $\interrf(x) = x + 1 + 10\iverson{x = 3
+\vee x =
+4}$, as are  $5$ and $6$. But $3$ and $4$ are \emph{not}. From the
+perspective of generation, where we must systematically generate all
+possibilities, this property of possible non-contiguity of feasible initial
+parts leads to inefficient algorithms in general. In this example, because
+of the non-contiguity, we are forced to iterate through all values $x$
+between $1$ and $n - 1$ to test if they are feasible initial parts: and the
+uncertainty introduced by this behaviour propagates throughout the
+algorithm.
+
+To avoid this unacceptable uncertainty and inefficiency in generation
+algorithms, we introduce a requirement on the restriction functions that
+we shall consider. All of the algorithms in this chapter are defined only
+for \emph{nondecreasing} restriction functions. As we shall see
+momentarily, the requirement of the nondecreasing property ensures that all
+feasible initial parts are contiguous, thereby obviating the need to
+iterate over all values between $1$ and $n - 1$. If the restriction
+function is nondecreasing, once we have encountered a value $x$ such that
+$x$ is not a feasible initial part for $n$ and $\interrf$, we know that
+there can be no value $y$ such that $x \leq y < n$ and $y$ is a feasible
+initial part. We can therefore immediately skip to the singleton
+composition $\singletonSequence{n}$, safe in the knowledge that we have not
+discarded any compositions that match our requirements. We formally prove
+this result in the following theorem.
+
+\begin{theorem}[Contiguity of Feasible Initial Parts]
+\label{the-contiguity-of-feasible-initial-parts}
+For all positive integers $x$ and $n$ and all nondecreasing functions
+$\interrfType$, if $x + \interrf(x) > n$ then 
+for all $y > x$, $y + \interrf(y) > n$.
+\end{theorem}
+\begin{proof}
+Suppose $x$ and $n$ are arbitrary positive integers and $\interrfType$ is
+an arbitrary nondecreasing function. Suppose that $x + \interrf(x) > n$,
+and let $y > x$ be arbitrary. Since $\interrf$ is nondecreasing,
+$\interrf(y) \geq \interrf(x)$, and adding $y$ to both sides of this
+inequality we see that $y + \interrf(y) \geq y + \interrf(x)$. Then, as $y
+> x$, $y + \interrf(x) > x + \interrf(x)$, and so $y + \interrf(y) > x +
+\interrf(x)$. Hence, $y + \interrf(y) > n$, as required.
+\end{proof}
+
+\begin{corollary}\label{cor-nondecreasing-n-feasible}
+For all positive integers $m \leq n$ and all nondecreasing functions
+$\interrfType$, if $m + \interrf(m) > n$ then $\sirc(n, m) =
+\{\singletonSequence{n}\}$.
+\end{corollary}
+\begin{proof}
+Suppose $m \leq n$ are arbitrary positive integers and $\interrfType$ is
+an arbitrary nondecreasing function. Suppose that $m + \interrf(m) > n$.
+By \theoremRef{the-contiguity-of-feasible-initial-parts} there is no $y
+> m$ such that $y + \interrf(y) \leq n$, and therefore, by
+\theoremRef{the-feasible-initial-parts}, the only feasible initial part
+that is at least $m$ for $n$ and $\interrf$ is $n$. Thus, $\sirc(n, m) =
+\{\singletonSequence{n}\}$.
+\end{proof}
+
+\theoremRef{the-contiguity-of-feasible-initial-parts} demonstrates that
+feasible initial parts are contiguous if the restriction function is
+nondecreasing (recall from \theoremRef{the-feasible-initial-parts} that
+a positive integer $x < n$ is a feasible initial part for $n$ and
+$\interrf$ iff $x + \interrf(x) \leq n$).
+\corollaryRef{cor-nondecreasing-n-feasible} then uses this result to
+compute the set $\sirc(n, m)$ when $m + \interrf(m) > n$. Since
+there is no feasible initial part with value at least $m$ when $m \neq n$, 
+the only composition which remains is the singleton composition
+$\singletonSequence{n}$. These  results allow us to define efficient
+generation algorithms for all compositions interpart restricted by
+nondecreasing functions, which we shall spend the remainder of this chapter
+developing. 
+
+It is worth noting, however, that the required nondecreasing
+property of the restriction functions should not be seen as a limiting
+factor of the overall framework.
+It is not difficult to introduce an extra function into the framework
+which, given a particular value $x$ computes the \emph{next} feasible
+initial part for $n$ and $\interrf$. If such a function were defined by the
+user, then we could easily modify the algorithms given in this chapter to
+efficiently generate compositions interpart restricted by an arbitrary
+function. We have not taken this step for two reasons. Firstly, doing so
+would unnecessarily complicate the algorithms and formalisms involved,
+without significantly altering the essential nature of the framework. 
+Secondly, the number of classes of partition which have
+been studied that are represented by nondecreasing functions is very much
+larger than those that are not. All of the examples we provided in the
+previous chapter are defined by nondecreasing functions. Partitions
+restricted by functions that are \emph{not} nondecreasing are relatively
+obscure (see, for example, Andrews' generalisation of difference
+conditions~\cite{andrews-general}). Thus, an argument could be made for
+the proposition that nondecreasing restriction functions  represent an
+interesting subset of all possible restrictions and are deserving of study
+in their own right.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section{Recursive Algorithm} \label{sec-girc-recursive-algorithm}
+In this section we shall develop a simple recursive generation algorithm
+for interpart restricted compositions for any nondecreasing instance of
+the restriction function. Despite this algorithm's simplicity, it has the
+property of being constant amortised time --- the \inlinequote{ultimate
+goal in efficiency}~\cite{martinez-efficient} for generation algorithms.
+That
+is, for any nondecreasing instance of the restriction function, we can
+guarantee that the algorithm will generate each of the compositions in
+question in constant time, in an amortised
+sense~\cite[\chapterNumber{18}]{cormen-introduction}.
+
+The section proceeds as follows. In
+\sectionRef{sec-girc-recursive-algorithm-basic-principle} we discuss the
+basic principle behind the generation algorithm. In
+\sectionRef{sec-girc-recursive-algorithm-algorithm} we implement this
+basic principle and prove the correctness of the resulting algorithm.
+Then, in \sectionRef{sec-girc-recursive-algorithm-analysis} we analyse
+this algorithm, and prove that it has the required constant amortised time
+property.
+
+\subsection{Basic Principle}
+\label{sec-girc-recursive-algorithm-basic-principle}
+In \sectionRef{sec-irc-an-algorithmic-framework-fundamental-results} we
+proved the validity of what we referred to as the \scarequote{fundamental
+bijection} for interpart restricted compositions. In essence, the
+fundamental bijection tells us that we can obtain all compositions of
+$n$ interpart restricted by $\interrf$, where the initial part is exactly
+$m$, by prepending $m$ to all compositions of $n - m$ interpart restricted
+by $\interrf$, where the initial part is \emph{at least} $\interrf(m)$.
+This procedure ensures that we retain the properties required for a
+composition $\sequence{a}{k}$ to be a member of the set $\sirc(n)$. We
+shall briefly summarise the reasons for this here since it is the
+fundamental basis of our recursive generation algorithm (and indeed all
+subsequent algorithms).
+
+Suppose $m$ and and $n$ are positive integers such that $m + \interrf(m)
+\leq n$, and suppose the composition $\sequence{a}{k}$ is an element of the
+set $\sirc(n - m, \interrf(m))$; then let $\sequence{b}{k + 1} =
+m\prepend\sequence{a}{k}$. We wish to verify that $\sequence{b}{k + 1}$ is
+an  element of the set $\sirc(n)$. Clearly, all elements of $\sequence{b}{k
++ 1}$ are positive integers, and it is not difficult to see that
+$\longsum{b}{k + 1} = n$. Thus, the only remaining property we need to
+demonstrate is that $\interrf(b_j) \leq b_{j + 1}$ for $1 \leq j < k + 1$;
+and we already know that $\interrf(b_j) \leq b_{j + 1}$ for $2 \leq j < k +
+1$, as $\sequence[2]{b}{k + 1}$ is an element of the set $\sirc(n - m,
+\interrf(m))$. It remains, then, to show that $\interrf(b_1) \leq b_2$. By
+definition, the set $\sirc(n - m, \interrf(m))$ contains all compositions
+of $n - m$ interpart restricted by $\interrf$ where the initial part is
+at least $\interrf(m)$: therefore, $\interrf(m) \leq b_2$. We know
+$b_1 = m$, and the property is therefore fulfilled.
+
+This is the essence of the algorithm. We iterate over all feasible initial
+parts $x$ for $n$ and $\interrf$ and for each value of $x$ we recursively
+generate the interpart restricted compositions of $n - x$ with initial part
+at least $\interrf(x)$. There is a technical aspect to how this is
+actually implemented. If we were to naively implement this approach, it
+would involve the storage and manipulation of the entire \emph{set} of
+interpart restricted compositions. But for the purpose of generation we do
+not need the entire set of objects to be  in memory concurrently:
+we seek only to successively populate a single data structure with the
+objects we require. Once a complete object is available in memory, we make
+it available to the program on whose behalf we are generating the objects.
+We shall discuss the means of implementing this strategy in a recursive
+generation algorithm in the next subsection.
+
+
+\subsection{Algorithm}
+\label{sec-girc-recursive-algorithm-algorithm}
+There is a conceptual difficulty in the recursive
+generation of combinatorial objects. The natural mode for recursive
+algorithms is to decompose the problem at hand into recursive subproblems,
+and compute the required value by combining the values returned by its
+recursive invocations on the subproblems. If we apply this conceptual idea
+directly to combinatorial generation, however, we are faced with the
+problem of returning entire \emph{sets} of objects; we then extend
+\emph{each} object in the set in the appropriate manner and return the
+(possibly enlarged) set back up the call chain. This approach is obviously
+untenable, as we may require exponential space to store all of the objects
+we generate.
+
+\twoAuthor{Page}{Wilson} provided an elegant solution to this
+problem~\cite{page-introduction}. By  recursing over the index of the value
+under consideration, instead of recursing over complete sets of
+objects, we can use one global data structure to hold the object we are
+currently attending to. In this way we can sequentially generate all of
+the objects in turn, making them available, when appropriate, to the
+consuming procedure via the $\visit$ keyword. Using this technique we can
+treat recursive invocations \emph{as if} they we were generating the
+entire set of objects we require, and the generation algorithms are then
+relatively simple to describe.
+
+
+\recGen\ (\algorithmRef{alg-rec-gen}) uses \twoAuthor{Page}{Wilson}'s
+technique to
+generate all interpart restricted compositions. Each invocation
+$\recGenHandle{n,m,k}$ populates a global array $a$ with each interpart
+restricted composition of $n$ and $\interrf$ with initial part at least
+$m$ in array indexes above $k$. Each time a complete composition is
+present in the array, we visit the composition before visiting the next
+one in some other invocation. Thus, we implement the fundamental bijection
+for interpart restricted compositions via \twoAuthor{Page}{Wilson}'s
+technique in a
+recursive algorithm with parsimonious memory requirements.
+
+\begin{algorithm}[t]
+\caption{\recGenHandle{n,m,k}}
+\begin{algorithmic}[1]
+\label{alg-rec-gen}
+\REQUIRE \generalAlgorithmRequirements
+\STATE $x \leftarrow m$
+\WHILE {$x + \interrf(x) \leq n$}
+    \STATE $a_k \leftarrow x$ 
+    \STATE $\recGenHandle{n - x, \interrf(x),k + 1}$
+    \STATE $x \leftarrow x + 1$
+\ENDWHILE
+\STATE $a_k \leftarrow n$
+\STATE $\visit$ $\sequence{a}{k}$
+\end{algorithmic}
+\end{algorithm}
+
+Therefore, when we speak of \scarequote{prefixing $m$ to all interpart
+restricted compositions of $n - m$ with first part at least $\interrf(m)$},
+we simply assign the value $m$ to the array index currently under
+consideration, and  use subsequent recursive invocations to visit all
+interpart restricted compositions of $n - m$ with first part at least
+$\interrf(m)$, which are then effectively prefixed with value $m$.  An
+example of \algorithmRef{alg-rec-gen} generating a complete set of
+interpart restricted compositions is given in
+\figureRef{fig-alg-rec-gen-arraystates}, where we demonstrate the
+complete set of states the array $a$ traverses in the process of
+generating all compositions of $7$ interpart restricted by the function
+$\interrf(x) = x  + 1$. 
+
+
+
+In general, the initial invocation $\recGenHandle{n, 1, 1}$ generates all
+compositions of $n$ interpart restricted by $\interrf$. We assume that
+arrays are indexed from $1$; minor modifications only are required to use
+a 0 indexed array. We shall now establish that
+\recGenHandle{n, m, 1} correctly generates
+the set $\sirc(n, m)$ for any nondecreasing restriction function.
+
+\begin{theorem} \label{the-rec-gen-correctness}
+For every nondecreasing function $\interrfType$ and all positive integers
+$m \leq n$, $\recGenHandle{n, m, 1}$ generates the set $\sirc(n, m)$
+in lexicographic order.
+\end{theorem}
+\begin{proof} 
+Suppose $\interrfType$ is an arbitrary nondecreasing function. We proceed
+by  strong induction on $n$. 
+
+\begin{basecase}{$ n = 1$}
+Since $1 \leq m \leq n$, we know that $m = 1$. Then, as the  codomain of
+$\interrf$ is $\positiveIntegers$  the condition on line 2 fails, and so we
+proceed directly to line 7, assign $a_1 \leftarrow 1$, and visit this
+composition. Clearly $\sirc(1, 1) = \singletonSequence{1}$, and so the
+base case of our induction holds.
+\end{basecase}
+
+
+\begin{figure}
+\begin{center}
+\inputArrayStateDiagram{recursive-irc}
+\end{center}
+\renewcommand{\thisCaptionSummary}[0]{Array state-transition diagram for
+recursive ascending composition generation algorithm.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ \arrayStateDiagramKey
+\label{fig-alg-rec-gen-arraystates}}
+\end{figure}
+
+\begin{inductivecase}
+Suppose for some positive integer $n$ that the invocation
+ $\recGenHandle{n', m',1}$ generates the set $\sirc(n', m')$ in
+lexicographic order for all positive integers $m' \leq n' < n$. Consider
+the invocation $\recGenHandle{n, m,1}$.
+
+Suppose that $m + \interrf(m) > n$. Upon entering the algorithm we assign
+$x \leftarrow m$, and as $m + \interrf(m) > n$ the test on line 2 fails,
+and we do not enter the while
+loop. We then assign $a_1 \leftarrow n$, visit $\singletonSequence{n}$
+and terminate. By \corollaryRef{cor-nondecreasing-n-feasible} 
+$\sirc(n, m) = \{ \singletonSequence{n} \}$, and so the algorithm
+correctly generates the set  $\sirc(n, m)$. Furthermore, as there is
+only one element in the set, we also visit each element in lexicographic
+order.
+ 
+
+Suppose, on the other hand, that $m + \interrf(m)\leq n$. Upon entry we
+assign $x \leftarrow m$, enter the while loop and assign $a_1 \leftarrow
+m$. We then invoke $\recGenHandle{n - m, \interrf(m), 2}$. By the inductive
+hypothesis we know that the invocation $\recGenHandle{n - m,\interrf(m),
+1}$ correctly generates the set $\sirc(n - m, \interrf(m))$.
+Therefore, by Page and Wilson's technique we know that assigning 
+$a_1 \leftarrow m$ and invoking $\recGenHandle{n - m,\interrf(m), 2}$
+generates all interpart restricted compositions of $n$ where the 
+initial part is exactly $m$. As $m$ is the smallest possible value for the 
+initial part, there cannot be any compositions that lexicographically 
+precede the first composition visited by this invocation; and as values
+for the initial part are generated in strictly increasing order, we know 
+that all compositions are visited in lexicographic order.
+It is easy to  establish that all feasible values of the initial  part are
+generated, as we start at the smallest possible value and terminate when $x
++ \interrf(x) > n$.
+\theoremRef{the-contiguity-of-feasible-initial-parts} demonstrates that 
+all feasible initial parts are contiguous, and by 
+\corollaryRef{cor-nondecreasing-n-feasible} we know that when $x +
+\interrf(x) > n$ only one composition remains. Therefore, we know that we
+visit all compositions in which the number of parts is at least $2$ in 
+lexicographic order, and we then visit the remaining composition
+$\singletonSequence{n}$, which is the lexicographically last, and
+terminate.
+\end{inductivecase}
+
+Therefore, $\recGenHandle{n, m,1}$ correctly generates the set $\sirc(n,
+m)$ for all positive integers $m \leq n$, and as $\interrf$ is arbitrary,
+for all nondecreasing functions $\interrfType$.
+\end{proof}
+
+Having proved the correctness of \recGen\ we shall now
+consider the efficiency of the algorithm. 
+
+\subsection{Analysis}
+\label{sec-girc-recursive-algorithm-analysis}
+The constant amortised time performance of \recGen\
+(\algorithmRef{alg-rec-gen}) is
+easily established because of the simple structure of the generation
+procedure. This structure ensures that exactly one composition is visited
+per invocation, and as the algorithm visits all elements of $\sirc(n, m)$,
+counting the number of invocations is trivial. We formally prove this
+property as follows.
+
+\begin{theorem} \label{the-rec-gen-cat}
+\algorithmRef{alg-rec-gen} generates $\sirc(n, m)$ in constant
+amortised time.
+\end{theorem}
+\begin{proof}
+The cost of each invocation of \recGen\ is
+constant, as each loop iteration is associated with a recursive
+invocation. We can therefore obtain an asymptotic bound on the total time
+to  generate the set $\sirc(n, m)$ by counting the total number of
+invocations required. (We explicitly disregard time spent visiting objects,
+as we are  interested in the cost of generation only.)
+Inspection of \recGen\ reveals that
+we visit exactly one sequence per invocation, and so we know that it
+requires exactly $\nirc(n, m)$ invocations to visit all
+compositions restricted by the function $\interrf$. The algorithm therefore
+requires $O(\nirc(n, m))$ time to generate all composition interpart
+restricted by $\interrf$, thus requiring only constant time for each
+composition, on average. Therefore the algorithm is constant amortised
+time.
+\end{proof}
+
+We shall compare a concrete instantiation of \recGen\ to
+some algorithms from the literature in
+\sectionRef{sec-gap-recursive-algorithms}, where we consider the special
+case of generating the unrestricted partitions of $n$. No other
+commensurable algorithms exist in the literature and so we shall proceed
+with our development of interpart restricted composition generation
+algorithms in the next section, postponing our comparisons until
+\chapterRef{cha-gap}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Succession Rule} \label{sec-girc-succession-rule}
+In the previous section we developed a simple recursive algorithm to
+generate all interpart restricted compositions of $n$ for any
+nondecreasing instance of the restriction function. Recursive algorithms
+are useful in certain contexts, but it is also useful to have a more direct
+means of generating combinatorial objects. In
+\sectionRef{sec-girc-succession-rule-basic-principle} we develop the
+abstract succession rule, the fundamental basis of the generation
+algorithm we devise in \sectionRef{sec-girc-succession-rule-algorithm}.
+Then, in \sectionRef{sec-girc-succession-rule-analysis} we analyse the
+algorithm proving that it has the required constant amortised time
+property.  Finally, in
+\sectionRef{sec-girc-succession-rule-comparison-with-existing-algorithms}
+we compare our succession-rule based algorithm with some algorithms from
+the literature.
+
+\subsection{Basic Principle}
+\label{sec-girc-succession-rule-basic-principle}
+A lexicographic succession rule for combinatorial objects is some simple
+expression that transforms a given object into its immediate lexicographic
+successor~\cite{kemp-generating}. Lexicographic succession rules form the
+basis of any iterative lexicographic generation algorithm, and defining a
+procedure to transform a particular object into its successor is the
+classical mode of combinatorial
+generation~\cite[\pageNumber{3}]{nijenhuis-combinatorial}. The algorithms
+we define follow the model advocated by
+Knuth~\cite[\pageNumber{1}]{knuth-generating-all-n-tuples} where, instead
+of defining a procedure to transform a \emph{particular} object into its
+successor, we define algorithms that generate \emph{all} objects of the
+required class. This model is more
+efficient~\cite[\pageNumber{143}]{sedgewick-permutation} and also makes
+the process of analysing generation algorithms more transparent.
+Nevertheless, a simple succession rule is invaluable for both the
+development and verification of generation algorithms.
+
+In this subsection we develop the formal succession rule for interpart
+restricted compositions. Thus, given a composition $\sequence{a}{k}$ of
+$n$ interpart restricted by some function $\interrfType$, we develop a
+rule that transforms $\sequence{a}{k}$ into its immediate lexicographic
+successor $\lexsucc(\sequence{a}{k})$. Knuth explains the
+general solution to finding the lexicographic
+successor of some combinatorial pattern
+$\sequence{a}{n}$~\cite[\pageNumber{2}]{knuth-generating-all-permutations}:
+\begin{quote}
+In general, the lexicographic successor of any combinatorial pattern
+$\sequence{a}{n}$ is obtainable by a three step procedure: 
+\begin{enumerate}
+\item Find the largest $j$ such that $a_j$ can be increased.
+\item Increase $a_j$ by the smallest feasible amount.
+\item Find the lexicographically least way to extend the new
+$\sequence{a}{j}$ to a complete combinatorial pattern.
+\end{enumerate}
+\end{quote}
+This procedure identifies three separate problems we need to solve to
+generate the lexicographic successor of a given interpart restricted
+composition. We shall address these subproblems in turn: we first examine
+the problem of finding the largest index $j$ such that $a_j$ can be
+increased, while the resulting composition still has the properties
+required of an element of $\sirc(n)$. Steps (2)
+and (3) prove to be interrelated, and
+reduce to computing the lexicographically least element of the set
+$\sirc(n, m)$;  we shall address this problem immediately after solving step
+(1) in Knuth's three step process in the following lemma.
+
+\begin{lemma}\label{lem-a_k-1-can-be-increased}
+For all positive integers $n$ and all functions $\interrfType$, for all
+$\sequence{a}{k} \in \sirc(n) \setminus \{\singletonSequence{n}\}$  
+there exists some $\sequence{b}{l} \in \sirc(n)$, where $l \geq k - 1$,
+such that $a_j = b_j$ for $1 \leq j \leq k - 2$ and $a_{k - 1} < b_{k -
+1}$.
+\end{lemma}
+\begin{proof}
+Suppose $n$ is an arbitrary positive integer and $\interrfType$ is
+an arbitrary function. Let $\sequence{a}{k}$ be an arbitrary element of 
+$\sirc(n) \setminus \{\singletonSequence{n}\}$. Let $\sequence{b}{l} =
+\sequence{a}{k - 2} \concatenate \singletonSequence{a_{k - 1} + a_{k +
+1}}$. Clearly all parts of $\sequence{b}{l}$ are positive integers, as all
+parts of $\sequence{a}{k}$ are positive integers. We also know that
+$\longsum{b}{l}
+= n$, as $\longsum{a}{k} = n$. Furthermore, as $\interrf(a_{k - 2})\leq
+a_{k - 1}$, it is apparent that $\interrf(a_{k - 2}) \leq a_{k - 1} +
+a_{k}$, and so $\interrf(b_j) \leq b_{j + 1}$ for $1 \leq j < l$.
+Therefore, $\sequence{b}{l} \in \sirc(n)$. Then, as $a_{k - 1} < b_{k -
+1}$, the proof is complete.
+\end{proof}
+In \lemmaRef{lem-a_k-1-can-be-increased} we proved that there is
+\emph{always} some value that we can add to $a_{k - 1}$ to obtain another
+element of $\nirc(n)$, and so we know that $k - 1$ is the largest value
+$j$ such that $a_j$ can be increased. Thus, step (1) of our three step
+procedure to find the lexicographic successor of $\sequence{a}{k}$ is
+solved, and we are now in a position to address steps (2) and (3) directly.
+
+Steps (2) and (3) require that we increase the value of $a_{k - 1}$ by the
+smallest feasible amount and extend $\sequence{a}{k - 1}$ in the 
+lexicographically least way possible to a complete interpart restricted
+composition of $n$. We can equivalently consider this to be problem of
+generating the lexicographically least composition in the set $\sirc(a_{k
+- 1} + a_k, a_{k - 1} + 1)$, as this satisfies both of our requirements: we
+are increasing $a_{k - 1}$ by the smallest increment possible, and we are
+also computing the lexicographically least extension for the existing
+sequence. Thus, generating the lexicographic successor of any
+$\sequence{a}{k}$ in $\sirc(n)\setminus \{\singletonSequence{n}\}$, 
+$\lexsucc(\sequence{a}{k})$,  reduces to attaching $\lexmin(a_{k - 1} +
+a_k, a_{k - 1} + 1)$ to the end of $\sequence{a}{k - 2}$. (Recall from
+\definitionRef{def-lexmin} that the function $\lexmin(n,m)$ is
+defined as computing the lexicographically least composition of the set
+$\sirc(n,m)$.) Formally, we have the following theorem.
+
+\begin{theorem}[Lexicographic Successor]\label{the-lexsucc}
+For all positive integers $n$ and all functions
+$\interrfType$, for all elements of $\sirc(n)\setminus
+\{\singletonSequence{n}\}$, 
+\begin{equation}\label{eqn-lexsucc}
+\lexsucc(\sequence{a}{k}) =  \sequence{a}{k - 2} \concatenate \lexmin(a_{k
+- 1} + a_{k}, a_{k - 1} +1)
+\end{equation}
+\end{theorem}
+\begin{proof}
+Suppose $n$ is an arbitrary positive integer and $\interrfType$ is an
+arbitrary function. Let $\sequence{a}{k}$ be an arbitrary
+element of $\sirc(n)\setminus \{\singletonSequence{n}\}$. 
+Clearly, there is no positive integer $x$
+such that $\sequence{a}{k - 1}\concatenate\singletonSequence{a_k + x} \in
+\sirc(n)$. By \lemmaRef{lem-a_k-1-can-be-increased} there exists at least
+one sequence $\sequence{b}{l} \in \sirc(n)$ such that $a_j = b_j$ for $1
+\leq j \leq k - 2$ and $a_{k - 1} < b_{k - 1}$. The initial part of
+$\lexmin(a_k + a_{k - 1}, a_{k - 1} + 1)$ is
+the least possible value we can assign to $a_{k - 1}$; and the remaining
+parts (if any) are the lexicographically least way to extend
+$\sequence{a}{k - 1}$ to a complete interpart restricted composition of $n$
+and $\interrf$. Therefore, $\lexsucc(\sequence{a}{k}) =  \sequence{a}{k -
+2} \concatenate \lexmin(a_{k - 1} + a_{k}, a_{k - 1} +1)$, as required.
+\end{proof}
+
+Using \equationRef{eqn-lexsucc} we can now compute the lexicographic
+successor of any given composition (except $\singletonSequence{n}$, which
+has no successor) from the set $\sirc(n)$. We have shown that computing the
+lexicographic successor of a given composition essentially reduces to
+computing the lexicographically least element of an intensionally
+specified set of interpart restricted compositions. We have not, however, 
+indicated how we might compute this sequence; we address this problem,
+along with the full implementation of \equationRef{eqn-lexsucc}, in the
+next subsection.
+
+\subsection{Algorithm} \label{sec-girc-succession-rule-algorithm}
+In the previous subsection we developed an abstract succession rule for
+interpart restricted compositions; we now turn to the problem of
+implementing this rule as an iterative generation algorithm.  Note that
+the succession rule we developed did not require that the restriction
+function be nondecreasing. Just so: \equationRef{eqn-lexsucc} is an abstract
+device, and can be applied to any composition of $n$ interpart restricted
+by an arbitrary function $\interrfType$. The reason that we must impose
+the nondecreasing requirement on the restriction function is that it is
+required for computational efficiency. The succession rule relies on the
+computation of the lexicographically least element of a set of interpart
+restricted compositions, and the efficient computation of this sequence
+requires that the restriction function must be nondecreasing.
+
+\definitionRef{def-lexmin} states that the function $\lexmin(n,m)$ is
+defined as computing the lexicographically least element of the set
+$\sirc(n,m)$. In the following theorem we prove the correctness of a simple
+recurrence equation to compute this sequence for any positive integer $n$
+and any nondecreasing restriction function.
+
+\begin{theorem}[Lexicographic Minimum]\label{the-lexmin}
+For all positive integers $m \leq n$ and nondecreasing functions
+$\interrfType$, the recurrence 
+\begin{equation}\label{eqn-lexmin}
+\lexmin(n, m) = m\prepend \lexmin(n - m, \interrf(m))
+\end{equation}
+holds, where $\lexmin(n, m)  = \singletonSequence{n}$ if $m + \interrf(m) >
+n$.
+\end{theorem}
+\begin{proof}
+Suppose that $m \leq n$ are arbitrary positive integers, and
+$\interrfType$ is an arbitrary nondecreasing function. By the fundamental
+bijection \theoremRef{the-sirc-bijection}, $m\prepend \lexmin(n - m,
+\interrf(m))$ is an element of the set $\sirc(n, m)$, and by
+\lemmaRef{lem-n-feasible}, $\singletonSequence{n}$ is always an element of
+the set $\sirc(n, m)$. Thus, the recurrence \equationRef{eqn-lexmin}
+computes an element of the set $\sirc(n,m)$.
+
+By \corollaryRef{cor-nondecreasing-n-feasible}, $\sirc(n, m) =
+\{\singletonSequence{n}\}$ if $m + \interrf(m) > n$, and the basis of
+recurrence \equationRef{eqn-lexmin} therefore trivially holds. As $m$
+is the minimum value for the initial part of all compositions in $\sirc(n,
+m)$ by definition, it is clear that the initial part of
+the lexicographically least element of $\sirc(n, m)$ must be $m$; hence,
+the initial part $a_1$ of $\lexmin(n, m)$ is correctly chosen by recurrence
+\equationRef{eqn-lexmin}. By the fundamental bijection,
+\theoremRef{the-sirc-bijection}, the remaining parts $\sequence[2]{a}{k}$
+of $\lexmin(n, m)$ must be from the set $\sirc(n - m, \interrf(m))$, and
+clearly $\sequence[2]{a}{k}$ must be the lexicographically least element
+of this set, or $\lexmin(n - m, \interrf(m))$. Thus, the recurrence
+\equationRef{eqn-lexmin} holds for all positive integers $m \leq n$ and
+all nondecreasing functions $\interrfType$.
+\end{proof}
+
+Less formally, \theoremRef{the-lexmin} shows that we obtain the
+lexicographically least composition in  $\sirc(n, m)$ by appending $m$ to
+the lexicographically least composition in $\sirc(n - m, \interrf(m))$. If
+$m + \interrf(m) > n$ then there are no compositions in $\sirc(n, m)$ with
+more than one part, leading us to conclude that there is only one possible
+composition; and this must be the lexicographically least. As an example,
+let $\interrf(x) = x + 1$ and let us compute the sequence $\lexmin(10,
+2)$. Using recurrence \equationRef{eqn-lexmin}, we compute $\lexmin(10,
+2) = 2\prepend \lexmin(8, 3)$; we then compute $\lexmin(8, 3) =
+3\prepend\lexmin(5, 4)$. Evaluating $\lexmin(5, 4)$ we see that $4 +
+\interrf(4) > 5$ and so terminate recursion, returning $\lexmin(5, 4) =
+\singletonSequence{5}$. Then, gathering the successive initial parts we
+computed in the previous invocations together, we arrive at $\lexmin(10,
+2) = 235$. 
+
+To see why we need to enforce the condition that $\interrf$ is a
+nondecreasing function for the recurrence above to work, consider the
+following example. Using again our contrived restriction function 
+$\interrf(x) = x + 1 + 10\iverson{x = 3 \vee x = 4}$, we shall examine the
+problem of computing $\lexmin(13, 3)$. As $3 + \interrf(3) \not \leq 13$,
+we know that $3$ is not a feasible initial part; but that does not, in
+this case, mean that $\singletonSequence{13}$ is the
+lexicographically least element of $\sirc(13, 3)$. It transpires that
+$\lexmin(13, 3) = 58$; to find this composition we must test each value
+$3\dots$ until we find a feasible initial part, and \emph{then} recurse
+to find the remaining parts in the sequence. Clearly, this approach can be
+significantly less efficient than the direct and predictable method given
+in
+\equationRef{eqn-lexmin}. Thus, solving the problem of computing
+$\lexmin(n, m)$ in the full generality of the framework would have
+unacceptable consequences on the efficiency of generation for the instances
+where we do not need to search for feasible initial parts: namely, those
+instances where the restriction function is nondecreasing.
+
+Accepting the limitations of what we can generate efficiently under the
+current formulation of the interpart restricted compositions framework, we
+now move on to implementing \equationRef{eqn-lexmin} as an iterative
+algorithm. (As we have previously stressed, for all of the examples given
+in \chapterRef{cha-irc}, the corresponding restriction function is
+nondecreasing, and many of these classes of restricted partition currently
+have no generation algorithm.) This algorithm, \lexMin\
+(\algorithmRef{alg-lexmin}), is quite simple, but as it is the nucleus of
+the direct implementation of the lexicographic succession rule, we shall
+consider it in some detail.
+
+\lexMin\ directly computes the value $\lexmin(n, m)$ for
+any nondecreasing function $\interrf$ --- the invocation $\lexMinHandle{n
+, m}$ returns the lexicographically least element of the set $\sirc(n,
+m)$. \lexMin\ is a direct
+iterative implementation of the recursive rule given
+in \equationRef{eqn-lexmin}, and works in precisely the same fashion.
+Specifically, we assign $a_1 \leftarrow m$, and then iteratively implement
+the recursive rule until we have a reached a value that is not a feasible
+initial part. We then insert the singleton composition into the appropriate
+index and return the resulting composition.  The variables in
+\lexMin\ are arranged in a slightly different manner from
+our previous discussions: we assign $x \leftarrow m$, and use this
+variable to keep track of the value for the next value for $a_k$. We also
+set $y \leftarrow n - m$ ; the test $m + \interrf(m) \leq n$ is now
+equivalent to $\interrf(x) \leq y$, and so requires one less memory access
+and addition per iteration of the while loop. We shall now prove the
+correctness of \lexMin.
+
+\begin{algorithm}[t]
+\caption{$\lexMinHandle{n,m}$}
+\begin{algorithmic}[1]
+\label{alg-lexmin}
+\REQUIRE \generalAlgorithmRequirements
+\STATE $k \leftarrow 1$ \label{alg-lexmin-k=1}
+\STATE $x \leftarrow m$ \label{alg-lexmin-x=m}
+\STATE $y \leftarrow n - m$ \label{alg-lexmin-y=n-m} 
+\WHILE {$\interrf(x) \leq y$} \label{alg-lexmin-s(x)<=y} 
+    \STATE $a_k \leftarrow x$ \label{alg-lexmin-ak=x}   
+    \STATE $x \leftarrow \interrf(x)$ \label{alg-lexmin-x=s(x)}   
+    \STATE $y \leftarrow y - x$ \label{alg-lexmin-y=y-x} 
+    \STATE $k \leftarrow k + 1$ \label{alg-lexmin-k=k+1} 
+\ENDWHILE
+\STATE $a_k \leftarrow x + y$ \label{alg-lexmin-ak=x+y} 
+\STATE $\return$ $\sequence{a}{k}$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}\label{the-alg-lexmin-correctness}
+For all positive integers $m \leq n$ and all nondecreasing functions
+$\interrfType$, $\lexMinHandle{n,m} = \lexmin(n, m)$.
+\end{theorem}
+\begin{proof}
+Suppose $\interrfType$ is an arbitrary nondecreasing function, and proceed
+by strong induction on $n$.
+\begin{basecase}{$n = 1$}
+Since $1\leq m \leq n$, we known that $m = 1$. Upon entry, we assign $x
+\leftarrow 1$ and $y\leftarrow 0$. As the codomain of $\interrf$ is
+$\positiveIntegers$, the loop entry condition on
+line~\ref{alg-lexmin-s(x)<=y} fails, and so we proceed
+directly to line~\ref{alg-lexmin-ak=x+y}. We then assign $a_1 \leftarrow 1
++ 0$, and return the composition
+$\singletonSequence{1}$. Clearly $\lexmin(1, 1) = \singletonSequence{1}$
+and therefore $\lexMinHandle{1,1} = \lexmin(1, 1)$, as required.
+\end{basecase}
+\begin{inductivecase}
+Suppose, for some positive integer $n$,  $\lexMinHandle{n',m'} =
+\lexmin(n', m')$ for all positive integers $m' \leq n' < n$.
+Consider the invocation $\lexMinHandle{n,m}$, for an arbitrary positive
+integer $m \leq n$.
+
+Suppose $m + \interrf(m) > n$. Upon entry of the algorithm we assign
+$x\leftarrow m$ and $y \leftarrow n - m$, and so $m + \interrf(m)> n \iff
+\interrf(x) > y$. Hence, the  loop entry condition on
+line~\ref{alg-lexmin-s(x)<=y} fails, and we immediately proceed
+to line~\ref{alg-lexmin-ak=x+y}. We then assign $a_1 \leftarrow m + n -
+m$, and return the composition $\singletonSequence{n}$. By
+\equationRef{eqn-lexmin}, $\lexmin(n, m) = \singletonSequence{n}$, and
+hence $\lexMinHandle{n,m} = \lexmin(n, m)$, as required.
+
+Suppose that $m + \interrf(m) \leq n$. Upon entry of the algorithm we
+assign $x\leftarrow m$ and $y \leftarrow n - m$, and so  $m + \interrf(m)
+\leq n \iff \interrf(x) \leq y$. Therefore, we enter the loop and  assign
+$a_1 \leftarrow m$. Upon reaching line~\ref{alg-lexmin-k=k+1}, the
+variables 
+have the following states: $x = \interrf(m)$, $y = n - m - \interrf(m)$ and
+$k = 2$. As we have $a_1 = m$, we have correctly assigned the initial part
+by \equationRef{eqn-lexmin} during the first iteration of the loop: the
+remaining parts, i.e.\ the composition $\lexmin(n - m, \interrf(m))$, must
+clearly be assigned in the remaining iterations. 
+
+By the inductive hypothesis, $\lexMinHandle{n - m,\interrf(m)} = \lexmin(n
+- m,\interrf(m))$. Therefore we must show that the variables $x$ and
+$y$ are in the same state immediately \emph{after} the first iteration of
+the loop in  $\lexMinHandle{n,m}$ and immediately \emph{before} the first
+iteration of the loop in $\lexMinHandle{n - m,\interrf(m)}$. Upon entry to
+$\lexMinHandle{n - m,\interrf(m)}$, we set $x \leftarrow  \interrf(m)$ and
+$y\leftarrow n- m -\interrf(m)$; and these are the same values held by the
+corresponding variables after the first iteration of the loop in
+$\lexMinHandle{n,m}$. Thus,  by the inductive hypothesis,
+$\lexMinHandle{n,m} = \lexmin(n, m)$. Therefore, as $m$ is an arbitrary
+positive integer such that $m \leq n$, $\lexMinHandle{n,m} = \lexmin(n, m)$
+for all $m$; hence  $\lexMinHandle{n,m} = \lexmin(n, m)$ for all positive
+integers $m \leq n$ and all nondecreasing functions $\interrfType$.
+\end{inductivecase}
+\end{proof}
+
+Having proved the correctness of our procedure for computing the
+lexicographically least element of $\sirc(n, m)$, we can now move on to
+the algorithm to generate $\sirc(n, m)$ in lexicographic order, 
+\ruleGen\ (\algorithmRef{alg-rule-gen}). Each
+iteration of the main loop (lines~\ref{alg-rule-gen-y=ak-1}
+to~\ref{alg-rule-gen-visit}) in \ruleGen\ implements a
+single application of the succession rule \equationRef{eqn-lexsucc}. On
+lines~\ref{alg-rule-gen-y=ak-1} and~\ref{alg-rule-gen-x=ak+1} we assign
+the values of $a_{k} - 1$ and $a_{k - 1} + 1$ to variables $y$ and $x$
+respectively. Then, on lines~\ref{alg-rule-gen-s(x)<=y}
+to~\ref{alg-rule-gen-ak=x+y} we attach $\lexmin(a_{k - 1} + a_k, a_{k - 1}
++ 1)$ after $a_{k - 2}$, and on line~\ref{alg-rule-gen-visit} we visit the
+resulting composition, making it available to the consuming procedure.
+
+
+\begin{figure}
+\begin{center}
+\inputArrayStateDiagram{rule-irc}
+\end{center}
+\renewcommand{\thisCaptionSummary}[0]{Array state-transition diagram for
+the lexicographic succession rule generation algorithm for interpart
+restricted compositions.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ \arrayStateDiagramKey
+\label{fig-alg-rule-gen-arraystates}}
+\end{figure}
+
+
+An example of \ruleGen\ generating a complete set of
+interpart restricted compositions is given in
+\figureRef{fig-alg-rule-gen-arraystates}. In this figure we see the
+sequence of states the generation array goes through during the
+execution of $\ruleGenHandle{7,1}$ when $\interrf(x) = x + 1$.
+States $\arraystatenum{1}$ and $\arraystatenum{2}$ correspond to the
+initialisation steps of the algorithm, where we insert the appropriate
+values into the array to ensure that the first composition visited is
+$\lexmin(7,1)$. States $\arraystatenum{3}$--$\arraystatenum{5}$ correspond
+to the insertion of $\lexmin(7,1) = 124$ into the array, and this
+composition is subsequently visited. Returning to the head of the main loop,
+we discover that $\interrf(x) \not\leq y$, and so we do not enter the inner
+loop, and instead assign $a_2 \leftarrow 6$, giving us
+state $\arraystatenum{6}$, which is then visited. Execution continues along
+these lines until we reach $\arraystatenum{11}$, where we visit the
+singleton composition $\singletonSequence{7}$ and terminate.
+
+We formally prove the correctness of  \ruleGen\ in
+the following theorem. In the proof we use the concept of the
+\emph{rank}~\cite[\pageNumber{31--32}]{kreher-combinatorial} of an
+interpart restricted composition. The rank of a combinatorial object is
+the number of objects that preceed it in the listing order. Hence, in this
+context, we see that the rank of $\lexmin(n, m)$ is $0$, and the rank of
+$\singletonSequence{n}$ is $\nirc(n, m) - 1$, and if any given composition
+$\sequence{a}{k} \in \sirc(n,m) \setminus \{\singletonSequence{n}\}$ has
+rank $r$, then the rank of $\lexsucc(\sequence{a}{k})$ must be $r + 1$.
+
+\begin{algorithm}[t]
+\caption{$\ruleGenHandle{n,m}$}
+\begin{algorithmic}[1]
+\label{alg-rule-gen}
+\REQUIRE \generalAlgorithmRequirements
+\STATE $k \leftarrow 2$                      \label{alg-rule-gen-k=2}
+\STATE $a_1 \leftarrow m - 1$                \label{alg-rule-gen-a1=m-1} 
+\STATE $a_2 \leftarrow n - m + 1$            \label{alg-rule-gen-a2=n-m+1} 
+\WHILE {$k \neq 1$}                          \label{alg-rule-gen-k-neq-1} 
+    \STATE $y \leftarrow a_{k} - 1$          \label{alg-rule-gen-y=ak-1} 
+    \STATE $k \leftarrow k - 1$              \label{alg-rule-gen-k=k-1}  
+    \STATE $x \leftarrow a_{k} + 1$          \label{alg-rule-gen-x=ak+1} 
+    \WHILE {$\interrf(x) \leq y$}            \label{alg-rule-gen-s(x)<=y} 
+        \STATE $a_k \leftarrow x$            \label{alg-rule-gen-ak=x}  
+        \STATE $x \leftarrow \interrf(x)$    \label{alg-rule-gen-x=s(x)}  
+        \STATE $y \leftarrow y - x$          \label{alg-rule-gen-y=y-x}  
+        \STATE $k \leftarrow k + 1$          \label{alg-rule-gen-k=k+1}  
+     \ENDWHILE 
+    \STATE $a_{k} \leftarrow x + y$          \label{alg-rule-gen-ak=x+y} 
+    \STATE $\visit$ $\sequence{a}{k}$        \label{alg-rule-gen-visit} 
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+
+\begin{theorem}\label{the-alg-rule-gen-correctness}
+For every nondecreasing function $\interrfType$ and all positive integers
+$m \leq n$, $\ruleGenHandle{n, m}$ generates the set $\sirc(n, m)$ in
+lexicographic order.
+\end{theorem}
+\begin{proof}
+Suppose $\interrfType$ is an arbitrary nondecreasing function, and suppose
+$m \leq n$ are arbitrary positive integers. We proceed by induction on the
+rank $r$ of the elements of $\sirc(n, m)$.
+
+\begin{basecase}{$r = 0$}
+Upon initialisation of $\ruleGenHandle{n, m}$ we enter the main loop, and
+set $x\leftarrow m$, $y \leftarrow n - m$ and $k \leftarrow 1$ before
+reaching line~\ref{alg-rule-gen-s(x)<=y}. These values are identical to
+the values of the corresponding variables in the
+invocation $\lexMinHandle{n, m}$ before reaching
+line~\ref{alg-lexmin-s(x)<=y} in that algorithm. Since
+lines~\ref{alg-lexmin-s(x)<=y}--\ref{alg-lexmin-ak=x+y} in
+\lexMin\ and 
+lines~\ref{alg-rule-gen-s(x)<=y}--\ref{alg-rule-gen-ak=x+y} in
+\ruleGen\ are identical, we know that
+$\sequence{a}{k} = \lexmin(n, m)$ upon reaching
+line~\ref{alg-rule-gen-visit} in the first iteration of $\ruleGenHandle{n,
+m}$ by \theoremRef{the-alg-lexmin-correctness}. Therefore, the composition
+at
+rank $r = 0$ is correctly visited.
+\end{basecase}
+
+\begin{inductivecase}
+Suppose for some $r \leq \nirc(n, m) - 1$ that the composition
+$\sequence{a}{k}$ has been visited by $\ruleGenHandle{n,m}$. Let
+us examine the next iteration of the main loop.
+
+Suppose that $r = \nirc(n, m) - 1$. The lexicographically greatest element
+of $\sirc(n, m)$ is $\singletonSequence{n}$, and therefore $k = 1$.
+Upon returning to line~\ref{alg-rule-gen-k-neq-1} we see that
+the loop entry condition is false, and terminate. Therefore, if
+we have visited the lexicographically last composition, we terminate
+correctly.
+
+Suppose that $r < \nirc(n, m) - 1$. By our argument above, $k \geq 2$, and
+so we return to the head of the loop, setting $x \leftarrow a_{k - 1} +
+1$, $y \leftarrow a_k - 1$ and $k \leftarrow k - 1$. By the analogy with
+\lexMin\ we will then insert $\lexmin(a_k + a_{k - 1},
+a_{k - 1} + 1)$ into array indices from $k - 1$ onwards, leaving indices
+$\leq k - 2$ unmodified. Therefore, we will visit the composition
+$\sequence{a}{k - 2} \concatenate \lexmin(a_{k - 1} + a_{k}, a_{k - 1}
++1)$ on line~\ref{alg-rule-gen-visit}, which is the immediate successor of
+$\sequence{a}{k}$ by \theoremRef{the-lexsucc}.
+\end{inductivecase}
+
+Therefore, $\ruleGenHandle{n,m}$ visits all elements of
+$\nirc(n, m)$ in lexicographic order. Hence, the algorithm correctly
+generates the set $\sirc(n, m)$ for any nondecreasing function
+$\interrfType$ and all positive integers $m \leq n$.
+\end{proof}
+
+Having proved the correctness of the direct implementation of the
+lexicographic succession rule, we can now move on to the analysis of this
+algorithm. We know that we can generate all elements of the set $\sirc(n,
+m)$, but can we do so efficiently? It is this question that we
+address in the next subsection.
+
+\subsection{Analysis}
+\label{sec-girc-succession-rule-analysis}
+In the analysis of \ruleGen\  we wish to
+determine the
+total number of \scarequote{read} and \scarequote{write}
+operations~\cite{kemp-generating} required to generate all compositions of
+$n$, interpart restricted by a nondecreasing function
+$\interrfType$. The
+primitive operations in question occur when we read from or write to the
+generation array; that is, a statement of the form $x \leftarrow a_j$ is
+counted as a single read operation, and a statement $a_j \leftarrow x$
+represents a single write.  We shall proceed by
+determining the frequency of certain key instructions in the algorithm,
+from which  determining the total number of read and write operations is
+then a rudimentary application of Kirchhoff's
+Law~\cite{knuth-mathematical}.
+
+The key to analysing \ruleGen\ is to note that the $k$
+variable is modified only via increment (line~\ref{alg-rule-gen-k=k+1}) and
+decrement (line~\ref{alg-rule-gen-k=k-1}) operations. Then, as
+$k$ is initialised to $2$ and the algorithm terminates when $k = 1$, we
+know that there must be one more decrement than increments performed on
+the variable. Formally, let $\freq{alg-rule-gen-k=k-1}(n, m)$ and
+$\freq{alg-rule-gen-k=k+1}(n, m)$ be the number of times
+lines~\ref{alg-rule-gen-k=k-1} and~\ref{alg-rule-gen-k=k+1} are executed,
+respectively, in the process of generating the set $\sirc(n,
+m)$ using \ruleGen\ (\algorithmRef{alg-rule-gen}); we then have 
+the following lemmas.
+
+\begin{lineFrequencyLemma}{alg-rule-gen}{k=k-1}{n,m}{\nirc(n, m)}
+By \theoremRef{the-alg-rule-gen-correctness}, \algorithmRef{alg-rule-gen}
+correctly generates the set $\sirc(n, m)$, and so
+line~\ref{alg-rule-gen-visit} must be executed $\nirc(n, m)$ times.
+By Kirchhoff's Law, line~\ref{alg-rule-gen-k=k-1} is executed as many
+times as line~\ref{alg-rule-gen-visit}, and so
+$\freq{alg-rule-gen-k=k-1}(n, m) = \nirc(n, m)$.
+\end{lineFrequencyLemma} 
+
+\begin{lineFrequencyLemma}{alg-rule-gen}{k=k+1}{n,m}{\nirc(n, m)-1}
+\algorithmRef{alg-rule-gen} begins with $k = 2$ and terminates when $k =
+1$, and $k$ is modified only on lines~\ref{alg-rule-gen-k=k-1}
+and~\ref{alg-rule-gen-k=k+1}. The statement $k \leftarrow k - 1$ is
+executed $\nirc(n, m)$ times by \lemmaRef{lem-freq-alg-rule-gen-k=k-1};
+therefore, the statement  $k \leftarrow k + 1$
+(line~\ref{alg-rule-gen-k=k+1}) must be executed $\nirc(n, m) - 1$
+times. Hence, $\freq{alg-rule-gen-k=k+1}(n, m) = \nirc(n, m) - 1$.
+\end{lineFrequencyLemma}
+
+Using the frequency counts of Lemmas~\ref{lem-freq-alg-rule-gen-k=k-1}
+and~\ref{lem-freq-alg-rule-gen-k=k+1} we can now count the total number of
+read and write operations required to generate the set $\sirc(n, m)$ using
+\algorithmRef{alg-rule-gen}.
+
+\begin{totalReadsTheorem}{alg-rule-gen}{n, m}{2\nirc(n,m)}
+Read operations are carried out on
+lines~\ref{alg-rule-gen-y=ak-1} and~\ref{alg-rule-gen-x=ak+1}  
+ which, by \lemmaRef{lem-freq-alg-rule-gen-k=k-1}, are executed $\nirc(n,
+m)$ times each. Thus, the total number of read operations is
+$\trs{alg-rule-gen}(n) = 2\nirc(n, m)$.
+\end{totalReadsTheorem}
+
+\begin{totalWritesTheorem}{alg-rule-gen}{n, m}{2\nirc(n, m) - 1}
+Write operations are carried out in \algorithmRef{alg-rule-gen} on
+lines~\ref{alg-rule-gen-ak=x} and~\ref{alg-rule-gen-ak=x+y}. By
+\lemmaRef{lem-freq-alg-rule-gen-k=k+1}, line~\ref{alg-rule-gen-ak=x} is
+executed $\nirc(n, m) - 1$ times, and by 
+\lemmaRef{lem-freq-alg-rule-gen-k=k-1},
+line~\ref{alg-rule-gen-ak=x+y} is executed $\nirc(n, m)$ times. Thus,
+$\tws{alg-rule-gen}(n, m) = 2\nirc(n, m) -1$.
+\end{totalWritesTheorem}
+
+Thus, as we require a total of $2\nirc(n, m)$ read and $2\nirc(n, m) - 1$
+write operations, we can see that we require an average of two read and
+two write operations (in an amortised
+sense~\cite[\chapterNumber{18}]{cormen-introduction}) to generate each
+element of $\sirc(n, m)$, for any nondecreasing instance of the restriction
+function. Regardless of whether we are generating unrestricted compositions
+or \Gollnitz-Gordon partitions (see
+\sectionRef{sec-irc-an-algorithmic-framework-examples}), we require
+only two read and two write operations, on average, for each composition
+generated. 
+
+Counting the read and write operations incurred during the execution of an
+algorithm may seem like a rather drastic over-simplification of the
+computational cost of generation. Although we address this problem in
+greater detail in \chapterRef{cha-gap}, a word of justification to allay
+the reader's misgivings is warranted at this juncture. If we consider
+\ruleGen\ again for a moment, we can see that read and
+write operations occur within both of the loops of the algorithm, and all
+operations within these loops are certainly constant time operations ---
+assuming, of course, that the restriction function $\interrf$ is a constant
+time operation. Thus the total execution time of the algorithm
+will be proportional to the total number of read and write operations.
+
+Counting read and write operations, however, also provides us with a
+deeper analysis of the problem of generation: it provides us with a
+measure of the \emph{complexity} of the problem~\cite{kemp-generating}.
+Algorithm~\ref{alg-rule-gen} is only one particular implementation of the
+lexicographic succession rule \equationRef{eqn-lexsucc}, and one that 
+assumes the restriction function is nondecreasing. But it is a direct
+and literal implementation of this rule, and hence 
+provides us with a valuable worst-case measure of the cost of generating 
+interpart restricted compositions. Therefore, our theoretical model, our
+\inlinequote{simplified idealisation of reality}~\cite{knuth-complexity},
+should be a reasonable reflection of actual computational
+experience. Then, to simplify matters even further, we can say that
+generating all interpart restricted compositions of $n$ requires
+$\bigoh{\nirc(n)}$ read and $\bigoh{\nirc(n)}$ write operations. Moreover,
+this is true for
+any instance of the restriction function, nondecreasing or otherwise.
+Setting aside the details of how we might achieve this, it seems
+reasonable to assume that we can always determine the next feasible initial
+part in constant time. Thus, with minor modifications to
+\ruleGen, we can generate all interpart restricted
+compositions for an arbitrary restriction function in $\bigoh{\nirc(n)}$
+read and $\bigoh{\nirc(n)}$ write operations.
+
+It is possible to improve on this complexity by noting a
+special case in the succession rule. The special case
+allows us to generate the lexicographic successor of certain
+compositions in exactly two write and zero read operations. Making this
+observation reduces both the complexity of generation in terms of
+decreasing the total number of read operations, and the actual
+computational cost of generating all interpart restricted compositions. We
+develop this idea fully in the next section. First, however, to gain a
+little perspective on the efficiency of \ruleGen\ we shall
+perform a short empirical analysis of some algorithms from the literature
+that generate some subset of the interpart restricted compositions.
+
+\subsection{Comparison with Existing Algorithms}
+\label{sec-girc-succession-rule-comparison-with-existing-algorithms}
+\chapterRef{cha-gap} is entirely dedicated to the task of comparing
+concrete instantiations of the algorithms we develop in this chapter with
+existing descending composition generation algorithms. Generating all
+partitions is an important problem~\cite{knuth-generating-all-partitions},
+and so we conduct our comparison of ascending composition and descending
+composition generation algorithms at length. There are, however, some
+existing algorithms that are also capable of generating some subset of the
+interpart restricted compositions. Thus, in this subsection we briefly
+compare these algorithms with our \ruleGen\ to provide a degree of
+perspective on its efficiency, relative to existing algorithms.
+
+The first algorithm we consider is \Narayana's algorithm to generate all
+unrestricted compositions of $n$ in reverse lexicographic order, as
+presented by Knuth~\cite[\exerciseNumber{15}]{knuth-history}. Although
+other algorithms exist to generate unrestricted
+compositions~\cite[\exerciseNumber{12}]{knuth-generating-all-n-tuples},
+\Narayana's algorithm is the only true generator available that
+generates all unrestricted compositions lexicographically. Thus, we shall
+compare \Narayana's algorithm with a concrete instantiation of
+\ruleGen\ where we replace all instances of
+$\interrf(x)$ with $1$.
+
+The second algorithm we shall compare, and the only available algorithm
+that generates any substantial subset of the interpart restricted
+compositions, is due to \twoAuthor{Riha}{James}~\cite{riha-efficient}.
+\twoAuthor{Riha}{James}' algorithm generates descending $k$-compositions in
+reverse
+lexicographic order, with a flexible class of restrictions on the parts.
+The particular restriction that we are interested in here allows us to
+specify a minimum difference between consecutive pairs of parts, thus
+allowing us to generate, for instance, the partitions into distinct parts
+and Rogers-Ramanujan partitions. We therefore compare Riha and James'
+algorithm with concrete instantiations of \ruleGen\ where
+we replace all instances of $\interrf(x)$ with $x + 1$ and $x+ 2$.
+
+\begin{table}
+\inputDataTable{data/ircs/other-algorithms}
+\renewcommand{\thisCaptionSummary}{A comparison the rule-based algorithm
+to generate interpart restricted compositions with \Narayana's and 
+\twoAuthor{Riha}{James}' algorithms.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ The figures provided are
+the time required by \ruleGen\ to generate the specified set of
+compositions divided by the time required by the particular algorithm. 
+\label{tab-irc-other-algorithms}}
+\end{table}
+
+The results of these comparisons are given in
+\tableRef{tab-irc-other-algorithms}, where we report the ratio of the
+total time required by  \ruleGen, divided by the total
+time required by the other algorithms, to generate the compositions
+in question for a range of values of $n$. We shall explain the
+methodology used to obtain such results in detail in 
+\sectionRef{sec-girc-accelerated-algorithm-comparison}, but for now we
+shall simply note that the algorithms were implemented in the Java and C
+languages, and the minimum of five runs of each algorithm is used as the
+definitive duration for each value of $n$. The values of $n$ are chosen 
+such that $n$ is smallest integer where $\nirc(n) > 5 \times 10^7$, 
+$\nirc(n) > 1 \times 10^7$ and $\nirc(n) > 5 \times 10^8$.
+
+We can immediately see from \tableRef{tab-irc-other-algorithms} that 
+\ruleGen\ is substantially more efficient than  the competing
+methods. In the case of \Narayana's algorithm, the
+difference between the algorithms is a constant factor of $14\%$ in the
+Java implementations and around $30\%$ in the C versions. This is
+consistent with  \Narayana's algorithm being constant amortised time, but
+clearly the hidden constant in \ruleGen\ is smaller,
+resulting in a more efficient algorithm. \twoAuthor{Riha}{James}'
+algorithm is
+\emph{not} constant amortised time, and this is reflected in
+\tableRef{tab-irc-other-algorithms}. In the cases of both the distinct and
+Rogers-Ramanujan partitions of $n$, the difference between the algorithms
+increases for the number of compositions we generating. 
+
+The purpose of this section has not been to definitively establish that
+\ruleGen\ is more efficient that either \Narayana's or
+\twoAuthor{Riha}{James}' algorithms: to do so would require a much
+deeper
+analysis. The purpose, rather, has been to illustrate that
+\ruleGen\ is an efficient algorithm in its own right,
+and can certainly generate compositions in time comparable to more
+specific algorithms from the literature. Having made this point, we now
+move on to improving \ruleGen, not for any particular
+instance of the restriction function, but for \emph{all} instances. We do
+this by developing the auxiliary theory of \scarequote{terminal} and
+\scarequote{nonterminal} compositions, and using this theory to identify
+some common structure within the set of interpart restricted compositions.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Accelerated Algorithm} \label{sec-girc-accelerated-algorithm}
+Lexicographic succession rules are an important theoretical device by
+which we may determine an upper bound on the complexity of generating a
+particular combinatorial object~\cite{kemp-generating}, but literal
+implementations of these rules can lead to inefficient algorithms. (We
+shall see an example of this in
+\sectionRef{sec-gap-succession-rules-descending-compositions}.) A more
+efficient generation algorithm may be possible if we can identify some
+special cases in the succession rule that can be implemented efficiently. 
+
+In this section we identify special cases in the lexicographic
+succession rule for interpart restricted compositions. These special cases
+are based on the observation that we can often generate the successor of a
+given interpart restricted composition by simply subtracting $1$ from the
+last part, and adding $1$
+to the second-last part. In
+\sectionRef{sec-girc-accelerated-algorithm-basic-principle} we formalise
+this idea and develop the basic theory required to formulate, prove the
+correctness of, and analyse the resulting algorithm. Then, in
+\sectionRef{sec-girc-accelerated-algorithm-algorithm}, we present the
+algorithm itself and formally prove its correctness.
+Following this, in \sectionRef{sec-girc-accelerated-algorithm-analysis} we
+analyse the algorithm in terms of the total number of read and write
+operations incurred in the process of generating all interpart restricted
+compositions of $n$ for a nondecreasing restriction function.
+
+
+\subsection{Basic Principle}
+\label{sec-girc-accelerated-algorithm-basic-principle}
+The special case that we identify in our general succession rule for
+interpart restricted compositions is most easily seen by means of an
+example. In \subfigureRef{fig-composition-blocks}{a} the compositions of
+$12$ interpart restricted by the function $\interrf(x) = x + 1$ (i.e.\ the
+distinct partitions) are shown. Considering, for a moment, the
+lexicographically first compositions in this set, $1236$ and $1245$, it is
+not difficult to see that we can efficiently obtain the latter from the
+former: we simply set $a_3 \leftarrow 4$ and $a_4 \leftarrow 5$.
+Furthermore, if we examine the composition that immediately follows
+$1245$, it is also not difficult to see that we can obtain $129$ by adding
+the last two parts of the preceding composition together. This is the
+essential principle upon which the accelerated algorithm of this
+section operates; but to fully develop, prove the correctness of, and
+analyse this algorithm we must develop some auxiliary theory first.
+ 
+\begin{figure}
+\begin{tabular}{ccc}
+\inputGraphicsFile{all-distinct-partitions-12-horizontal.tex} &
+\hspace{1mm} &
+\inputGraphicsFile{%
+terminal-compositions-distinct-partitions-12-horizontal.tex} \\
+(a) & & (b)
+\end{tabular}
+\renewcommand{\thisCaptionSummary}{Composition blocks and terminal
+compositions.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary\ In (a) we see the
+ascending compositions
+into distinct parts of $12$ with block-boundaries, and in (b) we see the
+terminal compositions of this set.\label{fig-composition-blocks}}
+\end{figure}
+
+The theory behind the accelerated algorithm of this section relies on
+identifying two disjoint subsets of the set $\sirc(n)$, which together
+comprise the entire set. We shall refer to these disjoint subsets of
+$\sirc(n)$ as the \emph{terminal} and \emph{nonterminal} compositions of
+$n$ and $\interrf$. The properties required for a composition to be
+terminal or nonterminal are formally defined as follows.
+
+\begin{definition}[Terminal Composition] 
+\label{def-terminal-compositions}
+For some positive integer $n$ and a function $\interrfType$, 
+a composition $\sequence{a}{k} \in \sirc(n)$ is \emph{terminal}
+if $k = 1$ or $\interrf(a_{k - 1}) + \interrf(\interrf(a_{k - 1})) \leq
+a_k$. Let $\stirc(n, m)$ denote the set of terminal
+compositions in $\sirc(n, m)$, and $\ntirc(n, m)$ denote the cardinality of
+this set (i.e.\ $\ntirc(n, m) = \cardinality{\stirc(n, m)}$).
+\end{definition}
+\begin{definition}[Nonterminal Composition] 
+\label{def-nonterminal-compositions}
+For some positive integer $n$ and a function $\interrfType$, 
+a composition $\sequence{a}{k} \in \sirc(n)$ is \emph{nonterminal}
+if $k \neq 1$ and $\interrf(a_{k - 1}) + \interrf(\interrf(a_{k - 1})) >
+a_k$. Let $\snirc(n, m)$ denote the set of nonterminal
+compositions in $\sirc(n, m)$, and $\nnirc(n, m)$ denote the cardinality of
+this set (i.e.\ $\nnirc(n, m) = \cardinality{\snirc(n, m)}$).
+\end{definition}
+
+From Definitions~\ref{def-terminal-compositions}
+and~\ref{def-nonterminal-compositions} it is easy to see that $\stirc(n)
+\cup \snirc(n) = \sirc(n)$. The properties in question are perhaps a
+little opaque, and we shall therefore examine the basic motivation for the
+definitions before
+moving to developing the required theoretical results.
+
+The motivation behind the properties required
+for a composition to be terminal or nonterminal is simple: we wish to
+determine if $\lexmin(a_k + a_{k - 1}, a_{k - 1} + 1)$ has two or fewer
+parts. Since computing the lexicographically least composition of the set
+$\sirc(a_k + a_{k - 1}, a_{k - 1} + 1)$ is the nucleus of the procedure
+for generating the lexicographic successor of $\sequence{a}{k}$, then
+clearly we can improve over the general case if we know that this sequence
+has two or fewer parts. In the following lemma we formalise this notion
+for the case where the lexicographically least element of the set
+$\lexmin(n, m)$ has exactly two parts.
+
+\begin{lemma}\label{lem-nonterminal-lexmin-two-parts}
+For all nondecreasing functions
+$\interrfType$ and all  positive integers $n$ and $m$ such that
+$m + \interrf(m) \leq n$ and $m + \interrf(m) + \interrf(\interrf(m)) > n$,
+$\lexmin(m, m) =\twoPartSequence{m}{n - m}$.
+\end{lemma}
+\begin{proof}
+Suppose $\interrfType$ is an arbitrary nondecreasing function, and suppose
+$n$ and $m$ are arbitrary positive integers such that $m + \interrf(m) \leq
+n$ and $\interrf(m) + \interrf(\interrf(m)) > n - m$. Let
+$\sequence{a}{k} = \lexmin(n, m)$. Since $m + \interrf(m) \leq n$, we know
+that $a_1 = m$ and $\sequence[2]{a}{k} = \lexmin(n - m, \interrf(m))$ by
+\theoremRef{the-lexmin}. Then, examining the value of $\lexmin(n - m,
+\interrf(m))$, we see that, since $\interrf(m) + \interrf(\interrf(m)) > n
+- m$ we must have $\sequence[2]{a}{k} = \singletonSequence{n - m}$ by 
+\theoremRef{the-lexmin}. Therefore, $\lexmin(m, m) =\twoPartSequence{m}{n -
+m}$, as required.
+\end{proof}
+
+Using \lemmaRef{lem-nonterminal-lexmin-two-parts} we can now compress the
+generic succession rule into two efficiently computable alternatives
+that can be applied to nonterminal compositions. The key to this rule is
+that we know the lexicographic successor has no more than two parts
+(which, as we have seen, is the effective definition of the nonterminal
+property); having this knowledge, we can implement the succession rule on
+nonterminal compositions quite efficiently. The formal rules are codified
+in the following theorem.
+
+\begin{theorem}[Nonterminal Successor]\label{the-nonterminal-lexsucc}
+For all positive integers $n$ and all nondecreasing functions
+$\interrfType$, for all $\sequence{a}{k} \in \snirc(n)$,
+\begin{equation*}\label{eqn-nonterminal-lexsucc}
+\lexsucc(\sequence{a}{k}) = 
+\begin{cases}
+\sequence{a}{k - 2}\concatenate\twoPartSequence{a_{k - 1} + 1}{a_k - 1} &
+\text{if $\interrf(a_{k - 1} + 1) \leq a_k - 1;$} \\
+\sequence{a}{k - 2}\concatenate \singletonSequence{a_{k- 1} + a_k} &
+\text{otherwise.}
+\end{cases}
+\end{equation*}
+\end{theorem}
+\begin{proof}
+Suppose $n$ is an arbitrary positive integer and $\interrfType$ is an
+arbitrary nondecreasing function. Suppose $\sequence{a}{k}$ is an
+arbitrary element of $\snirc(n)$. By the generic succession rule of
+\theoremRef{the-lexsucc}, $\lexsucc(\sequence{a}{k}) =
+\sequence{a}{k-2}\concatenate\lexmin(a_{k - 1} + a_k, a_{k - 1} + 1)$.
+Clearly, the first $k - 2$ parts of the sequence computed by the
+nonterminal
+succession rule above and the generic succession rule are equal, and so it
+remains to show that $\lexmin(a_{k - 1} + a_k, a_{k - 1} + 1)$ is equal to
+ $\twoPartSequence{a_{k - 1} + 1}{a_k - 1}$ if $\interrf(a_{k - 1} + 1)
+\leq a_k -1$ or $ \singletonSequence{a_{k - 1} + a_k}$ if $\interrf(a_{k -
+1} + 1) > a_k -1$.
+
+Suppose $\interrf(a_{k - 1} + 1) \leq a_k -1$. Since $\sequence{a}{k}$ is
+nonterminal, $\interrf(a_{k - 1}) +\interrf(\interrf(a_{k - 1})) > a_k$,
+and as $\interrf$ is nondecreasing, we can deduce that  $\interrf(a_{k -
+1} + 1) +\interrf(\interrf(a_{k - 1} + 1)) > a_k - 1$. Then, adding $a_{k
+- 1} + 1$ to both sides of this inequality, we see that  $a_{k
+- 1} + 1 + \interrf(a_{k -
+1} + 1) +\interrf(\interrf(a_{k - 1} + 1)) > a_{k - 1} + a_k$, and
+therefore, by \lemmaRef{lem-nonterminal-lexmin-two-parts}, we see that 
+$\lexmin(a_{k - 1} + a_k, a_{k - 1} + 1) =
+\twoPartSequence{a_{k - 1} + 1}{a_k - 1}$, as required.
+
+Suppose $\interrf(a_{k - 1} + 1) > a_k -1$. Then by
+\theoremRef{the-lexmin}, $\lexmin(a_{k - 1} + a_k, a_{k - 1} + 1) = 
+\singletonSequence{a_{k - 1} + a_k}$, as required. Therefore, the
+nonterminal succession rule above is verified.
+\end{proof}
+
+\theoremRef{the-nonterminal-lexsucc} provides us with sufficient
+information to derive an efficient generation algorithm based on the
+codified succession rules for nonterminal compositions. To analyse the
+resulting algorithm we require one further formal result. In the
+generation algorithm we treat the cases of terminal and nonterminal
+compositions differently: the nonterminal compositions via a specialised
+internal loop, and the terminal compositions via a modified version of the
+standard lexicographic succession rule. To determine the actual efficiency
+of this approach we require a means of enumerating terminal and nonterminal
+compositions. We shall approach this problem by counting the terminal
+compositions, $\ntirc(n, m)$, via a modified version of the recurrence used
+to enumerate interpart restricted compositions. This provides us with a
+complete solution to the problem of counting terminal and nonterminal
+compositions, since the number of nonterminal compositions is given by
+$\nnirc(n, m) = \nirc(n, m) - \ntirc(n, m)$.
+
+Counting the terminal compositions of $n$, $m$ and $\interrf$ proves to be
+quite similar to counting interpart restricted compositions in  general.
+Consider again the example given in
+\figureRef{fig-composition-blocks}
+(\pageNumber{\pageref{fig-composition-blocks}}), where we show the distinct
+partitions of $12$ and the block structure imposed by terminal and
+nonterminal compositions on this set. 
+\subfigureRef{fig-composition-blocks}{b} contains the terminal
+compositions of $12$ and $\interrf(x) = x + 1$; these can be seen to share
+a similar structure as the overall set, except fewer values are feasible
+initial parts. We use this property in the following theorem to enumerate
+terminal compositions.
+
+\begin{theorem}\label{the-ntirc}
+For all positive integers $m \leq n$ and all nondecreasing functions
+$\interrfType$ $\ntirc(n, m)$ satisfies the recurrence
+\begin{equation}\label{eqn-ntirc}
+\ntirc(n, m) = \ntirc(n - m, \interrf(m)) + \ntirc(n, m + 1)
+\end{equation}
+with $\ntirc(n, m) = 1$ if $m + \interrf(m) + \interrf(\interrf(m)) > n$.
+\end{theorem}
+\begin{proof}
+The general case of \equationRef{eqn-ntirc} is similar to the general case
+of  \equationRef{eqn-nirc} and can be verified using precisely the same
+techniques. It remains to demonstrate that  $\ntirc(n, m) = 1$ if $m +
+\interrf(m) + \interrf(\interrf(m)) > n$. 
+
+Suppose $a_1a_2 \in \sirc(n,m)$ and $m +
+\interrf(m) + \interrf(\interrf(m)) > n$,  and suppose that $a_1 = m$, and
+therefore, $a_2 = n - m$. As $m + \interrf(m) + \interrf(\interrf(m)) > n$,
+we see that $a_1 + \interrf(a_1) + \interrf(\interrf(a_1)) > a_2 + a_1$,
+and so $\interrf(a_1) + \interrf(\interrf(a_1)) > a_2$. Therefore,
+$a_1a_2$ is nonterminal. Since $\interrf$ is nondecreasing,  we can see
+that any $a_1a_2$ such that $a_1 = m + x$ for some positive integer $x$
+must also be nonterminal. Therefore, there are no terminal compositions in 
+$\sirc(n,m)$ with two or more parts. Thus, the only remaining composition
+is the singleton composition $\singletonSequence{n}$, and this is terminal
+by definition. Hence, $\ntirc(n, m) = 1$ if $m + \interrf(m) +
+\interrf(\interrf(m)) > n$.
+\end{proof}
+
+It would be more satisfactory to derive $\ntirc(n, m)$ in terms of the
+total number of interpart restricted
+compositions $\nirc(n,m)$; unfortunately, there does not appear to be any
+simple relationship between these numbers in general. In some  particular
+cases the relationship is apparent --- for instance, in the case of the
+unrestricted compositions of $n$, exactly half of the compositions in the
+set are terminal. It is not difficult to prove this assertion in the
+particular case when $\interrf(x) = 1$, but for more complex instances of
+the restriction function, the relationship between $\ntirc(n, m)$ and
+$\nirc(n, m)$ is more elaborate. In the next chapter we consider
+this question again for the unrestricted partitions of $n$, and prove that
+the number of nonterminal partitions of $n$ is given by $\nump(n) -
+\nump(n - 2)$, where $\nump(n)$ is the number of unrestricted partitions
+of $n$.
+
+Having developed the theoretical tools required for the
+construction and analysis of our accelerated algorithm to generate
+interpart restricted compositions, we shall now move on and consider the
+generation algorithm itself in the next subsection. In this algorithm we
+utilise the lexicographic succession rules for nonterminal compositions to
+both decrease the average cost of a write operation in the algorithm and
+to reduce the number of read operations required to exactly $\ntirc(n,
+m)$.
+
+
+\subsection{Algorithm}\label{sec-girc-accelerated-algorithm-algorithm}
+The direct implementation of the lexicographic succession rule for 
+interpart restricted compositions, \ruleGen, generates the
+ successor of $\sequence{a}{k}$ by computing the lexicographically least
+element of the set $\sirc(a_{k - 1} + a_{k}, a_{k - 1} + 1)$, and
+visiting the resulting composition. The
+algorithm operates by implementing exactly one transition per iteration of
+the main loop. The accelerated algorithm, \accelGen, developed in this
+subsection operates on a slightly different principle: we compute the
+lexicographically least composition of $\sirc(a_{k - 1} +
+a_{k}, a_{k - 1} + 1)$, as before, but we now keep a watchful eye to see
+if the resulting composition is nonterminal. If it is we know we can
+compute the lexicographic successor efficiently, and furthermore, if its
+successor, in turn, is nonterminal, we can repeat the process. Otherwise,
+we revert to the standard means of computing the lexicographic
+successor. 
+
+To implement this principle we require a modified version of our
+algorithm to compute the lexicographically least element of the set
+$\sirc(n, m)$, one that identifies nonterminal compositions. We could, of
+course, use the standard means and test the resulting composition to see
+whether it is nonterminal: if it is, we can apply the nonterminal
+succession rules, if not, continue as before. Such an algorithm is,
+however, inelegant as it involves reading values back from the generation
+array and resetting the variables $x$ and $y$ (which  are used to hold
+the values of $a_{k - 1}$ and $a_k$) back to the appropriate values. We
+have all of the information that we require if we terminate
+the loop used to generate $\lexmin(n, m)$ one iteration early, and this is
+the approach that we shall take. The resulting algorithm is more direct and
+efficient than the more obvious approach outlined above.
+
+The key segment of our generation algorithm is again the procedure used to
+compute $\lexmin(n, m)$, and so we shall follow the same pattern in
+developing the generation algorithm as in the previous section. That is, we
+shall first develop and prove the correctness of the procedure required
+to generate the lexicographically least element of the set $\sirc(n, m)$,
+and then use this procedure to define the generation algorithm itself. Our
+modified procedure to compute $\lexmin(n, m)$ is given in
+\algorithmRef{alg-lexmin'}, and it operates as follows.
+
+Consider the invocation $\lexMinPrimeHandle{n,m}$, which computes
+$\lexmin(n, m)$. As before, upon entering the algorithm we assign $x
+\leftarrow m$ and $y\leftarrow n - m$. When we reach
+line~\ref{alg-lexmin'-s(x)+s(s(x))<=y}, however, we notice a difference
+between \lexMin\ and \lexMinPrime: the loop entry condition has changed
+from
+$\interrf(x) \leq y$ to $\interrf(x) + \interrf(\interrf(x))\leq y$. This
+condition corresponds to our informal notion of \scarequote{stopping the
+loop one iteration early}. Other than this change, the internal operation
+of the loop is identical, and we shall therefore assign parts of
+$\lexmin(n, m)$ as before.  We then test if $x$ and $y$ are appropriate
+values for $a_k$ and $a_{k - 1}$. If this condition is true, we enter the
+conditional block of
+lines~\ref{alg-lexmin'-ak=x-if}--\ref{alg-lexmin'-return-if}, and return
+the resulting composition, which we know \emph{must be nonterminal} 
+because by
+the time we reach line~\ref{alg-lexmin'-s(x)<=y} we know that the condition
+$\interrf(x) +\interrf(\interrf(x)) > y$ must hold. Otherwise, the
+algorithm operates as before. We shall formally prove the correctness of
+\algorithmRef{alg-lexmin'} in the following theorem.
+
+\begin{algorithm}[t]
+\caption{$\lexMinPrimeHandle{n,m}$}
+\begin{algorithmic}[1]
+\label{alg-lexmin'}
+\REQUIRE \generalAlgorithmRequirements
+\STATE $k \leftarrow 1$ \label{alg-lexmin'-k=1}
+\STATE $x \leftarrow m$ \label{alg-lexmin'-x=m}
+\STATE $y \leftarrow n - m$ \label{alg-lexmin'-y=n-m} 
+\WHILE {$\interrf(x) +\interrf(\interrf(x))\leq y$}  
+         \label{alg-lexmin'-s(x)+s(s(x))<=y} 
+    \STATE $a_k \leftarrow x$ \label{alg-lexmin'-ak=x}   
+    \STATE $x \leftarrow \interrf(x)$ \label{alg-lexmin'-x=s(x)}   
+    \STATE $y \leftarrow y - x$ \label{alg-lexmin'-y=y-x} 
+    \STATE $k \leftarrow k + 1$ \label{alg-lexmin'-k=k+1} 
+\ENDWHILE
+\IF {$\interrf(x) \leq y$} \label{alg-lexmin'-s(x)<=y} 
+    \STATE $a_k \leftarrow x$ \label{alg-lexmin'-ak=x-if}  
+    \STATE $a_{k +1} \leftarrow y$  \label{alg-lexmin'-ak+1=y}
+    \STATE $\return$ $\sequence{a}{k + 1}$  \label{alg-lexmin'-return-if}
+\ENDIF
+\STATE $a_k \leftarrow x + y$ \label{alg-lexmin'-ak=x+y} 
+\STATE $\return$ $\sequence{a}{k}$ \label{alg-lexmin'-return}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}\label{the-alg-lexmin'-correctness}
+For all positive integers $m \leq n$ and all nondecreasing functions
+$\interrfType$, $\lexMinPrimeHandle{n,m} = \lexmin(n, m)$.
+\end{theorem}
+\begin{proof}
+Suppose $\interrfType$ is an arbitrary nondecreasing function, and proceed
+by strong induction on $n$.
+\begin{basecase}{$n = 1$}
+Since $1\leq m \leq n$, we known that $m = 1$. Upon entry, we assign $x
+\leftarrow 1$ and $y\leftarrow 0$. As the codomain of $\interrf$ is
+$\positiveIntegers$, the loop entry condition on
+line~\ref{alg-lexmin'-s(x)+s(s(x))<=y} fails, as does the condition on
+line~\ref{alg-lexmin'-s(x)<=y}; therefore, we proceed
+to line~\ref{alg-lexmin'-ak=x+y}. We then assign $a_1 \leftarrow 1
++ 0$, and return the composition $\singletonSequence{1}$. Clearly
+$\lexmin(1, 1) = \singletonSequence{1}$ and therefore
+$\lexMinPrimeHandle{1,1} = \lexmin(1, 1)$.
+\end{basecase}
+\begin{inductivecase}
+Suppose, for some positive integer $n$,  $\lexMinPrimeHandle{n',m'} =
+\lexmin(n', m')$ for all positive integers $m' \leq n' < n$.
+Consider the invocation $\lexMinPrimeHandle{n,m}$, for an arbitrary
+positive
+integer $m \leq n$.
+
+Suppose $m + \interrf(m) > n$. Upon entry to the algorithm we assign
+$x\leftarrow m$ and $y \leftarrow n - m$, and so $m + \interrf(m)> n
+\iff \interrf(x) > y$.  Therefore, as the codomain of $\interrf$ is
+$\positiveIntegers$, we shall proceed to line~\ref{alg-lexmin'-ak=x+y},
+assign $a_1 \leftarrow n$, and return $\singletonSequence{n}$. By
+\equationRef{eqn-lexmin}, $\lexmin(n, m) = \singletonSequence{n}$, and
+hence $\lexMinPrimeHandle{n,m} = \lexmin(n, m)$.
+
+Suppose $m + \interrf(m) \leq n$ and $m + \interrf(m)
++\interrf(\interrf(m)) > n$. Again, we assign $x\leftarrow m$ and $y
+\leftarrow n - m$ and so  $m + \interrf(m) \leq  n \iff \interrf(x) \leq
+y$ and $m + \interrf(m) +\interrf(\interrf(m)) > n \iff \interrf(x) +
+\interrf(\interrf(x)) > y$. Therefore we proceed to
+line~\ref{alg-lexmin'-ak=x-if}, assign $a_1 \leftarrow m$ and  $a_2
+\leftarrow n - m$, and return the composition $\twoPartSequence{m}{n - m}$.
+By \lemmaRef{lem-nonterminal-lexmin-two-parts}, $\lexmin(n,m) =
+\twoPartSequence{m}{n - m}$, and therefore $\lexMinPrimeHandle{n,m} =
+\lexmin(n, m)$.
+
+Now, suppose that $m + \interrf(m) +\interrf(\interrf(m)) \leq n$. In this
+case we will proceed to line~\ref{alg-lexmin'-ak=x}, and upon reaching
+line~\ref{alg-lexmin'-k=k+1}, the variables 
+have the following states: $x = \interrf(m)$, $y = n - m - \interrf(m)$ and
+$k = 2$. As we have $a_1 = m$, we have correctly assigned the initial part
+by \equationRef{eqn-lexmin} during the first iteration of the loop: the
+remaining parts, i.e.\ the composition $\lexmin(n - m, \interrf(m))$, must
+clearly be assigned in the remaining iterations.
+
+By the inductive hypothesis, $\lexMinPrimeHandle{n - m,\interrf(m)} =
+\lexmin(n - m,\interrf(m))$. Therefore we must show that the variables $x$
+and $y$ are in the same state immediately \emph{after} the first iteration
+of the loop in  $\lexMinPrimeHandle{n,m}$ and immediately \emph{before} the
+first iteration of the loop in $\lexMinPrimeHandle{n - m,\interrf(m)}$.
+Upon entry to $\lexMinPrimeHandle{n - m,\interrf(m)}$, we set $x
+\leftarrow \interrf(m)$ and $y\leftarrow n- m -\interrf(m)$; and these are
+the same values held by the corresponding variables after the first
+iteration of the loop in $\lexMinPrimeHandle{n,m}$. Thus,  by the inductive
+hypothesis, $\lexMinPrimeHandle{n,m} = \lexmin(n, m)$. Therefore, as $m$ is
+an arbitrary positive integer such that $m \leq n$,
+$\lexMinPrimeHandle{n,m} = \lexmin(n, m)$
+for all $m$; hence  $\lexMinPrimeHandle{n,m} = \lexmin(n, m)$ for all
+positive integers $m \leq n$ and all nondecreasing functions
+$\interrfType$.
+\end{inductivecase}
+\end{proof}
+
+\lexMinPrime\ is, of course, no advantage if all we wish
+to do is compute $\lexmin(n, m)$ as quickly as possible. It is, however,
+highly advantageous for our application in this instance, as it
+identifies terminal and nonterminal compositions. As this property is
+essential for our analysis of the resulting generation algorithm, it is
+worthwhile formally proving this property; we do so in the following
+lemma.
+
+\begin{lemma}\label{lem-lexmin-terminal-nonterminal}
+For all positive integers $m \leq n$ and all nondecreasing functions
+$\interrfType$, if the composition $\lexMinPrimeHandle{n,m} =
+\sequence{a}{k}$ is returned on line~\ref{alg-lexmin'-return-if} it is
+nonterminal. If $\sequence{a}{k}$ is returned on
+line~\ref{alg-lexmin'-return} it is terminal.
+\end{lemma}
+\begin{proof}
+Suppose $m \leq n$ are arbitrary positive integers and suppose
+$\interrfType$ is an arbitrary nondecreasing function. Let
+$\sequence{a}{k}$ be the composition returned by the invocation
+$\lexMinPrimeHandle{n,m}$. Suppose $\sequence{a}{k}$ was returned on 
+line~\ref{alg-lexmin'-return-if} of \algorithmRef{alg-lexmin'}. Then,
+$a_{k - 1} = x$ and $a_{k} = y$; upon reaching
+line~\ref{alg-lexmin'-s(x)<=y} we know that the condition
+$\interrf(x) +\interrf(\interrf(x)) > y$ must hold true, and therefore 
+$\interrf(a_{k - 1}) +\interrf(\interrf(a_{k - 1})) > a_k$, and
+$\sequence{a}{k}$ is by definition nonterminal.
+
+Suppose, alternatively, that $\sequence{a}{k}$ was returned on 
+line~\ref{alg-lexmin'-return} of \algorithmRef{alg-lexmin'}. Then, by the
+argument above, $\sequence{a}{k}$ must be terminal, as all nonterminal
+compositions are returned on line~\ref{alg-lexmin'-return-if}. 
+\end{proof}
+
+We can now compute $\lexmin(n, m)$ and identify terminal
+and nonterminal compositions, and so we can now proceed to the
+accelerated generation algorithm itself. The algorithm, \accelGen\ 
+(\algorithmRef{alg-accel-gen}), operates along the principles outlined
+above. Unlike the direct implementation of the lexicographic succession
+rule, however, there are some obvious differences between the procedure to
+compute $\lexmin(n,m)$ and the corresponding section of the generation
+algorithm. This difference arises in the \textbf{while} loop of
+lines~\ref{alg-accel-gen-s(x)<=y}--\ref{alg-accel-gen-y=y-1}; instead of
+visiting the single nonterminal composition that arises from
+computing $\lexmin(a_{k - 1} + a_k, a_{k - 1})$ as we did in
+\ruleGen\, we visit a sequence of compositions. We do
+this using the succession rule for nonterminal compositions of
+\theoremRef{the-nonterminal-lexsucc}. We know that the first composition
+visited by this loop must be nonterminal, and we can keep applying the
+nonterminal succession rule to this composition until we find that
+$\interrf(x) > y$. In this case we visit the composition given in the
+second case of \theoremRef{the-nonterminal-lexsucc}, and then return to
+the head of the loop and repeat the process. The correctness of
+\accelGen\ is proved in the following theorem.
+
+
+
+\begin{algorithm}[t]
+\caption{$\accelGenHandle{n, m}$}
+\begin{algorithmic}[1]
+\label{alg-accel-gen}
+\REQUIRE \generalAlgorithmRequirements
+\STATE $k \leftarrow 2$              \label{alg-accel-gen-k=2}
+\STATE $a_{1} \leftarrow m - 1$      \label{alg-accel-gen-a1=m-1}
+\STATE $a_{2} \leftarrow n - m + 1$  \label{alg-accel-gen-a2=n-m+1}
+\WHILE {$k \neq 1$}                  \label{alg-accel-gen-k-neq-1}
+    \STATE $y \leftarrow a_{k} - 1$  \label{alg-accel-gen-y=ak-1}
+    \STATE $k \leftarrow k - 1$      \label{alg-accel-gen-k=k-1}   
+    \STATE $x \leftarrow a_{k} + 1$  \label{alg-accel-gen-x=ak+1}
+    \WHILE {$\interrf(x) + \interrf(\interrf(x)) \leq y$}
+        \label{alg-accel-gen-s(x)+s(s(x))<=y}
+        \STATE $a_k \leftarrow x$           \label{alg-accel-gen-ak=x} 
+        \STATE $x \leftarrow \interrf(x)$   \label{alg-accel-gen-x=s(x)} 
+        \STATE $y \leftarrow y - x$         \label{alg-accel-gen-y=y-x} 
+        \STATE $k \leftarrow k + 1$         \label{alg-accel-gen-k=k+1} 
+    \ENDWHILE
+    \STATE $\ell \leftarrow k + 1$   \label{alg-accel-gen-l=k+1}      
+    \WHILE {$\interrf(x) \leq y$}    \label{alg-accel-gen-s(x)<=y} 
+        \STATE $a_k \leftarrow x$          \label{alg-accel-gen-ak=x-v}
+        \STATE $a_{\ell} \leftarrow y$     \label{alg-accel-gen-al=y}
+        \STATE $\visit$ $\sequence{a}{\ell}$ \label{alg-accel-gen-visit-v} 
+        \STATE $x \leftarrow x + 1$        \label{alg-accel-gen-x=x+1}  
+        \STATE $y \leftarrow y - 1$        \label{alg-accel-gen-y=y-1} 
+    \ENDWHILE 
+    \STATE $a_{k} \leftarrow x + y$  \label{alg-accel-gen-ak=x+y} 
+    \STATE $\visit$ $\sequence{a}{k}$\label{alg-accel-gen-visit-o}  
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}\label{the-alg-accel-gen-correctness}
+For every nondecreasing function $\interrfType$ and all positive integers
+$m \leq n$, $\accelGenHandle{n, m}$ generates the set $\sirc(n, m)$ in
+lexicographic order.
+\end{theorem}
+\begin{proof}
+Suppose $\interrfType$ is an arbitrary nondecreasing function, and suppose
+$m \leq n$ are arbitrary positive integers. We proceed by induction on the
+rank $r$ of the elements of $\sirc(n, m)$.
+
+\begin{basecase}{$r = 0$}
+Upon initialisation of $\accelGenHandle{n, m}$ we enter the main loop, and
+set $x\leftarrow m$, $y \leftarrow n - m$ and $k \leftarrow 1$ before
+reaching line~\ref{alg-accel-gen-s(x)+s(s(x))<=y}. These values are
+identical to the values of the corresponding variables in the
+invocation $\lexMinPrimeHandle{n, m}$ before reaching
+line~\ref{alg-lexmin'-s(x)+s(s(x))<=y} in that algorithm. 
+Comparing Algorithms~\ref{alg-lexmin'} and~\ref{alg-accel-gen}, it is easy
+to verify that the first composition visited by $\accelGenHandle{n, m}$ is
+equal to the composition returned by $\lexMinPrimeHandle{n, m}$.
+Therefore, by \theoremRef{the-alg-lexmin'-correctness}, the composition
+at rank $r = 0$ is correctly visited.
+\end{basecase}
+
+
+\begin{inductivecase}
+Suppose for some $r \leq \nirc(n, m) - 1$ that the composition
+$\sequence{a}{k}$ has been visited by $\accelGenHandle{n,m}$. Let
+us examine the next iteration of the main loop.
+
+Suppose that $r = \nirc(n, m) - 1$. The lexicographically greatest element
+of $\sirc(n, m)$ is $\singletonSequence{n}$, and therefore $k = 1$. Thus,
+as there must be at least two parts in all compositions visited on
+line~\ref{alg-accel-gen-visit-v}, we know that this composition must have
+been visited on line~\ref{alg-accel-gen-visit-o}. Therefore, 
+returning to line~\ref{alg-accel-gen-k-neq-1}, we see that the loop entry
+condition is false, and terminate. Therefore, if we have visited the
+lexicographically last composition, we terminate correctly.
+
+Suppose that $r < \nirc(n, m) - 1$, and let $\sequence{a}{k}$ be the
+composition at rank $r$. Suppose that $\sequence{a}{k}$ has been visited
+on line~\ref{alg-accel-gen-visit-v}. Before entering the loop at
+line~\ref{alg-accel-gen-s(x)<=y}, the condition $\interrf(x) +
+\interrf(\interrf(x)) > y$ must hold true. As $\interrf$ is nondecreasing,
+this property is invariant under any number of subsequent increments to 
+$x$ and decrements to $y$, and so, as $a_{k - 1} = x$ and $a_k =
+y$, $\sequence{a}{k}$ is nonterminal. Then, suppose that $\interrf(a_{k -
+1} + 1) \leq a_k - 1$.   Clearly, we will immediately visit the composition
+$\sequence{a}{k - 2}\concatenate
+\twoPartSequence{a_{k - 1} + 1}{a_k - 1}$, which, by
+\theoremRef{the-nonterminal-lexsucc}, is $\lexsucc(\sequence{a}{k})$.
+Suppose, on the other hand, that $\interrf(a_{k - 1} + 1) > a_k - 1$. Then,
+also by \theoremRef{the-nonterminal-lexsucc}, $\lexsucc(\sequence{a}{k}) =
+\sequence{a}{k - 2}\concatenate\singletonSequence{a_{k - 1} + a_k}$, which
+we will then visit on line~\ref{alg-accel-gen-visit-o}. Therefore, if
+$\sequence{a}{k}$ is visited on line~\ref{alg-accel-gen-visit-v}, then
+$\lexsucc(\sequence{a}{k})$ is visited immediately after. 
+
+Suppose $\sequence{a}{k}$ has been visited on
+line~\ref{alg-accel-gen-visit-o}. Then, by the analogy with
+\algorithmRef{alg-lexmin'}, we know that the next composition visited must
+be $\sequence{a}{k - 2}\concatenate\lexmin(a_{k - 1} + a_k, a_{k - 1} +
+1)$, and therefore we correctly visit the composition at rank $r + 1$ by
+the generic lexicographic succession rule.
+\end{inductivecase}
+
+Therefore, $\accelGenHandle{n,m}$ visits all elements of
+$\nirc(n, m)$ in lexicographic order. Hence, the algorithm correctly
+generates the set $\sirc(n, m)$ for any nondecreasing function
+$\interrfType$ and all positive integers $m \leq n$.
+\end{proof}
+
+Thus, \accelGen\ correctly generates all interpart
+restricted compositions of $n$ for any nondecreasing function
+$\interrfType$. We shall evaluate the effectiveness of our modifications
+to  \ruleGen\ in the next section. 
+
+\subsection{Analysis} \label{sec-girc-accelerated-algorithm-analysis}
+In our analysis we wish to determine the total number of read and
+write operations~\cite{kemp-generating} incurred in generating the set
+$\sirc(n, m)$, for some nondecreasing restriction function
+$\interrfType$, using \accelGen\ 
+(\algorithmRef{alg-accel-gen}). The key to this analysis is 
+the variable $k$: it controls termination of the algorithm, and
+it is updated only via increment and decrement operations. We can therefore
+infer the total number of iterations of each of the loops by reasoning
+about the number of increments and decrements performed on $k$. Before
+we can do this,  we must determine the number of compositions 
+visited in the inner loop. Thus, letting $\freq{alg-accel-gen-visit-v}(n,
+m)$ be the number of times line~\ref{alg-accel-gen-visit-v} is executed in
+the process of generating the set $\sirc(n, m)$ using
+\accelGen, we get the following lemma.
+
+\begin{lineFrequencyLemma}{alg-accel-gen}{visit-v}{n,m}{\nnirc(n, m)}
+By \lemmaRef{lem-lexmin-terminal-nonterminal} and the analogy between
+\algorithmRef{alg-lexmin'} and \algorithmRef{alg-accel-gen} we know
+that the composition visited on line~\ref{alg-accel-gen-visit-v} during
+the first iteration of the while loop must be nonterminal. Furthermore, we
+know that compositions visited during subsequent iterations of this loop
+must be nonterminal since, because $\interrf$ is nondecreasing,  the
+condition
+$\interrf(x) + \interrf(\interrf(x)) > y$ is invariant under any number of
+subsequent increments to $x$ and decrements to $y$.
+Then, by \lemmaRef{lem-lexmin-terminal-nonterminal} we know that all
+compositions visited on  line~\ref{alg-accel-gen-visit-o} must be
+terminal, and so all nonterminal compositions must be visited on
+line~\ref{alg-accel-gen-visit-v}. Therefore,
+line~\ref{alg-accel-gen-visit-v}
+is executed exactly $\nnirc(n, m)$ times and so
+$\freq{alg-accel-gen-visit-v}(n, m) = \nnirc(n, m)$, as required.
+\end{lineFrequencyLemma}
+
+\lemmaRef{lem-freq-alg-accel-gen-visit-v} shows us that all nonterminal
+interpart restricted compositions in $\sirc(n, m)$ are visited on
+line~\ref{alg-accel-gen-visit-v}, and therefore the terminal
+compositions must be visited
+on line~\ref{alg-accel-gen-visit-o}. From this information we can
+determine the number of decrement operations on $k$, and hence the number
+of increments. Thus, letting $\freq{alg-accel-gen-k=k-1}(n,m)$ and 
+$\freq{alg-accel-gen-k=k+1}(n,m)$ be the number of times
+lines~\ref{alg-accel-gen-k=k-1} and~\ref{alg-accel-gen-k=k+1} are
+executed, respectively, during the execution of
+\accelGenHandle{n, m}, we get the following lemmas.
+
+\begin{lineFrequencyLemma}{alg-accel-gen}{k=k-1}{n,m}{\ntirc(n, m)}
+By \lemmaRef{lem-freq-alg-accel-gen-visit-v} we know that $\nnirc(n, m)$
+compositions from the set $\sirc(n, m)$ are visited on
+line~\ref{alg-accel-gen-visit-v}. By
+\theoremRef{the-alg-accel-gen-correctness}, \algorithmRef{alg-accel-gen}
+correctly visits all $\nirc(n, m)$ interpart restricted compositions in
+$\sirc(n, m)$, and so the remaining $\nirc(n,m) - \nnirc(n, m) = \ntirc(n,
+m)$ compositions must be visited on line~\ref{alg-accel-gen-visit-o}.
+Thus, line~\ref{alg-accel-gen-visit-o} is executed $\ntirc(n, m)$ times,
+and by Kirchhoff's Law, line~\ref{alg-accel-gen-k=k-1}
+is executed an equal number of times.
+Therefore, $\freq{alg-accel-gen-k=k-1}(n,m) = \ntirc(n, m)$, as required.
+\end{lineFrequencyLemma}
+
+\begin{lineFrequencyLemma}{alg-accel-gen}{k=k+1}{n,m}{\ntirc(n, m) - 1}
+\algorithmRef{alg-accel-gen} begins with $k = 2$ and terminates when $k =
+1$, and $k$ is modified only on lines~\ref{alg-accel-gen-k=k-1}
+and~\ref{alg-accel-gen-k=k+1}. The statement $k \leftarrow k - 1$ is
+executed $\ntirc(n, m)$ times by \lemmaRef{lem-freq-alg-accel-gen-k=k-1};
+therefore, the statement  $k \leftarrow k + 1$
+(line~\ref{alg-accel-gen-k=k+1}) must be executed $\ntirc(n, m) - 1$
+times. Therefore,  $\freq{alg-accel-gen-k=k+1}(n, m) = \ntirc(n, m) - 1$
+\end{lineFrequencyLemma}
+
+Using Lemmas~\ref{lem-freq-alg-accel-gen-visit-v},
+\ref{lem-freq-alg-accel-gen-k=k-1} and~\ref{lem-freq-alg-accel-gen-k=k+1}
+we can now determine the exact number of read and write operations
+performed during the complete execution of the
+\accelGenHandle{n, m}. Letting $\trs{alg-accel-gen}(n, m)$ and 
+$\tws{alg-accel-gen}(n, m)$ be the total number of reads and writes,
+respectively, performed by \accelGen\ in the process of
+generating $\sirc(n, m)$, we get the following theorems.
+
+\begin{totalReadsTheorem}{alg-accel-gen}{n, m}{2\ntirc(n,m)}
+Read operations are performed on lines~\ref{alg-accel-gen-y=ak-1}
+and~\ref{alg-accel-gen-x=ak+1}. By \lemmaRef{lem-freq-alg-accel-gen-k=k-1}
+we know that these statements are executed $\ntirc(n, m)$ times each, and
+so we get a total of $2\ntirc(n, m)$ read operations. Therefore, 
+$\trs{alg-accel-gen}(n, m) = 2\ntirc(n, m)$, as required.
+\end{totalReadsTheorem}
+
+\begin{totalWritesTheorem}{alg-accel-gen}{n, m}
+{2\nirc(n, m) - 1}
+Write operations are performed on lines~\ref{alg-accel-gen-ak=x},
+\ref{alg-accel-gen-ak=x-v}, \ref{alg-accel-gen-al=y}
+and~\ref{alg-accel-gen-ak=x+y} of \algorithmRef{alg-accel-gen}. By
+\lemmaRef{lem-freq-alg-accel-gen-k=k+1}
+line~\ref{alg-accel-gen-ak=x} is executed $\ntirc(n,m) - 1$ times;
+\lemmaRef{lem-freq-alg-accel-gen-visit-v}
+demonstrates that  lines~\ref{alg-accel-gen-ak=x-v}
+and~\ref{alg-accel-gen-al=y} are executed
+$\nnirc(n, m)$ times each; and by \lemmaRef{lem-freq-alg-accel-gen-k=k-1}
+line~\ref{alg-accel-gen-ak=x+y} is executed $\ntirc(n, m)$ times. Thus,
+summing these individual contributions we get  $\tws{alg-accel-gen}(n, m) =
+2\ntirc(n, m) + 2\nnirc(n, m) -1 = 2\nirc(n, m) - 1$.
+\end{totalWritesTheorem}
+
+Having completed our analysis of \accelGen, we
+complete our development of lexicographic generation algorithms for
+interpart restricted compositions. In this section, by identifying a
+special case in the lexicographic succession rule for interpart restricted
+compositions we developed an accelerated algorithm to generate all
+interpart restricted compositions. We have now analysed this algorithm, and
+so we are in a position to compare our basic and accelerated algorithms for
+generating interpart restricted compositions. This is the purpose of the
+next subsection.
+
+\subsection{Comparison}\label{sec-girc-accelerated-algorithm-comparison}
+In this section we have developed an \scarequote{accelerated} algorithm to
+generate interpart restricted compositions, \accelGen. It is not clear
+whether this algorithm is actually more efficient than \ruleGen,
+which is, after all, constant amortised time. We shall examine these
+algorithms from a theoretical and empirical perspective in this subsection.
+
+Considering \ruleGen\ (\algorithmRef{alg-rule-gen}) first, we derived the
+following totals for the number of read and write operations required.
+\begin{equation}\label{trs-tws-alg-rule-gen}
+\trs{alg-rule-gen}(n,m) = 2\nirc(n,m) \quad \text{and} \quad
+\tws{alg-rule-gen}(n,m) = 2\nirc(n,m) - 1 
+\end{equation}
+Therefore, using \ruleGen\ we can generate all
+$\nirc(n,m)$ elements of the set $\sirc(n,m)$ using $2\nirc(n,m)$ read and
+$2\nirc(n,m) -1$ write operations. Then, considering the accelerated
+algorithm, \accelGen\ (\algorithmRef{alg-accel-gen}), we derived the
+following totals for the number read and write operations.
+\begin{equation}\label{trs-tws-alg-accel-gen}
+\trs{alg-accel-gen}(n,m) = 2\ntirc(n,m) \quad \text{and} \quad
+\tws{alg-accel-gen}(n,m) = 2\nirc(n,m) - 1 
+\end{equation}
+From the perspective of the number of read and write operations
+involved, the only difference between the algorithms is
+that \ruleGen\ requires $2\nirc(n,m)$ reads whereas 
+\accelGen\ requires $2\ntirc(n,m)$. Clearly, the
+difference between the algorithms, if any, is entirely dependent on the
+relationship between the number of terminal compositions, $\ntirc(n,m)$,
+ and the total number of interpart restricted compositions, $\nirc(n,m)$.
+
+As we have previously noted, there does not appear to be any simple
+general relationship between $\ntirc(n, m)$ and $\nirc(n, m)$.
+For some particular cases, such as when $\interrf(x) = 1$, the
+relationship is obvious. In general, however, the relationship
+between these numbers does not appear to follow any simple pattern. Thus,
+having been unable to derive a general relationship between $\nirc(n, m)$
+and $\ntirc(n, m)$, we shall have to satisfy ourselves with some numerical
+data.
+
+\begin{table}[!t]
+\begin{center}
+\inputDataTable{data/ircs/terminal-nonterminal-proportions}
+\end{center}
+\renewcommand{\thisCaptionSummary}{Number terminal and nonterminal 
+interpart restricted compositions of $n$ for several restriction
+functions.}
+\caption[\thisCaptionSummary]{
+\thisCaptionSummary\ For each value of $n$ and $\interrf$ the proportion
+of the compositions in $\sirc(n)$ that are terminal is also shown. 
+\label{tab-terminal-nonterminal-proportions}}
+\end{table}
+
+In \tableRef{tab-terminal-nonterminal-proportions} we see
+the numbers of terminal and nonterminal compositions for $n = 10, 100,
+1000$ for several restriction functions. We can see from these
+data that the maximum fraction of terminal compositions in the set
+$\sirc(n)$
+is $0.5$, and this occurs for the unrestricted compositions of $n$. For
+other restriction functions this fraction is much smaller,
+the extreme example being when $\interrf(x) = 2x$. Putting these data
+back into the context of our generation algorithm, since the relative
+durations of the algorithms is inextricably tied to the fraction of
+terminal compositions in the set $\sirc(n)$, we should expect to see, not a
+constant difference between the algorithms, but one that varies widely.
+The accelerated algorithm should always require less time than the direct
+succession rule algorithm, but this difference will vary depending
+on the restriction function.
+
+\subsubsection{Empirical Evaluation}
+We have predicted theoretically that the accelerated algorithm 
+developed in this section (\accelGen)  should be significantly more
+efficient than the succession rule based algorithm developed in
+the previous section  (\ruleGen). We shall now perform an empirical
+analysis of these algorithms, to determine whether our theory reflects
+practice on an actual computer. Before we begin our comparison, we shall
+first deal with the necessary methodological issues.
+
+Theoretical analyses are subject to pitfalls associated with the innate
+simplification of the problem which is required~\cite{knuth-dangers}, but
+empirical comparisons are also prone to leading to false
+conclusions. In the context of his comparison of permutation generation
+algorithms~\cite{sedgewick-permutation}, Sedgewick has noted that
+\inlinequote{many misleading conclusions have been drawn and reported in
+the literature based on empirical performance statistics comparing
+particular implementations of particular algorithms.} Sedgewick then
+goes on to remark that, in many comparisons of permutation 
+generation methods, \inlinequote{the empirical tests which have been
+performed have really been comparisons of compilers, programmers and
+computers, not algorithms.}
+
+Sedgewick's concerns are pertinent, and we alleviate the
+three factors he identifies (namely, the compilers, programmers and
+computers involved) by taking the following steps in all of the
+experiments we conduct in this dissertation. The issue of comparing
+programmers is mitigated by using literal and unmeliorated implementations
+of the algorithm listings involved. That is, in the high level languages
+used we implement the algorithms literally and exactly as
+given. Any programmer given the algorithm listings can then implement the
+algorithms exactly as provided, and reproduce the experiments. Certain
+improvements can be made to all of the algorithms, such as using pointers
+to refer to array elements in the C implementations, but such improvements
+tend to apply equally to all implementations, and thus cancel out. It is
+not practical to exhaustively compare the algorithms piecewise with all
+conceivable implementation improvements applied to each; even by taking
+this step there would surely be some further improvement to be made. The
+most we can hope to provide with our empirical comparison is to provide an
+assurance of \emph{likelihood}: given the theoretical and empirical
+evidence presented, it seems likely that a certain conclusion can be drawn,
+with a reasonable degree of confidence in its validity.
+
+We address Sedgewick's assertion that empirical comparisons are often
+comparisons of compilers and computers by taking two steps, both of which
+are intimately related to addressing Sedgewick's criticisms. Firstly,
+compilation is performed in the simplest feasible manner by disabling 
+all extra compiler \scarequote{optimisations}. We can then
+hope that it is the algorithms themselves compared and
+not the implementation's suitability for compiler meliorations.
+Secondly, in an attempt to alleviate the problems caused by performing
+experiments on a single computer, we compare implementations of
+the algorithms in the C and Java languages. (Other languages such as 
+Python and Haskell were also considered. The programs written in these 
+languages, however, were unable to generate numbers of partitions of the 
+orders of magnitude appropriate for C and Java in a feasible amount 
+of time. If the numbers of partitions  generated in experiments were 
+reduced to values suitable for Python or Haskell, the  amount of time required
+by the C and Java implementations would be far too brief to measure accurately.)  We should, in this
+way, get a good indication of the  computational properties of the
+algorithms involved on any reasonable computer. Specifically, all
+experiments in this dissertation we performed on the following platforms.
+The C programs were compiled using GCC version 3.3.4 (with compiler
+\scarequote{optimisations} turned off), and the Java programs compiled and
+run on the Java\textsuperscript{\texttrademark} 2 
+Standard Edition, version 1.4.2. All programs were executed on an
+Intel\textsuperscript{\textregistered}
+Pentium\textsuperscript{\textregistered} 4 processor running Linux kernel
+2.6.8.
+
+In each case the total amount of time required to generate the set of
+compositions in question was measured. In the case of C it was possible to
+measure the \scarequote{user time}, or the total processor time the
+process used in executing instructions of its program, using the
+\programFormat{times} function. When measuring the time required to
+generate compositions using the Java programming language, it was
+necessary to measure the \scarequote{wall clock} time, or the amount of
+time which elapsed from the initiation of the generation algorithm and its
+completion. In either case each experiment was repeated five times, and
+the minimum value from these five runs recorded. (The minimum rather than
+the average is appropriate here as the algorithms require a fixed number of
+instructions to run. Thus the minimum is the value least affected by other
+processes running on the processor, and represents the closest
+approximation to the actual time spent executing the algorithm.)
+
+The precise time required for each experiment is of little interest to us
+here. We wish, instead, to ascertain whether our theoretical models for the
+runtime of each algorithm are accurate representations of actual
+implementations of the algorithms. Thus we report the amount of time
+required to generate a given set of compositions using the
+improved algorithm divided by the time required by the succession rule
+based algorithm. In this way we can determine the difference in
+running times between the two algorithms, under a given implementation.
+We also report the predicted ratio of the running times under the total
+read-write operation model discussed in the previous subsection. In this
+case we simply added the total number of read and write operations
+incurred for each algorithm (hence assuming that the cost or a read operation
+is equal to the cost of a write operation), and reported the computed ratio between the
+two algorithms.
+
+\begin{table}[!t]
+\inputDataTable{data/ircs/rule-accel-comparison}
+\renewcommand{\thisCaptionSummary}{A comparison of the rule-based and
+accelerated algorithms to generate interpart restricted compositions.}
+\caption[\thisCaptionSummary]{\thisCaptionSummary
+\label{tab-irc-rule-accel-comparison}}
+\end{table}
+
+
+Returning to the particular experiments we are interested in for this
+section,  we implemented both algorithms in the C and Java languages, as
+ discussed above. For each value of the restriction function we implemented
+a separate algorithm with the appropriate value for $\interrf(x)$
+substituted into the algorithm listings. Direct implementations of
+\ruleGen\ and \accelGen\ were used.  A representative set of restriction
+functions were used for the experiment. These include the restriction
+functions to describe the unrestricted compositions, the unrestricted
+partitions and the partitions
+into distinct parts. For each restriction function values of $n$ were
+chosen such that $n$ is the smallest integer  where $\nirc(n) > 1\times10^x$ and $\nirc(n) > 5 \times10^x$ for $x = 7$ and $x = 8$.  In this way we can compare
+the algorithms on different instances of the restriction function while
+generating \scarequote{realistic} numbers of compositions. The numbers of compositions generated  simply reflect
+the power of the computer used in the experiments. The upper bound, $5\times10^8$, is chosen such that the overall experiment can be run in a reasonable amount of time and the lower bound chosen such that the amount of time required can be 
+measured with some degree of accuracy. (The total amount of time required to 
+run all of the experiments in this dissertation on the machine in question is 
+approximately ten hours.)
+
+The results of these experiments are shown in
+\tableRef{tab-irc-rule-accel-comparison}. We can see that in all cases,
+for all values of $n$ and all values of the restriction function, the
+accelerated algorithm is significantly more efficient. The difference is
+quite extreme when $\interrf(x) = 2x$, as is to be expected. The
+theoretically
+derived ratio of the two algorithms, computed by counting the total read
+and write operations for the two algorithms as per our analyses, is also
+shown. We can see that this ratio consistently overestimates the ratio,
+and this is also to be expected. In our theoretical predictions, we
+specifically assume that the costs of read and write operations are equal.
+One of the effects of the accelerated algorithm, however, is to
+significantly reduce the cost of a write operation. Thus, a write operation
+will cost less on average in the accelerated algorithm than in the
+rule-based algorithm, and therefore a direct comparison based on these
+counts will not take this property into account.
+
+\section{Summary}\label{sec-girc-summary}
+In this chapter we have developed efficient algorithms to generate
+interpart restricted compositions of $n$ for any nondecreasing restriction
+function. We have developed a simple recursive algorithm that can be
+trivially shown to have the constant amortised time property. We then
+developed an abstract succession rule for interpart restricted
+compositions, a rule that transforms any given composition into its
+immediate lexicographic successor. We then implemented this rule as a
+generation algorithm, and proved that it also has the constant amortised
+time property by counting the number of read and write operations
+(on the compositions themselves) incurred by the algorithm in generating
+all interpart restricted compositions of $n$. We also briefly examined
+some commensurable algorithms from the literature, and demonstrated that
+this direct implementation of our succession rule is at least competitive
+with the algorithms from the literature to generate specific subsets of
+the interpart restricted compositions. We then developed a means of
+improving the efficiency of this algorithm by introducing the theory of
+\scarequote{terminal} and \scarequote{nonterminal} compositions. This
+auxiliary theory allowed us to find efficiently implementable special
+cases in the general succession rule. Empirical observation demonstrates
+that these special cases are quite successful: our accelerated algorithm
+ is strictly more efficient than the direct implementation of the
+succession rule, and can lead to large improvements in efficiency in
+certain instances.
+
+\iffullcompile\else
+    \bibliographystyle{alpha}
+    \bibliography{../thesis}
+    \end{document}
+\fi
+

@@ -1,0 +1,34 @@
+\setlength{\unitlength}{6mm}
+\newcommand{\tick}[2]{%
+    \put(#1,#2){\line(0,1){0.25}}
+    \put(#1,#2){\line(0,-1){0.25}}} 
+\newcommand{\ticklabel}[1]{\small{$#1$}}
+\begin{picture}(18,4)(2,0)
+\linethickness{\boxDiagramLinethickness}
+
+\put(5,2){\line(1,0){15}}
+\tick{5}{2}
+\tick{10}{2}
+\tick{15}{2}
+\tick{20}{2}
+
+\put(2,1){\ticklabel{\interrf(x) = }}
+\put(2,3){\ticklabel{\nirc(n) \sim }}
+
+\put(5,1){\ticklabel{1}}
+\put(9.8,1){\ticklabel{x}}
+\put(14.25,1){\ticklabel{x + 1}}
+\put(20,1){\ticklabel{n}}
+
+\put(5,3){\ticklabel{2^{n - 1}}}
+\put(9.0,3){\ticklabel{ 
+\frac{e^{\pi\sqrt{2n/3}}}{4n\sqrt{3}}
+}}
+\put(14.0,3){\ticklabel{
+\frac{e^{\pi\sqrt{n/3}}} {4n^{3/4} 3^{1/4}}
+}}
+\put(20,3){\ticklabel{1}}
+
+
+\end{picture}
+

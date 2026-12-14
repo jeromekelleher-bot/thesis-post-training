@@ -1,0 +1,303 @@
+% set the full compilation for the top level document.
+\providecommand{\setfullcompile}{\newif \iffullcompile \fullcompilefalse}
+\setfullcompile
+
+% If we are compiling the entire thesis skip this part; otherwise declare the
+% documentclass and continue.
+\iffullcompile\else
+    \input{../header.tex}
+    \input{../includes.tex}
+    \input{../definitions.tex}
+    \begin{document}
+    \setcounter{chapter}{5}
+    \tableofcontents
+\fi
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% In this chapter we talk about the recursive generation of interpart
+% restricted compositions.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setcounter{subthesis}{0}
+\chapter{Conclusions and Future Work}
+In this chapter we conclude the dissertation by summarising the defence of
+our thesis in  \sectionRef{sec-cfw-proof-of-thesis} and briefly examining
+some possibilities for future work in \sectionRef{sec-cfw-future-work}.
+
+\label{cha-cfw}
+\section{Thesis Defence}
+\label{sec-cfw-proof-of-thesis}
+The thesis we set out to defend was the conjunction of four subtheses. We
+shall attend to each of these in turn and briefly summarise its defence.
+
+\begin{subthesis}
+Important classes of restricted partition can be expressed
+concisely by a function $\interrfType$.
+\end{subthesis}
+\begin{defence}
+In \chapterRef{cha-irc} we developed the basic theory required for the
+interpart restricted compositions framework. We demonstrated in
+\sectionRef{sec-irc-an-algorithmic-framework-examples} that, for example,
+the unrestricted partitions are represented by the function
+$\interrf(x) = x$; the partitions into distinct parts by $\interrf(x) = x +
+1$; and the Rogers-Ramanujan partitions by $\interrf(x) = x + 2$. Each of
+these examples of restricted partition has been the subject of extensive
+study for many years, and many more classes may be defined within the
+framework. The representation format is clearly concise.
+\end{defence}
+
+\begin{subthesis}
+It is possible to define an efficient algorithm to enumerate
+partitions with restrictions expressed by such a function. 
+\end{subthesis}
+\begin{defence}
+In \sectionRef{sec-irc-enumeration} we developed a recurrence equation to
+enumerate interpart restricted compositions. We proved the correctness of
+this recurrence in \theoremRef{the-nirc} and used it to
+define a dynamic programming enumeration algorithm. This enumeration
+algorithm requires $\bigoh{N^2}$ time and space to compute $\nirc(n, m)$
+for all $1 \leq m \leq n \leq N$. There is no more efficient known method
+to enumerate restricted classes of partitions \emph{in
+general}~\cite{sanchis-parallel}.
+\end{defence}
+
+\begin{subthesis}
+It is possible to efficiently generate all restricted partitions
+where the corresponding restriction function is nondecreasing.
+\end{subthesis}
+\begin{defence}
+In \chapterRef{cha-girc} we developed, and proved the correctness
+ of, generation algorithms for interpart restricted compositions. Each of
+these algorithms requires that the restriction function be nondecreasing.
+We proved that these algorithms generate interpart restricted
+compositions in constant amortised time
+in \sectionRef{sec-girc-recursive-algorithm-analysis},
+\sectionRef{sec-girc-succession-rule-analysis} and 
+\sectionRef{sec-girc-accelerated-algorithm-analysis}. Constant amortised
+time performance is considered to be the \inlinequote{ultimate goal in
+efficiency}~\cite{martinez-efficient} for combinatorial generation
+algorithms.
+\end{defence}
+
+\begin{subthesis}
+It is possible to define algorithms to generate ascending
+compositions that are more efficient than the most efficient
+known commensurable algorithms to generate descending compositions.
+\end{subthesis}
+\begin{defence}
+In \chapterRef{cha-gap} we compared concrete instantiations of our
+interpart restricted generation algorithms with commensurable descending
+composition generation algorithms from the literature. In
+\sectionRef{sec-gap-recursive-algorithms-comparison} we compared our
+recursive ascending composition generation algorithm with Ruskey's
+recursive descending composition generator. We proved that while the
+ascending composition generator required exactly $\nump(n)$ invocations to
+generate all partitions of $n$, Ruskey's algorithm required $\nump(n) +
+\nump(n - 1)$. We demonstrated that this is an asymptotically significant
+difference, since $\nump(n) / \nump(n - 1)$ tends towards $1$ as $n$
+becomes large. Therefore, it is possible to define a recursive ascending
+composition generator that is more efficient than the most efficient known
+commensurable descending composition generator.
+
+In \sectionRef{sec-gap-succession-rules-comparison} we compared direct,
+unmeliorated implementations of the succession rules for ascending and
+descending compositions. We demonstrated that the ascending composition
+generation algorithm required $2\nump(n)$ read and $2\nump(n)$ write
+operations, and the descending composition generation method required
+$\sum_{x = 1}^{n}\nump(x)$ read and $\sum_{x = 1}^{n}\nump(x)$ write
+operations to generate all partitions of $n$. It follows that the average
+number of read and write operations required to generate an ascending
+composition is constant, whereas the average number of read and write
+operations required to generate a descending composition grows with
+$\sqrt{n}$, using direct implementations of the respective succession
+rules. Therefore, it is possible to define a direct implementation of the
+succession rule for ascending compositions that is more efficient than the
+most efficient known commensurable descending composition generator.
+
+In \sectionRef{sec-gap-accelerated-algorithms-comparison} we compared the
+most efficient known algorithms to generate ascending and descending
+compositions. The ascending composition generator used was a concrete
+instantiation of our accelerated algorithm to generate interpart
+restricted compositions, and the descending composition generator was
+\twoAuthor{Zoghbi}{\Stojmenovic}'s algorithm. We demonstrated, theoretically and
+empirically, that the ascending composition generator was significantly
+more efficient than \twoAuthor{Zoghbi}{\Stojmenovic}'s descending composition
+generator. Therefore, it is possible to define an algorithm to generate
+ascending composition that is more efficient than the most efficient known
+descending composition generator.
+\end{defence}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Future Work}
+\label{sec-cfw-future-work}
+In this dissertation we have been chiefly concerned with justifying the
+usage of ascending compositions to encode partitions for systematic
+generation. The convention of explicitly defining a partition as a
+descending composition is a deeply established one, and it was necessary
+to thoroughly examine its fundamental implications. The decision to encode
+partitions as ascending compositions is not a frivolous one, and
+conventions should  not be altered without good reason. 
+For this reason, we have concentrated on material directly relevant to
+defending the usage of ascending compositions. Topics peripheral to
+this issue have been examined but not expanded upon, and many interesting
+possibilities for future work exist. In this section we present a brief
+outline of some avenues for future research that seem promising.
+
+\subsubsection{A Gray Code}
+\begin{floatingfigure}[r]{25mm}
+\inputGraphicsFile{graycode-rogers-ramanujan-partitions-11.tex}
+\end{floatingfigure}
+\noindent We have concentrated exclusively on the lexicographic ordering
+for
+our generation algorithms in this dissertation. As we saw in
+\sectionRef{sec-litrev-combinatorial-generation-generation-order}, there
+is one other ordering commonly used in combinatorial generation, known as
+the Gray code, or minimal change orders. Gray codes are not unique, and
+are not defined in a rigorous fashion across different objects: the term
+is loosely taken to mean an ordering in which successive objects differ by
+some small pre-specified amount. Savage has defined a Gray code over
+partitions~\cite{savage-gray} where successive partitions differ by adding
+$1$ to one part and subtracting $1$ from another.  Subsequent work
+extended Savage's Gray code over partitions to operate on partitions into
+distinct parts, and partitions where certain congruence conditions on the
+parts are met~\cite{rasmussen-gray}. We propose a different sort of Gray
+code here, where we limit not the amount of change to particular parts,
+but instead limit the number of parts which are changed. In the figure
+above we show the Rogers-Ramanujan partitions of $11$ arranged in this new
+Gray code. The ordering obtained is easily found by modifying any of the
+generation algorithms. In the figure, we can see that no more than three
+parts are modified in any one transition, and this would appear to be a
+property of the Gray code in general. This property then ensures that the
+generation algorithms for interpart restricted compositions are
+\emph{loopless} and so the delay between successive visits is fixed. The
+fact that a maximum of three parts change on successive iterations also
+allows consumer procedures to reduce the amount of work performed at each
+visit, thereby significantly improving the efficiency of the overall
+process of generation and consumption. Defining such algorithms,
+developing a succession rule for the Gray code and proving that it has the
+required properties for \emph{all} instances of the restriction function
+is a challenging possibility for future work.
+\vspace{1em}
+
+\subsubsection{Optimum Generation of Partitions} 
+We have discussed the relative efficiency of generating
+ascending and descending compositions at length. We have not considered,
+however,
+the concept of \emph{optimum} algorithms: algorithms that make the fewest
+possible read and write operations to generate all ascending or descending
+compositions of $n$. Computing the optimum number of write operations is
+not a difficult concept: there is a perfect trajectory through the
+write-tape for ascending and descending compositions (this value does not
+appear to correspond to any known combinatorial quantity, however). A much
+more difficult problem is determining what the least possible number of
+\emph{read} operations is. It seems likely that optimum write paths
+for generation algorithms may only be bought at the expense of extra read
+operations, and so there is an interesting concept of an optimum balance
+which may be found.
+
+\subsubsection{Generating Restricted Compositions} 
+Numerous open problems exist with regard to generating
+classes of
+composition that do not correspond to partitions. For example, no
+efficient algorithm is known to generate compositions into odd
+parts~\cite{grimaldi-compositions-odd}, compositions with no occurrence of
+a particular value~\cite{chinn-compositions}, $(1,
+k)$-compositions~\cite{chinn-1k}, compositions with
+parts drawn from some pre-specified set~\cite{heubach-compositions},
+compositions with a specified number of rises, levels and
+drops~\cite{huebach-rises} or Carlitz compositions~\cite{knopfmacher-on}.
+Generating restricted compositions is far more challenging than generating
+partitions as the ordering we enforce to mimic the unsortedness
+requirement greatly facilitates the generation process. Thus, defining a
+constant amortised time algorithm to generate compositions into distinct
+parts would be a remarkable result.
+
+\subsubsection{Enumerating Interpart Restricted Compositions}  
+There are many aspects of \chapterRef{cha-girc} that can be extended.
+One possibility is a general asymptotic formula for interpart restricted
+compositions. Asymptotic formulas would appear to be
+known only for the instances $\interrf(x) = 1$, $\interrf(x)= 2$,
+$\interrf(x) = x$ and $\interrf(x) = x + 1$. Perhaps using this
+information an asymptotic formula parameterised by the restriction
+function would be possible. A more realistic problem is to develop a
+generating function for the interpart restricted compositions, which may
+be derived from the recurrence relations provided in
+\sectionRef{sec-irc-enumeration}.
+
+Another interesting problem that has arisen is to find a general
+relationship between the terminal interpart
+restricted compositions of $n$ and the total number of interpart
+restricted compositions of $n$. We proved that the number of terminal
+ascending compositions of $n$ is $\nump(n) - \nump(n - 2)$, and it is not
+difficult to derive the relationship for certain other simple instances of
+the framework. In general, however, there would not appear to be any
+obvious relationship between $\ntirc(n)$ and $\nirc(n)$. It would be an
+interesting problem to prove (or disprove) 
+that such a relationship exists.
+
+\subsubsection{Nonsquashing Interpart Restricted Compositions}
+\begin{floatingfigure}{18mm}
+\inputGraphicsFile{squashed-partition-10.tex}
+\end{floatingfigure}
+\noindent A topical class of restricted partition from the literature are
+the \emph{non-squashing
+partitions} of a given number~\cite{sloane-non-squashing}. Suppose that we
+have boxes labelled with positive integers. A box with label $j$ weighs $j$
+grams and can support $j$ grams in total. We wish to build stacks of boxes
+in such a way as to ensure that no box is squashed by the weight of the
+boxes above it. On the right we see an example of a squashed partition,
+since box $\mathit{4}$ cannot support the $6$ grams stacked upon it.
+The problem is then to count (or generate) the
+stacks of boxes with total weight $n$ grams which are non-squashing. 
+We can define the non-squashing partitions more precisely. Each stack of
+boxes is represented by a composition $n = \longsum{a}{k}$ where 
+$\longsum{a}{j} \leq a_{j + 1}$ for $1 \leq j <
+k$~\cite{sloane-non-squashing}. 
+We can modify
+\algorithmRef{alg-rec-gen} to allow us generate partitions
+of this class by keeping track of the sum of the parts assigned so far and
+determining if the next assignment will squash any of these values. It is
+possible to define the algorithm such that the constant amortised time
+property is maintained. We can then also generate
+non-squashing partitions into distinct parts~\cite{rodseth-arithmetic},
+non-squashing \Gollnitz-Gordon partitions, and so forth. Determining
+the combinatorial properties of non-squashing interpart restricted
+compositions is an interesting possibility for future work.
+\vspace{1em}
+
+\subsubsection{Restricted $\interrf$-Chain Length}
+\newcommand{\maxChainLength}[0]{\ensuremath{\ell}}
+\twoAuthor{Gordon}{Ono}~\cite{gordon-divisibility} studied the partitions of $n$
+where no parts are multiples of $r$. The number of such partitions is also
+equal to the number of partitions with no more than $r - 1$ copies of any
+part~\cite[\pageNumber{68}]{honsberger-mathematical}, and it is this class
+of partition we are concerned with here.  Given a composition $a =
+\sequence{a}{k}$ interpart restricted by
+$\interrf$, define a \emph{$\interrf$-chain} in $a$ as a sequence
+$\sequence[l]{a}{t}$ such that $\interrf(a_j) = a_{j + 1}$ for $l \leq j
+< t$. For example, if we let $\interrf(x) = x + \iverson{x\mbox{ even}}$
+the composition
+\[
+2 + 3 + 3 + 3 + 3 + 4 + 6
+\]
+of $24$ contains one $\interrf$-chain of length $4$ ($3 + 3 + 3+ 3$) and
+one $\interrf$-chain of length $2$ ($2 + 3$). \twoAuthor{Alladi}
+{Berkovich}~\cite{alladi-gollnitz} studied \Gollnitz-Gordon partitions with
+chains which they defined as \inlinequote{a maximal string of parts
+differing by exactly $2$}, and the notion of $\interrf$-chains just
+defined is a generalisation of this. Other notions such as generalising 
+$p$-regular partitions~\cite[\sectionNumber{7}]{alladi-partition} also
+present an interesting possibility for future work.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\iffullcompile\else
+    \bibliographystyle{alpha}
+    \bibliography{../thesis}
+    \end{document}
+\fi

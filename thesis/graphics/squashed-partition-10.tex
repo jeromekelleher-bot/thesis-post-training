@@ -1,0 +1,23 @@
+\setlength{\unitlength}{8mm}
+\begin{picture}(1.5,4.5)(0,0)
+\linethickness{\boxDiagramLinethickness}
+
+%vertical lines
+\put(0,0){\line(0,1) {4}}
+\put(1,0){\line(0,1) {4}}
+\put(01.5,0.5){\line(0,1) {4}}
+
+%horizontal and depth lines
+\multido{\i=0+1}{5}{
+    \put(0,\i){\line(1,0){1}}
+    \put(1,\i){\line(1,1){0.5}}    
+}
+\put(0.5,4.5){\line(1,0){1}}
+\put(0,4){\line(1,1){0.5}} 
+
+% Labels
+\put(0.33,0.33){\large{$\mathit{4}$}}
+\put(0.33,1.33){\large{$\mathit{3}$}}
+\put(0.33,2.33){\large{$\mathit{2}$}}
+\put(0.33,3.33){\large{$\mathit{1}$}}
+\end{picture}
