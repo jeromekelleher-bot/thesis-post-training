@@ -131,22 +131,42 @@ def run : Nat → PC → Option (List Event × PC)
     | none => some ([],s)
     | some (e,t) => (run fuel t).map fun (rest, halted) => (e ++ rest, halted)
 
+/-- A visit pays for the following outer-loop advance, whose event list is empty. -/
+private def credit : PC → Nat
+  | .fill .. => 0
+  | .next .. => 1
+
+private theorem step_length {s t e} (h : Step s e t) :
+    1 + credit t = e.length + credit s := by cases h <;> rfl
+
 private theorem runs_of_steps {s t es} (h : Steps s es t) (done : step? t = none) :
-    ∃ bound, ∀ fuel ≥ bound, run fuel s = some (es,t) := by
+    ∃ steps, steps + credit t = es.length + credit s ∧
+      ∀ fuel ≥ steps, run fuel s = some (es,t) := by
   induction h with
   | refl s =>
-    exact ⟨0, fun fuel _ => by cases fuel <;> simp [run, done]⟩
+    exact ⟨0, rfl, fun fuel _ => by cases fuel <;> simp [run, done]⟩
   | cons h _ ih =>
-    obtain ⟨b, hb⟩ := ih done
-    refine ⟨b+1, ?_⟩
-    intro fuel hf
-    cases fuel with
-    | zero => omega
-    | succ f => simp [run, step_exec h, hb f (by omega)]
+    obtain ⟨b, count, hb⟩ := ih done
+    refine ⟨b+1, ?_, ?_⟩
+    · rw [List.length_append]
+      have := step_length h
+      omega
+    · intro fuel hf
+      cases fuel with
+      | zero => omega
+      | succ f => simp [run, step_exec h, hb f (by omega)]
 
-theorem run_halts (n : Nat) (hn : 0 < n) :
-    ∃ bound, ∀ fuel ≥ bound, run fuel (.next [0,n]) = some (trace n, .next [n]) :=
-  runs_of_steps (halts n hn).1 (by rfl)
+theorem run_halts (n fuel : Nat) (hn : 0 < n) (hf : (trace n).length ≤ fuel) :
+    run fuel (.next [0,n]) = some (trace n, .next [n]) := by
+  obtain ⟨steps, hc, hrun⟩ := runs_of_steps (halts n hn).1 (by rfl)
+  simp [credit] at hc
+  exact hrun fuel (hc ▸ hf)
+
+theorem event_length (es : List Event) : es.length = writes es + (visits es).length := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    cases e <;> simp [writes, visits] at * <;> omega
 
 theorem write_in_bounds (p : List Nat) (x y i v : Nat) (hx : 0 < x)
     (hmem : Event.write i v ∈ events p x y) : i < p.length + x + y := by
