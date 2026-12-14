@@ -15,3 +15,7 @@
 *.ind
 *.out
 *~
+
+# Lean build products
+/lean/.lake/
+__pycache__/
