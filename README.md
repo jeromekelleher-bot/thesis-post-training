@@ -103,3 +103,19 @@ After the Lake build, check the executable tables and replay the proof records.
 uv run tools/check_tabulate.py
 uv run tools/replay_algorithm.py tabulate --check-current
 ```
+
+## Chapter 4 LexMin
+
+LexMin fills an array from left to right to construct the least admissible composition
+of n with first part at least m. Lean verifies the greedy recurrence and its iterative
+implementation for positive, nondecreasing restrictions on positive parts. Every least
+element under the corrected order in erratum 4 equals the recurrence value. The exhaustive
+reference minimum also applies when the restriction decreases. [Implementation and proof](lean/Thesis/Algorithms/LexMin.lean)
+
+After the Lake build, compare the listing with cut-pattern enumeration and replay the
+proofs against their pinned source contexts.
+
+```sh
+uv run tools/check_lexmin.py
+uv run tools/replay_algorithm.py lexmin --check-current
+```

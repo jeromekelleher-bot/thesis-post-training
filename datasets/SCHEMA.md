@@ -91,3 +91,24 @@ severity, audits the resulting theorem, and compares the emitted warning message
 format also supports this field. Its RuleAsc machine attempt has `proof_check_failed`
 because the proof check also fails with ordinary warnings. Older pilot attempts can be
 replayed from their original diagnostics.
+
+## LexMin records
+
+The LexMin module supplies proof records for three source items, the definition of the
+minimum, the recurrence theorem and the iterative correctness theorem. Each record points
+to its own thesis span. The fresh attempt at `greedy_first` used a pre-declaration context
+with a guard-binder warning. Its manifest pins that original prefix by digest, and replay
+recovers it from the first compiler submission. The accepted completions use the final
+prefixes. Run `uv run tools/replay_algorithm.py lexmin --export` to regenerate the records.
+
+For proof completions use `uv run tools/capture_counting.py --proof TARGET < prompt.txt`.
+Before contacting the provider, capture elaborates the supplied module and statement with
+a temporary proof hole. The strict compiler must report exactly the hole at the named
+target. Capture records the successful check in `context_preflight`. The check runs
+automatically for prompts ending in `:=`. Use `--preflight-only` to run it locally.
+The LexMin historical prompt predates this check. Its original compiler input remains
+part of the evidence for its rejection.
+
+The standalone LexMin listing is a fourth inventory target. Its `loop` and `run` definitions
+and the two uniqueness theorems are included in the current-module audit. Seven historical
+completions still map to the other three source items.

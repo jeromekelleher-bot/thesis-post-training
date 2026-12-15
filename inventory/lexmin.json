@@ -1,0 +1,104 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "pre_edit_revision": "795bf65c84bbefbe58e0bc62434e2d6a008fd97b",
+  "formal_revision": "fd889c1c10c650f66194e081925a7b4d0dedbab1",
+  "split": "counting-development",
+  "statement_review": "author approved",
+  "human_active_minutes": null,
+  "files": {
+    "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
+    "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
+    "lean/Thesis/IRC/Enumeration.lean": "fdd401e7e70bdbcf4cf4a5970dc6ba68dc66b124323e5909bd928b642e3e813f",
+    "lean/Thesis/Algorithms/RecGen.lean": "f4d946ac726f9a3481ec71a1683a5382ed5184bbdd44eaca5a67c2d22363a28c",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "thesis/girc/girc.tex": "94dd67696b643185586fc3dfdce5a77e5622d02e56a50e668dd9a9c14c3de85b",
+    "lean/Thesis/Algorithms/LexMin.lean": "8e35d29dbedf893acc71745e2e55d90c02f448b6c6dcb8bf8e32fa8829d89708"
+  },
+  "targets": {
+    "def-lexmin": {
+      "file": "Thesis/Algorithms/LexMin.lean",
+      "declarations": [
+        "minimum_exists"
+      ],
+      "reading": "For positive m ≤ n and a restriction positive on positive inputs, the bounded compositions have a lexicographic minimum. The order is List.Lex (<) on parts, using the corrected first-difference index t ≤ min(k,l) and equal-head condition from erratum 4.",
+      "current_evidence": [
+        "Thesis.LexMin.isMinimum_unique"
+      ]
+    },
+    "the-lexmin": {
+      "file": "Thesis/Algorithms/LexMin.lean",
+      "declarations": [
+        "greedy_first",
+        "greedy_minimum"
+      ],
+      "reading": "For positive m ≤ n and a positive restriction nondecreasing on positive parts, take m and recurse when m+σ(m) ≤ n. Otherwise return [n]. The result is admissible and lexicographically least. Every least element agrees with this recurrence.",
+      "current_evidence": [
+        "Thesis.LexMin.greedy_unique"
+      ]
+    },
+    "the-alg-lexmin-correctness": {
+      "file": "Thesis/Algorithms/LexMin.lean",
+      "declarations": [
+        "loop_refines",
+        "run_eq_greedy",
+        "run_eq_minimum",
+        "correct"
+      ],
+      "reading": "For positive m ≤ n the iterative listing runs within n writes and returns the greedy recurrence for any positive restriction. Under monotonicity it returns the lexicographic minimum."
+    },
+    "alg-lexmin": {
+      "file": "Thesis/Algorithms/LexMin.lean",
+      "declarations": [],
+      "current_evidence": [
+        "Thesis.LexMin.loop",
+        "Thesis.LexMin.run"
+      ],
+      "reading": "The standalone listing writes to the next live cell by appending to an array. Each successful test writes the old x and subtracts the newly assigned x from y. The final write is x+y."
+    }
+  },
+  "task_roles": {
+    "nonempty sorted enumeration": [
+      "minimum_exists"
+    ],
+    "strong induction on the total": [
+      "greedy_first"
+    ],
+    "leastness from sorted enumeration": [
+      "greedy_minimum"
+    ],
+    "loop induction with an arbitrary prefix": [
+      "loop_refines"
+    ],
+    "lemma assembly": [
+      "run_eq_greedy",
+      "run_eq_minimum",
+      "correct"
+    ]
+  },
+  "fresh_attempt": {
+    "target": "greedy_first",
+    "prompt_sha256": "5f538db11a9facda1cc89d84d9951a7a04122937df6608ff75aa57257b774022",
+    "accepted": false,
+    "rejection": {
+      "kind": "proof_check_failed"
+    },
+    "statement_suffix": " :=\n",
+    "original_prefix_sha256": "b1f01da13af305498f57265fa3703c90f6327ce317df8223cfb823358c485fc8",
+    "prompt_guidance": "Given the recurrence and the names, namespace and signatures of the existing enumeration branch and stopping lemmas. The original context also warned about the guard proof binder.",
+    "supplied_context": "Invalid under the strict warning policy before any proof was added (unused guard proof binder h)."
+  },
+  "author_review": {
+    "approved_targets": [
+      "def-lexmin",
+      "the-lexmin",
+      "the-alg-lexmin-correctness",
+      "alg-lexmin"
+    ],
+    "module_sha256": "8fa7e4b894a02982a3d36ae890f06c046d75d8c6c352092933eb5a81ac25ffbc",
+    "order_convention": "The author approved erratum 4 for Definition 4.1: the first differing index may include the last common position, and comparison of tails requires equal heads.",
+    "theorem_statements": "For 1 ≤ m ≤ n and a positive restriction nondecreasing on positive parts, the greedy recurrence gives the unique least admissible composition with first part at least m. Equality in m + σ(m) ≤ n takes the recursive branch. The iterative listing terminates and returns this minimum.",
+    "array_convention": "Standalone LexMin appends to the live prefix. For RuleGen, the author approved using a cursor into the existing buffer and proving agreement on the live prefix even when unused cells remain from a longer output."
+  }
+}

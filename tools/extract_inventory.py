@@ -39,6 +39,10 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
+    "def-lexmin": ["Thesis.LexMin.IsMinimum", "Thesis.LexMin.minimum_exists", "Thesis.LexMin.isMinimum_unique"],
+    "the-lexmin": ["Thesis.LexMin.greedy", "Thesis.LexMin.greedy_minimum", "Thesis.LexMin.greedy_unique"],
+    "alg-lexmin": ["Thesis.LexMin.loop", "Thesis.LexMin.run"],
+    "the-alg-lexmin-correctness": ["Thesis.LexMin.run_eq_minimum", "Thesis.LexMin.correct"],
     "alg-tabulate": ["Thesis.Tabulate.tabulate", "Thesis.Tabulate.tabulate_correct", "Thesis.Tabulate.cell_outside"],
     "def-interpart-restriction": ["Thesis.Adjacent"],
     "def-feasible-initial-part": ["Thesis.Feasible"],
@@ -64,6 +68,9 @@ FORMAL = {
 # Source-level proof dependencies inspected for this batch. These need not be the
 # same as either the citation graph or Lean's transitive declaration dependencies.
 DEPENDENCIES = {
+    "def-lexmin": ["def-sirc", "def-lexicographic-order"],
+    "the-lexmin": ["def-lexmin", "the-sirc-bijection", "cor-nondecreasing-n-feasible", "lem-n-feasible"],
+    "the-alg-lexmin-correctness": ["alg-lexmin", "the-lexmin"],
     "alg-tabulate": ["the-nirc", "def-nirc"],
     "tabulate-complexity": ["alg-tabulate"],
     "the-sirc-bijection": ["def-sirc", "def-interpart-restriction"],

@@ -25,9 +25,11 @@ def main(default_batch=None):
     data = ROOT / "datasets" / batch
     ledger = data / "evidence/compiler.jsonl"
     inv = manifests[batch]
-    family, = inv["targets"]
     edits = list(snapshots(records(ledger)))
-    file = "lean/" + inv["targets"][family]["file"]
+    paths = {target["file"] for target in inv["targets"].values()}
+    check(len(paths) == 1, f"{batch} requires one Lean module, found {sorted(paths)}")
+    module_path, = paths
+    file = "lean/" + module_path
     check(all("lean/" + r["file"] == file for r, _ in edits), "unexpected compiler input")
     final, module = edits[-1]
     check(final["exit_code"] == 0, "unverified final submission")
@@ -59,8 +61,12 @@ def main(default_batch=None):
     check(call["target"] == attempt["target"] and call["tools"] == [] and not call["provider_error"]
           and call["model"] in call["usage"] and sha(call["prompt"]) == attempt["prompt_sha256"],
           "fresh attempt metadata mismatch")
-    prefix, task = next(p for p in pairs if p[1]["id"] == family + "/" + call["target"])
+    (prefix, task), = (p for p in pairs if p[1]["declaration"].rsplit(".", 1)[1] == call["target"])
     prompt = call["prompt"][call["prompt"].index("\n\nmodule\n") + 2:]
+    if "original_prefix_sha256" in attempt:
+        # A pre-declaration repair can make the final task prefix differ from the first submission.
+        prefix, separator, _ = edits[0][1].partition(task["statement"] + " := ")
+        check(separator and sha(prefix) == attempt["original_prefix_sha256"], "first submission context drift")
     base = prefix + task["statement"]
     suffix = attempt["statement_suffix"]
     check(re.fullmatch(r"\s*:=\n", suffix) and prompt == base + suffix,
@@ -80,9 +86,11 @@ def main(default_batch=None):
             reason = rejection_reason(prompt, call["proposal"], task["declaration"], diagnostic)
         check(reason == attempt.get("rejection"), f"fresh rejection reason changed: {reason}")
         print(f"Fresh tool-free {call['target']}: {'accepted' if accepted else 'rejected'}", flush=True)
-        replay(pairs, len(inv["targets"]), ledger)
+        replay(pairs, len({task["family"] for _, task in pairs}), ledger)
         if args.check_current:
             names = [task["declaration"] for _, task in pairs]
+            for target in inv["targets"].values():
+                names.extend(target.get("current_evidence", []))
             check_proof((ROOT / file).read_text(), *names, *inv.get("additional_current_theorems", []))
             print(f"Current {batch} theorems audited.")
 

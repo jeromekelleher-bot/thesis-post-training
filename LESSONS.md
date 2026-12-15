@@ -167,3 +167,39 @@ A later rejected edit concerned the last-row lookup in the outer proof. The repo
 of the single tool-free call was $0.035592 for 18.776 seconds. Five recorded compiler
 submissions took 53.034 seconds in total. Integration cost and author review time are
 unmeasured.
+
+## Chapter 4 LexMin
+
+For 1 ≤ m ≤ n the singleton [n] always belongs to the bounded set. This gives a
+reference minimum for every positive restriction, via the first element of the verified
+sorted enumeration. When σ is nondecreasing, the existing RecGen stopping lemma says
+that a failed guard leaves only [n]. When the guard passes, prefixing m to the least
+admissible tail gives the first element of the enumeration. Equality in the guard takes
+that branch. For σ(x)=x+1, LexMin(5,2) returns [2,3] and LexMin(10,2) returns [2,3,5].
+
+The listing keeps the written prefix in an array. Its length is the zero-based index of
+the next write. The proof works with an arbitrary existing prefix and bounds the remaining
+number of writes by x+y. On a successful guard, the listing writes the old x and subtracts
+the newly assigned x from y. Positivity suffices for this loop to implement the recurrence.
+For the thesis's nonmonotone restriction at (13,3), the listing and recurrence return [13],
+whereas the reference minimum is [5,8]. Through n=13, exhaustive comparison finds seven
+disagreements in 91 inputs for that restriction, including one at (13,2) where the first
+choice agrees and the tail diverges.
+
+A separate transcription of the listing matches the Lean execution on 1,950 inputs
+through n=25. Exhaustive cut-pattern enumeration checks 546 reference minima through
+n=13 across six restrictions, including 455 comparisons with the greedy algorithm under
+its monotonicity hypothesis. The proof records share the counting development split. The minimum uses the
+corrected first-difference order in erratum 4. Uniqueness follows because two distinct
+minima would each strictly precede the other.
+The fresh proof attempt received the recurrence and two relevant enumeration lemma
+signatures. It failed even with ordinary warning severity because it used unqualified
+names from the RecGen namespace. The repair qualified those names, updated two deprecated
+rewrites and fixed a guard-binder warning in the supplied context. The original prompt
+could not pass the strict compiler even with a correct completion. Qualifying only the
+two names makes the original proof pass with ordinary warnings. Future proof captures
+compile the exact prompt context before contacting the provider. Supply imported lemma
+signatures with names that resolve verbatim inside the submitted namespace. The tool-free call
+took 12.142 seconds at a reported list price of $0.023426. Five compiler submissions,
+including three rejections, took 41.874 seconds. Design, integration and author review
+time are unmeasured.
