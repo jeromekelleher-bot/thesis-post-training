@@ -1,0 +1,209 @@
+"""Replay the pilot from pinned pre-declaration contexts. Uses only Python's stdlib."""
+import argparse
+import tempfile
+from contextlib import contextmanager
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
+
+from pilot_baseline import verify_baseline
+from pilot_program import program_bundle
+from pilot_snapshot import ROOT, LEAN, INVENTORY, historical_build, git_file, sha, check
+
+ALLOWED_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
+
+
+@contextmanager
+def pinned_environment(build):
+    global LEAN
+    previous_dir = LEAN
+    previous_path = os.environ.get("LEAN_PATH")
+    with build as (work, path):
+        LEAN = work
+        os.environ["LEAN_PATH"] = path
+        try:
+            yield
+        finally:
+            LEAN = previous_dir
+            if previous_path is None:
+                os.environ.pop("LEAN_PATH", None)
+            else:
+                os.environ["LEAN_PATH"] = previous_path
+
+
+def context(record, revision):
+    ref = record["context"]
+    source = git_file(revision, ref["path"])
+    lines = source.splitlines(keepends=True)
+    prefix = "".join(lines[:ref["lines"]])
+    check(sha(prefix) == ref["sha256"], "context hash mismatch")
+    check(source[len(prefix):].startswith(record["statement"] + " := "), "statement drift")
+    return prefix + record["statement"] + " := "
+
+
+def elaborate(code):
+    return subprocess.run(
+        ["lean", "-DautoImplicit=false", "-DwarningAsError=true", "--stdin"],
+        cwd=LEAN, text=True, input=code, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        timeout=120,
+    )
+
+
+def check_proof(code, *declarations):
+    # Candidate diagnostics are returned for tactic replay but never authorize an axiom.
+    with tempfile.TemporaryDirectory(prefix="lean-proof-") as work:
+        source = Path(work) / "Submission.lean"
+        source.write_text(code)
+        result = subprocess.run(["lean", "-DautoImplicit=false", "-DwarningAsError=true",
+                                 "-R", work, "-o", source.with_suffix(".olean"), source],
+                                cwd=LEAN, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, timeout=120)
+        check(result.returncode == 0, result.stdout)
+        for name in declarations:
+            check(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_'.]*", name) is not None, "invalid declaration")
+        names = ", ".join("`" + name for name in declarations)
+        allow = ", ".join("`" + name for name in ALLOWED_AXIOMS)
+        audit = f"""import Lean
+import Submission
+open Lean in
+run_cmd Lean.Elab.Command.liftCoreM do
+  for name in #[{names}] do
+    discard <| getConstInfo name
+    for ax in ← collectAxioms name do
+      unless (#[{allow}] : Array Name).contains ax do
+        throwError "disallowed axiom {{ax}} in {{name}}"
+"""
+        env = dict(os.environ, LEAN_PATH=work + os.pathsep + os.environ.get("LEAN_PATH", ""))
+        audited = subprocess.run(["lean", "--stdin"], cwd=LEAN, env=env, input=audit, text=True,
+                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+        check(audited.returncode == 0, audited.stdout)
+        return result.stdout
+
+
+def classify(prompt, candidate, declaration):
+    try:
+        check_proof(prompt + " " + candidate, declaration)
+    except (ValueError, subprocess.TimeoutExpired) as err:
+        # Temporary submission paths do not identify a result.
+        return False, re.sub(r"/[^\s:]*lean-proof-[^/\s]+/Submission.lean", "Submission.lean", str(err))
+    return True, ""
+
+
+def records(path):
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def replay(record, base):
+    code = base + record["completion"]
+    name = record["declaration"]
+    if record["kind"] == "tactic":
+        old = "by\n  " + record["tactic"] + "\n"
+        check(record["completion"].startswith(old), "tactic does not match proof prefix")
+        traced = base + record["completion"].replace(
+            old, "by\n  trace_state\n  " + record["tactic"] + "\n  trace_state\n", 1)
+        output = check_proof(traced, name).strip()
+        check(output == record["goals_before"] + "\n" + record["goals_after"], "goal trace changed")
+    elif record["kind"] == "compiler_repair":
+        failed = elaborate(base + record["failed_completion"])
+        check(failed.returncode != 0 and record["expected_error"] in failed.stdout,
+              f"failed attempt no longer reproduces: {failed.stdout}")
+    elif record["kind"] == "critic":
+        witness = record["counterexample"]
+        n, printed, actual = (witness[k] for k in ("n", "printed_count", "actual_count"))
+        check(all(type(x) is int for x in (n, printed, actual)) and min(n, actual) >= 0,
+              "invalid witness fields")
+        # Lean checks the recorded integers against the already certified proposition.
+        code += (f"\nexample : ((rows {n} 2).card : Int) - (rows {n} 1).card + "
+                 f"(rows {n} 3).card = ({printed} : Int) ∧ (withoutTwo {n}).card = {actual} "
+                 f":= {name}\n")
+    elif record["kind"] == "verified_program":
+        bundle = program_bundle(json.loads(INVENTORY.read_text()))
+        check(all(record.get(k) == v for k, v in bundle.items()), "verified-program bundle drift")
+        task = record["machine_task"]
+        check_proof(task["prompt_context"] + " " + task["completion"], task["declaration"])
+        check_proof("import Thesis.Algorithms.RuleAscCount\n", *record["supporting_declarations"])
+    else:
+        check(record["kind"] == "proof", "unexpected record kind")
+    check_proof(code, name)
+
+
+def validate(inv):
+    revision = inv["formal_revision"]
+    families = {i["id"]: i for i in inv["results"]}
+    data = [r for f in sorted((ROOT / "datasets").glob("*/pilot.jsonl")) for r in records(f)]
+    check({r["id"] for r in data} == set(inv["record_ids"]) and len(data) == len(inv["record_ids"]),
+          "missing or duplicate pilot records")
+    by_id = {}
+    for r in data:
+        family = families[r["family"]]
+        check(r["split"] == family["split"] and r["source_revision"] == inv["source_revision"]
+              and r["formal_revision"] == revision, "family split or provenance mismatch")
+        check(r["reviewed_target"] == family["statement"] and r["declaration"] in family["declarations"],
+              "reviewed target mismatch")
+        loc = family["source"]
+        lines = git_file(inv["source_revision"], loc["path"]).splitlines()
+        check(r["informal"] == "\n".join(lines[loc["first_line"]-1:loc["last_line"]]), "source span drift")
+        base = context(r, revision)
+        replay(r, base)
+        by_id[r["id"]] = r
+        print(f"PASS {r['id']}", flush=True)
+    attempts = records(ROOT / "datasets/evaluation/fresh_attempts.jsonl")
+    check(len(attempts) == len(families) == len({by_id[a["record_id"]]["family"] for a in attempts}),
+          "expected one fresh attempt per family")
+    validate_attempts(attempts, by_id, inv, original=True)
+    machine = records(ROOT / "datasets/evaluation/machine_attempt.jsonl")
+    check(len(machine) == 1 and machine[0]["record_id"] == "ruleasc.block_writes", "missing machine attempt")
+    validate_attempts(machine, by_id, inv)
+    print(f"{len(data)} curated records replayed. Historical contexts: 1/1 definition-only, "
+          "2/2 lemma composition. See the separate machine-only result above.")
+
+
+def validate_attempts(attempts, by_id, inv, original=False):
+    families = {row["id"]: row for row in inv["results"]}
+    for a in attempts:
+        prompt = a["prompt_context"]
+        if a["record_id"] == "ruleasc.block_writes":
+            task = by_id["ruleasc.program"]["machine_task"]
+            check(prompt == task["prompt_context"], "machine task context drift")
+            name = task["declaration"]
+        else:
+            r = by_id[a["record_id"]]
+            digest = families[r["family"]]["first_attempt_context_sha256"]
+            check(sha(prompt) == digest or (not original and prompt == context(r, inv["formal_revision"])),
+                  "fresh attempt context drift")
+            check(prompt.rstrip().endswith(r["statement"] + " :="), "fresh target drift")
+            name = r["declaration"]
+        check(a["tools"] == [] and a["model"] in a["usage"] and
+              a["model"] == inv["tool_versions"]["fresh_prover_model"], "model configuration drift")
+        check(a.get("prompt_sha256", sha(prompt)) == sha(prompt), "attempt hash drift")
+        if a.get("provider_error"):
+            check(a["accepted"] is False and a["diagnostic"] == "provider error", "provider outcome drift")
+            continue
+        accepted, diagnostic = classify(prompt, a["candidate"], name)
+        check(accepted == a["accepted"] and diagnostic == a.get("diagnostic", ""), diagnostic or "outcome drift")
+        print(f"{a['record_id']}: {'accepted' if accepted else 'rejected'}", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--attempts", type=Path, help="classify and verify a collection of newly captured attempts")
+    parser.add_argument("--check-current", action="store_true",
+                        help="only compare the current definitions and signatures with the review baseline")
+    args = parser.parse_args()
+    inv = json.loads(INVENTORY.read_text())
+    if args.check_current:
+        verify_baseline(inv)
+        print("Current named declarations match the proposed definition-review baseline.")
+        return
+    with pinned_environment(historical_build(inv)):
+        if args.attempts:
+            data = {r["id"]: r for path in (ROOT / "datasets").glob("*/pilot.jsonl") for r in records(path)}
+            validate_attempts(records(args.attempts), data, inv)
+        else:
+            validate(inv)
+
+
+if __name__ == "__main__":
+    main()

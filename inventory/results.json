@@ -1,0 +1,173 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "formal_revision": "e7983b0e1671983a4a4271dfb1cb55e695e75366",
+  "author_review": {
+    "date": "2026-12-14",
+    "active_minutes_total": "<1 (self-reported for both decisions)",
+    "conventions": [
+      "positive σ on positive inputs",
+      "nonempty positive compositions",
+      "p(0)=1 and p(k)=0 for k<0",
+      "post-initialization array writes charged, visit free"
+    ],
+    "scope": "The author approved the informal targets and conventions. The subsequent RuleAsc cost-model review is recorded under definition_review."
+  },
+  "results": [
+    {
+      "id": "the-feasible-initial-parts",
+      "source": {
+        "path": "thesis/irc/irc.tex",
+        "first_line": 341,
+        "last_line": 347
+      },
+      "split": "pilot",
+      "status": "proved",
+      "review": "Author approved the mathematical target on 2026-12-14.",
+      "statement": "A positive x starts an IRC of positive n iff x+σ(x)≤n or x=n.",
+      "declarations": [
+        "Thesis.feasible_initial_parts"
+      ],
+      "proof_origin": "thesis singleton and two-part witnesses",
+      "first_attempt_context_sha256": "dedeed27af98feb9fea291cf4f621945e3d82dd34862e7e5bea8bc26c63db2cf"
+    },
+    {
+      "id": "tab-enumerative-dualities/alladi",
+      "source": {
+        "path": "thesis/irc/irc.tex",
+        "first_line": 1189,
+        "last_line": 1195
+      },
+      "split": "pilot",
+      "status": "proved",
+      "review": "Author approved the mathematical target on 2026-12-14.",
+      "statement": "Exclude part 2 under the Alladi gap rule. The repaired expression is C(n,1)−C(n,2)+C(n,3).",
+      "declarations": [
+        "Thesis.Alladi.repaired_count",
+        "Thesis.Alladi.printed_counterexample"
+      ],
+      "proof_origin": "finite-set decomposition and a one-element witness",
+      "first_attempt_context_sha256": "e77971772634c77cd86657eef54e6c03e77005182a425f5697ae918f955c3904"
+    },
+    {
+      "id": "alg-rule-asc",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "first_line": 1138,
+        "last_line": 1158
+      },
+      "split": "pilot",
+      "status": "proved",
+      "review": "Author approved the mathematical target on 2026-12-14.",
+      "statement": "For positive n, halt after visiting every ascending composition exactly once in lexicographic order, with 2p(n)−1 charged writes.",
+      "declarations": [
+        "Thesis.RuleAsc.run_partition_bound",
+        "Thesis.RuleAsc.run_halts",
+        "Thesis.RuleAsc.visits_iff",
+        "Thesis.RuleAsc.visits_sorted",
+        "Thesis.RuleAsc.write_in_bounds",
+        "Thesis.RuleAsc.visit_count",
+        "Thesis.RuleAsc.charged_writes"
+      ],
+      "proof_origin": "two recursive blocks refine the listing's small steps; match sorted lists to Mathlib partitions",
+      "cost_source": {
+        "path": "thesis/gap/gap.tex",
+        "first_line": 1215,
+        "last_line": 1226
+      },
+      "first_attempt_context_sha256": "b79c4c7e495b1439fcd858c49be2e881d80e4057996323ab83851f1bfe2d8627"
+    }
+  ],
+  "record_ids": [
+    "feasible.proof",
+    "feasible.constructor",
+    "feasible.repair",
+    "alladi.repair",
+    "alladi.witness",
+    "ruleasc.program"
+  ],
+  "tool_versions": {
+    "lean": "4.36.0",
+    "lake": "5.0.0-src+611c117",
+    "python": "3.12.3",
+    "git": "2.43.0",
+    "fresh_prover_client": "Claude Code 2.1.346",
+    "goals": "Lean trace_state",
+    "fresh_prover_model": "claude-sonnet-5-5"
+  },
+  "historical_files": {
+    "lean/Thesis/Algorithms/InnerLoop.lean": "54d10830a7bf7fabcf96933fa23d77a5e34d0e2864111c895ca85a571b01d4d1",
+    "lean/Thesis/Algorithms/RuleAsc.lean": "712b731aee705f964d5e5dae76fca1b041109a6c4eb4409665d94b70d3b6e5f0",
+    "lean/Thesis/Algorithms/RuleAscCount.lean": "32ca2cd319f1fd8563b37e320af6fe014aed22e161ace780f75dd30d8ba6b397",
+    "lean/Thesis/IRC/Alladi.lean": "1fce00d2ba843dc2eb76bed0e8bae541ef9e722467854a57981caf4d18c6e7c5",
+    "lean/Thesis/IRC/Basic.lean": "a5e9fa1a06eb5bab88c37c6bb28baa30ea500af66481c04ab4a771458a1b3040",
+    "lean/Thesis/Partitions.lean": "1b033b7d56d0415c7a5978f39ed20faeba00c3588d714d43988c71d2735af382",
+    "thesis/irc/irc.tex": "cd877b8138146bafc8d8c11ba60479b81130548b9e2f60ecd0043fcff78cfd9b",
+    "thesis/gap/gap.tex": "21058be116440e51114c2bfc06a3be1fb9f4ad13b03fcf2d102c86d2a22455e3",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/Thesis.lean": "f8090b394c0baffdde0f02a0f725ddb9845b76d9e517f6c1f23b951ebabc29f9"
+  },
+  "definition_review": {
+    "status": "partially reviewed",
+    "scope": "Named Lean definition bodies and theorem signatures. File-level hashes in historical_files identify replay inputs only.",
+    "declarations": {
+      "lean/Thesis/IRC/Basic.lean": {
+        "Adjacent": "70fe556dedefa8c3f7155d582983e9db0b7c833590130bc4eb5161605c2be29b",
+        "IsIRC": "7985ea90b50dde21c6fc9673c6ee8e5c183b185c6edd0178b05b22d5cfc80098",
+        "Feasible": "de5a43d88d8f27c43af5b9815b349bbb315b2b15b5d922cd2025a49d93cfc8c0",
+        "feasible_initial_parts": "7eec5c5d69c8f22544b46b2685b978e6d181a6044779610630e9ba820f050cda",
+        "feasible_general": "36e11eb369ef1592675e2462d7dceae14eff83d9d5da7664fb0a58d1f0049dde"
+      },
+      "lean/Thesis/IRC/Alladi.lean": {
+        "gap": "315385b3b76bdb54d8eab7551642adf11f427fdb8bb626171151b9e373bf590d",
+        "rows": "73513c7212627c84ed6df8beabc2d1fa345954df5e9ef0b9781d588f950dbc3f",
+        "withoutTwo": "0b1a0bc74b63682da1bfa766fddcaa4d631dfd2ad10a028b186ed1395356cf34",
+        "repaired_count": "877a4aa3d38a45d47c2126ad34a795b7eb30b435851efc08a0ccbfe60aa1189a",
+        "printed_counterexample": "c8e23af0ff14c979c69cdbeec0821dcbd465b6a5c7b2923f1f43b4a982e080fe",
+        "mem_rows_iff": "4e80d7cf08750dfa3db6a698f4d0b2fc4a25c9009ec8dba449ffac9670e62ffc"
+      },
+      "lean/Thesis/Partitions.lean": {
+        "partitionCount": "eca82d2247304d86d657a81bca2bc9abbc5f7a8ce6e3c8cd2605d2d12d0746b7"
+      },
+      "lean/Thesis/Algorithms/RuleAsc.lean": {
+        "PC": "07d52744b4beb3eea5b2951a353975c71b263177d4ba6e95de5b12cc4274dafc",
+        "Event": "884d64bbca6ea1c8c118d3191be1b58c7b4fbd53cf5caea94c61e11645ccc7e2",
+        "Step": "27758421d1c4d35757ae8f0aa5fcc709f4b4c7a1346f3497e3ed3d6bb8d464ee",
+        "Steps": "73b46ff2f358ccb519299b5bd2c72eb9e915aa50cab62662aebb9f7acaa5e393",
+        "events": "2318afdcad5826d37b47e9a3a3fc9a7e95e5bb601bf141185472adee40d0814c",
+        "trace": "f0c59be42d46792367df5f33b22f1ac46216091cf0b1c745d844fdde483c3186",
+        "visits": "821e5f0fbcddb433757d7e7b2318f122a0f57b3488e87df116f780c160428365",
+        "writes": "74ac58b996ad47bde7ec0dec7c5ce629c1cf2758bb2c853b24effd309d9d88a3",
+        "step?": "76aa8f22df17f9d92c502a00bebd114ef4a472df81b110dbc5324f31c69de753",
+        "run": "c1e45818692f40a76f692d12cc6494d2e4b3b05b3fc0110292904eebbaf6dc35",
+        "Valid": "d63972b9a62d686aefb9216f8734804ce2c104cf4b8a8b3f8cbeba06d405c374",
+        "OrderedFrom": "776b7ee7dfc90388c65b06609b2c351e6dd63f8773b789204208f809cf3504fe",
+        "visits_iff": "7e614734d4009ef3344062af3bedfe0c85e0389d2f8c2353517e8dbee51dd7e9",
+        "visits_sorted": "7237d44f6dec5db0f0b983bbea2478b8f2572db627e4edb257538fee8813b62f"
+      },
+      "lean/Thesis/Algorithms/RuleAscCount.lean": {
+        "charged_writes": "2b41c3a93432fe1d1b5494a885fbe6750da4271b8a7120547d9231c2a4799c23",
+        "visit_count": "8845f71376c5da26aad92a36b3bf430ed891d79c466296230ed8bd506d6e45a6",
+        "run_partition_bound": "ede6d38cb91460f512c6b125e1cf7b7543bed22524b1a679ad2d705a4abe51c6"
+      },
+      "lean/Thesis/Algorithms/RuleAscLog.lean": {
+        "Instruction": "c3f6da0b370ba53ccf38e2d02967d4d54171ca7e3dd8624446891cb5d915a819",
+        "Instruction.line": "400063f9dc114c09a461933068a5c84b0d211ff825b219f67c146e9d54b77cbb",
+        "Instruction.event?": "e2981e4517530392c08603f92093490f78d74cc8f3d469d04011a49f13cee699",
+        "instructions": "19f56f171a9494d527d90aa85202ff1f537e349511f8b4e5902d6fa0ba2910f3",
+        "runLog": "6aba2641924b2abf33196fd410645602880d706bbd3f6b718ccc8174070e365f",
+        "rawLog": "34e53bd59e2e97334516ea83ecf115cdabcc23d3de3eaa15d994cbd397d9a047",
+        "frequency": "933783b8c983bcd2e8edea6548a4655bfebbc706e5f60925f3c9d88dee23e9fd",
+        "line_counts": "f38ebbc3b037a7027f658176f645d70babd27040fca0b3391289e8ddf858b5ca"
+      }
+    },
+    "ruleasc_cost_model": {
+      "status": "confirmed by thesis author",
+      "date": "2026-12-15",
+      "reviewed_revision": "8ebe6274de591bcba7b84daf47ed727ad9f6fbd9",
+      "decision": "Charge one array read at each execution of lines 5 and 7 and one array write at each execution of lines 9 and 13. Visits, local operations and loop tests are free. Record the two initialization writes in the raw log and exclude them from charged writes.",
+      "example": "The transition from [1,3] to [2,2] charges two reads and two writes."
+    }
+  }
+}
