@@ -660,7 +660,7 @@
         "Thesis.LexMin.isMinimum_unique"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "def-sirc",
         "def-lexicographic-order"
@@ -855,7 +855,7 @@
         "Thesis.LexMin.greedy_unique"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "def-lexmin",
         "the-sirc-bijection",
@@ -880,7 +880,7 @@
         "Thesis.LexMin.run"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "author approved"
     },
     {
       "id": "the-alg-lexmin-correctness",
@@ -903,7 +903,7 @@
         "Thesis.LexMin.correct"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "alg-lexmin",
         "the-lexmin"

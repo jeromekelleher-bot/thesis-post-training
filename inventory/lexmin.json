@@ -3,7 +3,7 @@
   "pre_edit_revision": "795bf65c84bbefbe58e0bc62434e2d6a008fd97b",
   "formal_revision": "fd889c1c10c650f66194e081925a7b4d0dedbab1",
   "split": "counting-development",
-  "statement_review": "order convention approved; theorem statements and array convention pending",
+  "statement_review": "author approved",
   "human_active_minutes": null,
   "files": {
     "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
@@ -90,8 +90,15 @@
     "supplied_context": "Invalid under the strict warning policy before any proof was added (unused guard proof binder h)."
   },
   "author_review": {
-    "approved_targets": [],
+    "approved_targets": [
+      "def-lexmin",
+      "the-lexmin",
+      "the-alg-lexmin-correctness",
+      "alg-lexmin"
+    ],
     "module_sha256": "8fa7e4b894a02982a3d36ae890f06c046d75d8c6c352092933eb5a81ac25ffbc",
-    "order_convention": "The author approved erratum 4 for Definition 4.1: the first differing index may include the last common position, and comparison of tails requires equal heads."
+    "order_convention": "The author approved erratum 4 for Definition 4.1: the first differing index may include the last common position, and comparison of tails requires equal heads.",
+    "theorem_statements": "For 1 ≤ m ≤ n and a positive restriction nondecreasing on positive parts, the greedy recurrence gives the unique least admissible composition with first part at least m. Equality in m + σ(m) ≤ n takes the recursive branch. The iterative listing terminates and returns this minimum.",
+    "array_convention": "Standalone LexMin appends to the live prefix. For RuleGen, the author approved using a cursor into the existing buffer and proving agreement on the live prefix even when unused cells remain from a longer output."
   }
 }
