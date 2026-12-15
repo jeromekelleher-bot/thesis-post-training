@@ -654,8 +654,16 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.LexMin.IsMinimum",
+        "Thesis.LexMin.minimum_exists"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "def-sirc",
+        "def-lexicographic-order"
+      ]
     },
     {
       "id": "def-lexsucc",
@@ -840,8 +848,18 @@
         "lem-n-feasible",
         "the-sirc-bijection"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.LexMin.greedy",
+        "Thesis.LexMin.greedy_minimum"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "def-lexmin",
+        "the-sirc-bijection",
+        "cor-nondecreasing-n-feasible",
+        "lem-n-feasible"
+      ],
       "through_proof": 729
     },
     {
@@ -855,8 +873,12 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.LexMin.loop",
+        "Thesis.LexMin.run"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "the-alg-lexmin-correctness",
@@ -874,8 +896,16 @@
         "alg-lexmin-s(x)<=y",
         "eqn-lexmin"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.LexMin.run_eq_minimum",
+        "Thesis.LexMin.correct"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-lexmin",
+        "the-lexmin"
+      ],
       "through_proof": 870
     },
     {

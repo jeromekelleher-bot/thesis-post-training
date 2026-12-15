@@ -25,9 +25,9 @@ def main(default_batch=None):
     data = ROOT / "datasets" / batch
     ledger = data / "evidence/compiler.jsonl"
     inv = manifests[batch]
-    family, = inv["targets"]
     edits = list(snapshots(records(ledger)))
-    file = "lean/" + inv["targets"][family]["file"]
+    module_path, = {target["file"] for target in inv["targets"].values()}
+    file = "lean/" + module_path
     check(all("lean/" + r["file"] == file for r, _ in edits), "unexpected compiler input")
     final, module = edits[-1]
     check(final["exit_code"] == 0, "unverified final submission")
@@ -59,8 +59,12 @@ def main(default_batch=None):
     check(call["target"] == attempt["target"] and call["tools"] == [] and not call["provider_error"]
           and call["model"] in call["usage"] and sha(call["prompt"]) == attempt["prompt_sha256"],
           "fresh attempt metadata mismatch")
-    prefix, task = next(p for p in pairs if p[1]["id"] == family + "/" + call["target"])
+    (prefix, task), = (p for p in pairs if p[1]["declaration"].rsplit(".", 1)[1] == call["target"])
     prompt = call["prompt"][call["prompt"].index("\n\nmodule\n") + 2:]
+    if "original_prefix_sha256" in attempt:
+        # A pre-declaration repair can make the final task prefix differ from the first submission.
+        prefix, separator, _ = edits[0][1].partition(task["statement"] + " := ")
+        check(separator and sha(prefix) == attempt["original_prefix_sha256"], "first submission context drift")
     base = prefix + task["statement"]
     suffix = attempt["statement_suffix"]
     check(re.fullmatch(r"\s*:=\n", suffix) and prompt == base + suffix,
