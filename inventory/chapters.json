@@ -930,7 +930,7 @@
         "Thesis.RuleGen.advance_minimum"
       ],
       "status": "partial",
-      "statement_review": "unreviewed",
+      "statement_review": "author approved",
       "coverage": "single iteration and fixed-buffer suffix writes"
     },
     {

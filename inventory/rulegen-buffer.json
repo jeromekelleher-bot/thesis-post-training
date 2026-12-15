@@ -3,7 +3,7 @@
   "pre_edit_revision": "dd44270399cd39870967b100bb3155ace0950e74",
   "formal_revision": "41a23b24ee8366642ff7dc3fef1bdaad42ef186e",
   "split": "counting-development",
-  "statement_review": "pending author review",
+  "statement_review": "author approved",
   "human_active_minutes": null,
   "files": {
     "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
@@ -50,7 +50,9 @@
   },
   "fresh_attempt": null,
   "author_review": {
-    "approved_targets": [],
+    "approved_targets": [
+      "alg-rule-gen"
+    ],
     "module_sha256": "0da1e53697ce15aac5ab4018cb3b1adc7ec67df746db42bd5720cc2fbdba277b",
     "array_convention": "The author approved the fixed-buffer model in PR 7.",
     "full_generator_capacity": "For the full RuleGen theorem, the author chose max(2,n) physical cells, allowing two initialization writes at n=1."
