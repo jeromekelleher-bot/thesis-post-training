@@ -2,7 +2,7 @@
   "formal_revision": "2b9e81af8fa9aff1a7f7efe1e9d1be7f8c9ee23d",
   "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
   "split": "counting-development",
-  "statement_review": "awaiting author decision",
+  "statement_review": "approved by thesis author",
   "human_active_minutes": null,
   "files": {
     "lean/Thesis/IRC/Basic.lean": "a5e9fa1a06eb5bab88c37c6bb28baa30ea500af66481c04ab4a771458a1b3040",
@@ -54,5 +54,15 @@
       ],
       "reading": "For positive m≤n and σ positive and nondecreasing on positive inputs, RecGen terminates within n cells and visits every admissible composition once in lexicographic order."
     }
+  },
+  "author_review": {
+    "date": "2026-12-15",
+    "reviewed_revision": "2f8b3b8070cbe3696538a8e77cb58c65d5588e0e",
+    "approved_targets": [
+      "the-sirc-bijection",
+      "the-nirc-sum",
+      "the-nirc",
+      "the-rec-gen-correctness"
+    ]
   }
 }
