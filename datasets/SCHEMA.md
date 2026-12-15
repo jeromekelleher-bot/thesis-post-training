@@ -74,3 +74,20 @@ completion in a separate Lean process. The fresh attempt uses its exact recorded
 Run `uv run tools/replay_recgen_cost.py` for historical replay, add `--check-current` to
 verify the reviewed module hash and dependencies and audit its current theorems. Use
 `--export` to regenerate the four historical completions with the updated reading.
+
+## Tabulate records
+
+`tabulate/tasks.jsonl` contains the inner-loop induction, outer-loop induction and
+out-of-domain lookup proof for one Chapter 3 algorithm. Its manifest pins the compiler
+inputs and author decision. The shared algorithm replay tool checks the original failed
+submission and the three accepted completions in their pre-declaration contexts. Use
+`uv run tools/replay_algorithm.py tabulate --export` to regenerate them.
+
+For algorithm batches, `fresh_attempt.accepted` is the outcome under the pinned strict
+compiler policy. A rejected attempt carries a `rejection.kind`. For
+`warnings_as_errors`, replay compiles the identical submission again with ordinary warning
+severity, audits the resulting theorem, and compares the emitted warning messages with
+`rejection.warnings`. Tabulate records both deprecated lemma names. The pilot attempt
+format also supports this field. Its RuleAsc machine attempt has `proof_check_failed`
+because the proof check also fails with ordinary warnings. Older pilot attempts can be
+replayed from their original diagnostics.

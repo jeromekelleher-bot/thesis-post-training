@@ -1,0 +1,91 @@
+"""Replay a single-module algorithm batch, including its original tool-free attempt."""
+import argparse
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from batch_manifests import batch_manifests
+from counting_attempt import snapshots
+from pilot_snapshot import LEAN, ROOT, build_package, check, sha
+from replay_counting import replay, tasks
+from validate_datasets import check_proof, classify, pinned_environment, records, rejection_reason
+
+
+def main(default_batch=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    manifests = batch_manifests()
+    if default_batch is None:
+        batches = [name for name, manifest in manifests.items() if "fresh_attempt" in manifest]
+        parser.add_argument("batch", choices=batches)
+    parser.add_argument("--export", action="store_true", help="regenerate the historical proof records")
+    parser.add_argument("--check-current", action="store_true", help="also check and audit the current module")
+    args = parser.parse_args()
+    batch = default_batch or args.batch
+    data = ROOT / "datasets" / batch
+    ledger = data / "evidence/compiler.jsonl"
+    inv = manifests[batch]
+    family, = inv["targets"]
+    edits = list(snapshots(records(ledger)))
+    file = "lean/" + inv["targets"][family]["file"]
+    check(all("lean/" + r["file"] == file for r, _ in edits), "unexpected compiler input")
+    final, module = edits[-1]
+    check(final["exit_code"] == 0, "unverified final submission")
+    frozen = {file: module}
+    for path, digest in inv["files"].items():
+        if args.check_current:
+            reviewed = inv["author_review"]["module_sha256"] if path == file else digest
+            check(sha((ROOT / path).read_text()) == reviewed, f"current source mismatch: {path}")
+        if path not in frozen:
+            current = ROOT / path
+            if current.is_file() and sha(current.read_text()) == digest:
+                frozen[path] = current.read_text()
+            else:
+                revision = inv["source_revision"] if path.startswith("thesis/") else inv["pre_edit_revision"]
+                frozen[path] = subprocess.check_output(["git", "show", f"{revision}:{path}"], cwd=ROOT, text=True)
+        check(sha(frozen[path]) == digest, f"historical source mismatch: {path}")
+
+    inventory = json.loads((ROOT / "inventory/chapters.json").read_text())
+    check(inventory["source_revision"] == inv["source_revision"], "thesis revision mismatch")
+    pairs = list(tasks(inv, {r["id"]: r for r in inventory["items"]}, frozen))
+    path = data / "tasks.jsonl"
+    output = "".join(json.dumps(task, ensure_ascii=False) + "\n" for _, task in pairs)
+    if args.export:
+        path.write_text(output)
+        return
+    check(path.read_text() == output, "historical proof records differ")
+    call, = records(data / "evidence/authoring.jsonl")
+    attempt = inv["fresh_attempt"]
+    check(call["target"] == attempt["target"] and call["tools"] == [] and not call["provider_error"]
+          and call["model"] in call["usage"] and sha(call["prompt"]) == attempt["prompt_sha256"],
+          "fresh attempt metadata mismatch")
+    prefix, task = next(p for p in pairs if p[1]["id"] == family + "/" + call["target"])
+    prompt = call["prompt"][call["prompt"].index("\n\nmodule\n") + 2:]
+    base = prefix + task["statement"]
+    suffix = attempt["statement_suffix"]
+    check(re.fullmatch(r"\s*:=\n", suffix) and prompt == base + suffix,
+          "fresh prompt has a different Lean context")
+    namespace = task["declaration"].rsplit(".", 1)[0]
+    check(edits[0][1] == base + " := " + call["proposal"] + f"\n\nend {namespace}\n",
+          "first compiler submission differs from the proposal")
+
+    # Build only the imports. The target module itself is absent from the prover's library.
+    imports = {Path(p).relative_to("lean"): s for p, s in frozen.items() if p.startswith("lean/") and p != file}
+    targets = re.findall(r"^public import (Thesis\.[\w.]+)$", module, re.M)
+    with pinned_environment(build_package(imports, targets)):
+        accepted, diagnostic = classify(prompt, call["proposal"], task["declaration"])
+        check(accepted == attempt["accepted"], diagnostic or "fresh classification changed")
+        reason = None
+        if not accepted:
+            reason = rejection_reason(prompt, call["proposal"], task["declaration"], diagnostic)
+        check(reason == attempt.get("rejection"), f"fresh rejection reason changed: {reason}")
+        print(f"Fresh tool-free {call['target']}: {'accepted' if accepted else 'rejected'}", flush=True)
+        replay(pairs, len(inv["targets"]), ledger)
+        if args.check_current:
+            names = [task["declaration"] for _, task in pairs]
+            check_proof((ROOT / file).read_text(), *names, *inv.get("additional_current_theorems", []))
+            print(f"Current {batch} theorems audited.")
+
+
+if __name__ == "__main__":
+    main()

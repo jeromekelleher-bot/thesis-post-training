@@ -63,7 +63,7 @@ Keep a single thesis Lake package. Match the Lean and Mathlib versions when impo
 
 ## Inventory of formal content
 
-`inventory/chapters.json` indexes all 98 statement environments and 24 additional source targets.
+`inventory/chapters.json` indexes all 98 statement environments and 25 additional source targets.
 It records source spans, tiers, candidate references and links to existing Lean declarations.
 Each batch ledger pins its reviewed or proposed reading, source revision and definition hashes.
 The pilot uses `inventory/results.json` and the counting batch uses `inventory/counting.json`.
@@ -80,6 +80,12 @@ and dataset mappings can use the chapter index's stable source IDs.
 | Partition identities (Ch5) | the-nac-iter, the-ntac-iter, floor lemmas, lem-ascending-tail-ones, the-ntac / cor-ntac (T = p(n)−p(n−2)), cor-nnac (#{2x>y} = p(n−2)); the-ak-pn (Σ⌊(x+y)/(x+1)⌋ identity + odd-sum corollary); "#1s in all partitions = Σ_{j<n} p(j)"; Ruskey lem-ti-alg-rec-desc-ndcf; p(n−1) < p(n) | medium |
 | Partition algorithms (Ch5) | RecAsc, RuleAsc and the optimized AccelAsc (compare each listing with its general generator), RecDesc (Ruskey), RuleDesc, AccelDesc (Zoghbi–Stojmenović): invocation counts p(n)+p(n−1), reads/writes (e.g. Σp(x)−n, 2p(n)−p(n−2)−2, p(n)+p(n−2)−2); eqn-sum-pn-m-n′ | hard |
 | Out of scope / stretch | Asymptotic corollaries (O(n^{−1/6}), Hardy–Ramanujan / Odlyzko); timing tables; identity table (Rogers–Ramanujan, Göllnitz–Gordon, Schur, Alladi): full proofs are a stretch goal, finite checks for n ≤ N are in scope | stretch |
+
+**Tabulate complexity backlog.** The indexed prose claim `tabulate-complexity` gives
+O(N²) time and space for the Chapter 3 listing. A future proof should count the
+N(N−1)/2 inner-loop iterations and N(N+1)/2 stored cells, then state the cost assumptions
+for evaluating σ, arithmetic on counts and array access. Table correctness is already
+proved in `alg-tabulate`. [Thesis, lines 1078–1081](thesis/irc/irc.tex#L1078-L1081)
 
 ### Candidate errata and review evidence
 

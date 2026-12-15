@@ -137,3 +137,33 @@ development split. Three development compiler submissions took 29.154 seconds in
 The one rejection occurred during integration, after the fresh proof had compiled. Design,
 integration and replay costs and author review time are unmeasured. The author approved the invocation cost and requested the wording
 clarification in the errata list.
+
+## Chapter 3 Tabulate
+
+The diagonal assignment starts row n with 1. Appending each new value stores the row in
+the order n, …, 1, so mathematical column m is at physical offset n−m. The inner-loop
+invariant describes exactly the suffix already written. When the guard passes, positivity
+puts σ(m) inside row n−m. When it fails, the omitted term is zero by the above-diagonal
+count theorem. This proves both branches for nonmonotone restrictions as well. The outer
+induction shows that appending a row preserves every previously computed cell.
+
+The author approved correctness for every positive restriction, the triangular domain and
+the empty extension at N=0. The thesis also discusses time and space on lines 1078–1081.
+The inventory tracks that complexity claim separately as `tabulate-complexity`.
+For all six restrictions, exhaustive cut patterns give an independent enumeration
+through n=12. The larger check through N=50 evaluates the Chapter 3 first-part sum,
+a second formulation of the same recurrence family. It also reproduces the printed distance-two sequence
+with minimum first part 2 through n=20.
+
+Three proof records share one listing and development split. The fresh attempt completes
+the inner induction given the reversed layout, the suffix invariant, the statement and
+three recurrence lemma signatures. The outer induction applies that result row by row.
+The boundary lemma applies to lookup on any table, including one built by hand.
+
+Lean 4.36 rejected the first attempt because the project treats deprecated lemma names as errors. With warnings enabled at ordinary severity, the
+same submission emits just those warnings and passes the axiom audit. The manifest records
+both the strict rejection and its cause. Replacing the two names sufficed for the inner induction.
+A later rejected edit concerned the last-row lookup in the outer proof. The reported price
+of the single tool-free call was $0.035592 for 18.776 seconds. Five recorded compiler
+submissions took 53.034 seconds in total. Integration cost and author review time are
+unmeasured.

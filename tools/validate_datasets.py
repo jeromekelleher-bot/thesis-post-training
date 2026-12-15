@@ -51,12 +51,13 @@ def elaborate(code):
     )
 
 
-def check_proof(code, *declarations):
+def check_proof(code, *declarations, warnings_as_errors=True):
     # Candidate diagnostics are returned for tactic replay but never authorize an axiom.
     with tempfile.TemporaryDirectory(prefix="lean-proof-") as work:
         source = Path(work) / "Submission.lean"
         source.write_text(code)
-        result = subprocess.run(["lean", "-DautoImplicit=false", "-DwarningAsError=true",
+        warning_flag = "-DwarningAsError=" + str(warnings_as_errors).lower()
+        result = subprocess.run(["lean", "-DautoImplicit=false", warning_flag,
                                  "-R", work, "-o", source.with_suffix(".olean"), source],
                                 cwd=LEAN, text=True, stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, timeout=120)
@@ -89,6 +90,21 @@ def classify(prompt, candidate, declaration):
         # Temporary submission paths do not identify a result.
         return False, re.sub(r"/[^\s:]*lean-proof-[^/\s]+/Submission.lean", "Submission.lean", str(err))
     return True, ""
+
+
+def rejection_reason(prompt, candidate, declaration, strict_diagnostic):
+    """Classify a strict rejection by checking the same proof with ordinary warnings."""
+    try:
+        output = check_proof(prompt + " " + candidate, declaration, warnings_as_errors=False)
+    except subprocess.TimeoutExpired:
+        return {"kind": "diagnostic_timeout"}
+    except ValueError:
+        return {"kind": "proof_check_failed"}
+    warnings = re.findall(r"^.*?:\d+:\d+: warning: (.*)$", output, re.M)
+    errors = re.findall(r"^.*?:\d+:\d+: error: (.*)$", strict_diagnostic, re.M)
+    if warnings and warnings == errors:
+        return {"kind": "warnings_as_errors", "warnings": warnings}
+    return {"kind": "unexplained_rejection"}
 
 
 def records(path):
@@ -183,6 +199,9 @@ def validate_attempts(attempts, by_id, inv, original=False):
             continue
         accepted, diagnostic = classify(prompt, a["candidate"], name)
         check(accepted == a["accepted"] and diagnostic == a.get("diagnostic", ""), diagnostic or "outcome drift")
+        if "rejection" in a:
+            check(not accepted and rejection_reason(prompt, a["candidate"], name, diagnostic) == a["rejection"],
+                  "recorded rejection reason changed")
         print(f"{a['record_id']}: {'accepted' if accepted else 'rejected'}", flush=True)
 
 

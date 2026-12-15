@@ -43,7 +43,8 @@
     "target": "loop_counts",
     "prompt_sha256": "00946773c04b023178c3d679d64365e8030d69496a39eadf275f244ac4b3c3e3",
     "accepted": true,
-    "prompt_guidance": "The supplied theorem docstring hints that the continuation inherits one entry from its caller."
+    "prompt_guidance": "The supplied theorem docstring hints that the continuation inherits one entry from its caller.",
+    "statement_suffix": "\n :=\n"
   },
   "author_review": {
     "approved_targets": [
@@ -53,5 +54,9 @@
     "event_placement": "The author accepts the finite comparison of full event streams against the separate transcription of the listing.",
     "wording": "The author requested the charging clarification in the thesis errata list (PLAN.md).",
     "module_sha256": "9083eca733103fd330207b1a2e4819bef8905c11a387c7468e75baf4cf65fa11"
-  }
+  },
+  "additional_current_theorems": [
+    "Thesis.RecGen.invocation_cost",
+    "Thesis.RecGen.work_exact"
+  ]
 }

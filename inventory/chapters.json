@@ -7,7 +7,7 @@
     "Definition": 19,
     "Equation": 1,
     "Lemma": 12,
-    "Prose": 2,
+    "Prose": 3,
     "TableRow": 13,
     "Theorem": 22,
     "WorkedExample": 8,
@@ -400,6 +400,23 @@
       "through_proof": 1030
     },
     {
+      "id": "tabulate-complexity",
+      "kind": "Prose",
+      "chapter": 3,
+      "file": "thesis/irc/irc.tex",
+      "lines": [
+        1078,
+        1081
+      ],
+      "tier": "medium",
+      "candidate_refs": [],
+      "declarations": [],
+      "status": "indexed",
+      "inspected_source_dependencies": [
+        "alg-tabulate"
+      ]
+    },
+    {
       "id": "alg-tabulate",
       "kind": "Algorithm",
       "chapter": 3,
@@ -410,8 +427,17 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Tabulate.tabulate",
+        "Thesis.Tabulate.tabulate_correct",
+        "Thesis.Tabulate.cell_outside"
+      ],
+      "status": "formalized",
+      "statement_review": "author approved",
+      "inspected_source_dependencies": [
+        "the-nirc",
+        "def-nirc"
+      ]
     },
     {
       "id": "tab-enumerative-dualities/distinct",
