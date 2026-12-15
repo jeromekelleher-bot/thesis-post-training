@@ -46,7 +46,7 @@ private theorem split_head {σ : Nat → Nat} {n m x : Nat} {xs : List Nat}
 
 /-- An admissible suffix starting above a can replace the last pair, even with
 a first-part bound on the whole composition and an arbitrary restriction. -/
-private theorem replace_pair {σ : Nat → Nat} {n m a z : Nat} (front : List Nat)
+theorem replace_pair {σ : Nat → Nat} {n m a z : Nat} (front : List Nat)
     {s : List Nat} (hp : Bounded σ n m (front ++ [a,z]))
     (hs : Bounded σ (a+z) (a+1) s) :
     Bounded σ n m (front ++ s) ∧ front ++ [a,z] < front ++ s := by
@@ -75,7 +75,7 @@ theorem penultimate_increase (σ : Nat → Nat) {n m a z : Nat} (front : List Na
 
 /-- For any admissible list above the input, the proposed successor either
 precedes it at an earlier part or shares the front and wins by suffix minimality. -/
-private theorem least_above {σ : Nat → Nat} {n m a z : Nat} (front : List Nat)
+theorem least_above {σ : Nat → Nat} {n m a z : Nat} (front : List Nat)
     {s : List Nat} (hs : LexMin.IsMinimum σ (a+z) (a+1) s)
     (hp : Bounded σ n m (front ++ [a,z])) {r : List Nat}
     (hr : Bounded σ n m r) (lt : front ++ [a,z] < r) :
