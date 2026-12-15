@@ -87,11 +87,17 @@ N(N−1)/2 inner-loop iterations and N(N+1)/2 stored cells, then state the cost 
 for evaluating σ, arithmetic on counts and array access. Table correctness is already
 proved in `alg-tabulate`. [Thesis, lines 1078–1081](thesis/irc/irc.tex#L1078-L1081)
 
-**RuleGen preparation.** The standalone LexMin proof describes the live prefix by appending
-each part. For RuleGen, model the suffix loop with a cursor into its existing fixed buffer,
-and prove that the returned live prefix agrees with `LexMin.loop_refines`. Include runs
-whose new composition is shorter than the previous one and whose unused cells still have
-old values. In a separate dependency cleanup, move the enumeration branch and stop lemmas
+**RuleGen preparation.** `Thesis.RuleGen.advance_refines` verifies a single iteration on the
+existing buffer. The two reads select the last live pair and the inner loop overwrites it
+with the greedy suffix. Room for the resulting live prefix suffices, including in the
+three-cell example for RuleGen(7,1). Under monotonicity, `advance_minimum` proves
+that the suffix is the lexicographic minimum. The next
+mathematical dependency is the lexicographic successor theorem (`the-lexsucc`), including
+the penultimate-part lemma and its candidate index correction (erratum 5). Use that theorem
+to prove repeated iterations visit every admissible composition once and halt at [n].
+The author chose `max(2,n)` physical cells for that full theorem. At n=1 both
+initialization writes still need a cell.
+In a separate dependency cleanup, move the enumeration branch and stop lemmas
 from `Thesis.RecGen` to `Thesis.IRC`, retain compatible names for existing clients, and
 verify the affected current-source baselines and pinned historical replays.
 

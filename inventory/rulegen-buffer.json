@@ -1,0 +1,60 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "pre_edit_revision": "dd44270399cd39870967b100bb3155ace0950e74",
+  "formal_revision": "41a23b24ee8366642ff7dc3fef1bdaad42ef186e",
+  "split": "counting-development",
+  "statement_review": "author approved",
+  "human_active_minutes": null,
+  "files": {
+    "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
+    "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
+    "lean/Thesis/IRC/Enumeration.lean": "fdd401e7e70bdbcf4cf4a5970dc6ba68dc66b124323e5909bd928b642e3e813f",
+    "lean/Thesis/Algorithms/RecGen.lean": "f4d946ac726f9a3481ec71a1683a5382ed5184bbdd44eaca5a67c2d22363a28c",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "thesis/girc/girc.tex": "94dd67696b643185586fc3dfdce5a77e5622d02e56a50e668dd9a9c14c3de85b",
+    "lean/Thesis/Algorithms/LexMin.lean": "8fa7e4b894a02982a3d36ae890f06c046d75d8c6c352092933eb5a81ac25ffbc",
+    "lean/Thesis/Algorithms/RuleGen.lean": "0da1e53697ce15aac5ab4018cb3b1adc7ec67df746db42bd5720cc2fbdba277b"
+  },
+  "targets": {
+    "alg-rule-gen": {
+      "file": "Thesis/Algorithms/RuleGen.lean",
+      "declarations": [
+        "fill_refines",
+        "fill_eq_lexMin",
+        "advance_refines",
+        "advance_minimum"
+      ],
+      "reading": "For a last live pair a,z with z positive, a RuleGen step preserves earlier parts and writes the greedy recurrence for total a+z and lower bound a+1. For σ positive on positive inputs, room for the resulting live prefix and fuel a+z suffice. The new live length is exact and unused cells keep their old values. When σ is also nondecreasing on positive inputs, the written suffix is the mathematical lexicographic minimum.",
+      "current_evidence": [
+        "Thesis.RuleGen.fill",
+        "Thesis.RuleGen.advance"
+      ],
+      "coverage": "single iteration and fixed-buffer suffix writes"
+    }
+  },
+  "task_roles": {
+    "induction on remaining writes": [
+      "fill_refines"
+    ],
+    "agreement of the two loop models": [
+      "fill_eq_lexMin"
+    ],
+    "refinement of the outer loop body": [
+      "advance_refines"
+    ],
+    "identification of the written suffix as the minimum": [
+      "advance_minimum"
+    ]
+  },
+  "fresh_attempt": null,
+  "author_review": {
+    "approved_targets": [
+      "alg-rule-gen"
+    ],
+    "module_sha256": "0da1e53697ce15aac5ab4018cb3b1adc7ec67df746db42bd5720cc2fbdba277b",
+    "array_convention": "The author approved the fixed-buffer model in PR 7.",
+    "full_generator_capacity": "For the full RuleGen theorem, the author chose max(2,n) physical cells, allowing two initialization writes at n=1."
+  }
+}

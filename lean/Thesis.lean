@@ -10,3 +10,4 @@ public import Thesis.Algorithms.RecGen
 public import Thesis.Algorithms.RecGenCost
 public import Thesis.Algorithms.Tabulate
 public import Thesis.Algorithms.LexMin
+public import Thesis.Algorithms.RuleGen

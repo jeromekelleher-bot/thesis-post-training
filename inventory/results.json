@@ -32,6 +32,7 @@
     },
     {
       "id": "tab-enumerative-dualities/alladi",
+      "coverage": "count-expression repair only",
       "source": {
         "path": "thesis/irc/irc.tex",
         "first_line": 1189,

@@ -921,8 +921,17 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleGen.fill",
+        "Thesis.RuleGen.fill_refines",
+        "Thesis.RuleGen.fill_eq_lexMin",
+        "Thesis.RuleGen.advance",
+        "Thesis.RuleGen.advance_refines",
+        "Thesis.RuleGen.advance_minimum"
+      ],
+      "status": "partial",
+      "statement_review": "author approved",
+      "coverage": "single iteration and fixed-buffer suffix writes"
     },
     {
       "id": "the-alg-rule-gen-correctness",
