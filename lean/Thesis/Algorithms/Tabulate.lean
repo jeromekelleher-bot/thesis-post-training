@@ -38,6 +38,8 @@ def tabulate (σ : Nat → Nat) : Nat → Option Table
     let row ← fill σ (n + 1) previous n #[1]
     pure (previous.push row)
 
+/-- Columns lo through n have been filled. Column n is at offset 0 and
+column lo is at offset n−lo, with each entry equal to its Chapter 3 count. -/
 def Suffix (σ : Nat → Nat) (n lo : Nat) (row : Array Nat) : Prop :=
   row.size = n + 1 - lo ∧
     ∀ j, lo ≤ j → j ≤ n → row[n - j]? = some (C σ n j)

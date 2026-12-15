@@ -149,15 +149,20 @@ induction shows that appending a row preserves every previously computed cell.
 
 The author approved correctness for every positive restriction, the triangular domain and
 the empty extension at N=0. The thesis also discusses time and space on lines 1078–1081.
-This batch proves table shape, lookup safety and values. The finite checker compares six
-restriction families with a sum over feasible first parts through N=50 and with explicit
-composition cut patterns through n=12. It also checks the printed distance-two sequence
+The inventory tracks that complexity claim separately as `tabulate-complexity`.
+For all six restrictions, exhaustive cut patterns give an independent enumeration
+through n=12. The larger check through N=50 evaluates the Chapter 3 first-part sum,
+a second formulation of the same recurrence family. It also reproduces the printed distance-two sequence
 with minimum first part 2 through n=20.
 
-Three proof records share one source listing and the earlier counting development split.
-The fresh prompt supplied the row invariant, the statement and three recurrence lemma
-signatures. The first attempt failed because Lean 4.36 rejects two deprecated lemma names
-under the project's warning policy. Replacing those names sufficed for the inner induction.
+Three proof records share one listing and development split. The fresh attempt completes
+the inner induction given the reversed layout, the suffix invariant, the statement and
+three recurrence lemma signatures. The outer induction applies that result row by row.
+The boundary lemma applies to lookup on any table, including one built by hand.
+
+Lean 4.36 rejected the first attempt because the project treats deprecated lemma names as errors. With warnings enabled at ordinary severity, the
+same submission emits just those warnings and passes the axiom audit. The manifest records
+both the strict rejection and its cause. Replacing the two names sufficed for the inner induction.
 A later rejected edit concerned the last-row lookup in the outer proof. The reported price
 of the single tool-free call was $0.035592 for 18.776 seconds. Five recorded compiler
 submissions took 53.034 seconds in total. Integration cost and author review time are

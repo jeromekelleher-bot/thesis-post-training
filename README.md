@@ -49,7 +49,7 @@ to repeat its exact published prompt. The archived proof-mode experiment can be 
 
 ## IRC counting and RecGen
 
-The [chapter inventory](inventory/chapters.json) indexes 98 statement environments and 24
+The [chapter inventory](inventory/chapters.json) indexes 98 statement environments and 25
 additional targets. The [batch manifest](inventory/counting.json) links the source claims,
 frozen definitions and statement-review status. Lean proves both Chapter 3 recurrences
 and verifies the sequence of visits emitted by the Chapter 4 RecGen listing.
@@ -92,6 +92,10 @@ Tabulate fills a triangular array one row at a time. Lean proves that every read
 that row n contains exactly n entries, and that looking up column m returns Cσ(n,m) for
 1 ≤ m ≤ n. This includes positive restrictions that decrease. Coordinates outside the
 triangle are absent, and N=0 gives an empty table. [Implementation and correctness proof](lean/Thesis/Algorithms/Tabulate.lean) · [Author-approved statement](inventory/tabulate.json)
+
+For all six restrictions, the checker independently enumerates compositions from cut
+patterns through n=12. It also compares cells through N=50 with the Chapter 3 sum over
+first parts, which belongs to the same recurrence family as Tabulate.
 
 After the Lake build, check the executable tables and replay the proof records.
 

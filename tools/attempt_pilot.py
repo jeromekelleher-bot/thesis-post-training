@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 from validate_datasets import (ROOT, INVENTORY, sha, check, classify, context,
-                               pinned_environment, historical_build, records)
+                               pinned_environment, historical_build, records, rejection_reason)
 
 
 def main():
@@ -46,16 +46,19 @@ def main():
     candidate = response.get("result", "").strip()
     if candidate.startswith("```") and candidate.endswith("```"):
         candidate = candidate.split("\n", 1)[1][:-3].rstrip()
+    metadata = {}
     if call.returncode or response.get("is_error"):
         accepted, diagnostic = False, "provider error"
     else:
         with pinned_environment(historical_build(inv)):
             accepted, diagnostic = classify(code, candidate, declaration)
+            if not accepted:
+                metadata["rejection"] = rejection_reason(code, candidate, declaration, diagnostic)
     print(json.dumps(dict(record_id=args.id, formal_revision=inv["formal_revision"], model=historical["model"],
                           client=f"Claude Code {version}", tools=[], session=historical["session"],
                           system_prompt=historical["system_prompt"], instructions=historical["instructions"],
                           prompt_context=code, prompt_sha256=sha(code), candidate=candidate, accepted=accepted,
-                          diagnostic=diagnostic, usage=usage, cost_usd=response.get("total_cost_usd"),
+                          diagnostic=diagnostic, **metadata, usage=usage, cost_usd=response.get("total_cost_usd"),
                           latency_ms=response.get("duration_ms"), provider_error=bool(call.returncode or response.get("is_error"))),
                      ensure_ascii=False))
 

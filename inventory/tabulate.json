@@ -42,13 +42,21 @@
     "target": "fill_correct",
     "prompt_sha256": "50544693dc3adbfebedb765ebd00eba57adccdd6a4826a4f0234cbbc6d8cc166",
     "accepted": false,
-    "prompt_guidance": "Given the implementation, row suffix invariant, desired theorem and signatures of the two-term, diagonal and above-diagonal count lemmas."
+    "prompt_guidance": "Given the implementation, row suffix invariant, desired theorem and signatures of the two-term, diagonal and above-diagonal count lemmas.",
+    "statement_suffix": " :=\n",
+    "rejection": {
+      "kind": "warnings_as_errors",
+      "warnings": [
+        "`if_pos` has been deprecated: Use `ite_eq_left` instead",
+        "`if_neg` has been deprecated: Use `ite_eq_right` instead"
+      ]
+    }
   },
   "author_review": {
     "approved_targets": [
       "alg-tabulate"
     ],
     "scope": "The author approved table correctness, including nonmonotone positive restrictions, absent out-of-domain coordinates and the empty extension at N=0.",
-    "module_sha256": "2457e6a8b11a8ac29dbc74d6545c2926043cf9f71e9351b72ffd849695b9f03b"
+    "module_sha256": "90bc083e8fcf1838789129a70ea58bba7adf158773c4c2a8f3ff2e300cc9a9b1"
   }
 }

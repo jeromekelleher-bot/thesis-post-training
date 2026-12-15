@@ -8,6 +8,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from batch_manifests import batch_manifests
+
 ROOT = Path(__file__).resolve().parents[1]
 PIN = "6fbdced1be1cb1154052f19f5ca64052e32dc819"
 SCRIPT_SHA = "cccd1db45c486210f058d1e9a6612b5a3d7d9d8d5a3241f103af39538e61e971"
@@ -63,6 +65,7 @@ FORMAL = {
 # same as either the citation graph or Lean's transitive declaration dependencies.
 DEPENDENCIES = {
     "alg-tabulate": ["the-nirc", "def-nirc"],
+    "tabulate-complexity": ["alg-tabulate"],
     "the-sirc-bijection": ["def-sirc", "def-interpart-restriction"],
     "the-nirc-sum": ["def-nirc", "the-sirc-bijection", "the-feasible-initial-parts"],
     "the-nirc": ["def-nirc", "the-nirc-sum", "the-feasible-initial-parts", "the-sirc-bijection", "lem-n-feasible"],
@@ -78,7 +81,7 @@ def tier(key, kind, chapter):
         return "stretch"
     if kind in CUSTOM or kind == "Algorithm" and key != "alg-tabulate":
         return "hard"
-    if chapter == 3 and kind != "WorkedExample" and key not in ("alg-tabulate", "the-nirc-sum", "the-nirc"):
+    if chapter == 3 and kind != "WorkedExample" and key not in ("alg-tabulate", "tabulate-complexity", "the-nirc-sum", "the-nirc"):
         return "easy"
     if "alg-" in key or "rec-gen" in key:
         return "hard"
@@ -86,11 +89,8 @@ def tier(key, kind, chapter):
 
 
 def index(outliner):
-    counting = json.loads((ROOT / "inventory/counting.json").read_text())
-    approved = set(counting.get("author_review", {}).get("approved_targets", []))
-    for batch in ("recgen-cost", "tabulate"):
-        ledger = json.loads((ROOT / f"inventory/{batch}.json").read_text())
-        approved.update(ledger["author_review"]["approved_targets"])
+    approved = {target for manifest in batch_manifests().values()
+                for target in manifest.get("author_review", {}).get("approved_targets", [])}
     pilot = json.loads((ROOT / "inventory/results.json").read_text())
     approved.update(row["id"] for row in pilot["results"]
                     if row["review"].startswith("Author approved"))
@@ -149,6 +149,7 @@ def index(outliner):
                 key = ("the-trs-" if env == CUSTOM[2] else "the-tws-") + algorithm
             add(key, env, i+1, end+1, refs=refs)
         if chapter == 3:
+            add("tabulate-complexity", "Prose", 1078, 1081)
             for key, lo, hi in TABLE:
                 add("tab-enumerative-dualities/" + key, "TableRow", lo, hi)
             for key, lo, hi in EXAMPLES:

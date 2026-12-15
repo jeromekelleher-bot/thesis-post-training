@@ -5,23 +5,26 @@ import re
 import subprocess
 from pathlib import Path
 
+from batch_manifests import batch_manifests
 from counting_attempt import snapshots
 from pilot_snapshot import LEAN, ROOT, build_package, check, sha
 from replay_counting import replay, tasks
-from validate_datasets import check_proof, classify, pinned_environment, records
+from validate_datasets import check_proof, classify, pinned_environment, records, rejection_reason
 
 
 def main(default_batch=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    manifests = batch_manifests()
     if default_batch is None:
-        parser.add_argument("batch", choices=["recgen-cost", "tabulate"])
+        batches = [name for name, manifest in manifests.items() if "fresh_attempt" in manifest]
+        parser.add_argument("batch", choices=batches)
     parser.add_argument("--export", action="store_true", help="regenerate the historical proof records")
     parser.add_argument("--check-current", action="store_true", help="also check and audit the current module")
     args = parser.parse_args()
     batch = default_batch or args.batch
     data = ROOT / "datasets" / batch
     ledger = data / "evidence/compiler.jsonl"
-    inv = json.loads((ROOT / f"inventory/{batch}.json").read_text())
+    inv = manifests[batch]
     family, = inv["targets"]
     edits = list(snapshots(records(ledger)))
     file = "lean/" + inv["targets"][family]["file"]
@@ -59,7 +62,9 @@ def main(default_batch=None):
     prefix, task = next(p for p in pairs if p[1]["id"] == family + "/" + call["target"])
     prompt = call["prompt"][call["prompt"].index("\n\nmodule\n") + 2:]
     base = prefix + task["statement"]
-    check(prompt.endswith(":=\n") and prompt[:-3].rstrip() == base, "fresh prompt has a different Lean context")
+    suffix = attempt["statement_suffix"]
+    check(re.fullmatch(r"\s*:=\n", suffix) and prompt == base + suffix,
+          "fresh prompt has a different Lean context")
     namespace = task["declaration"].rsplit(".", 1)[0]
     check(edits[0][1] == base + " := " + call["proposal"] + f"\n\nend {namespace}\n",
           "first compiler submission differs from the proposal")
@@ -70,6 +75,10 @@ def main(default_batch=None):
     with pinned_environment(build_package(imports, targets)):
         accepted, diagnostic = classify(prompt, call["proposal"], task["declaration"])
         check(accepted == attempt["accepted"], diagnostic or "fresh classification changed")
+        reason = None
+        if not accepted:
+            reason = rejection_reason(prompt, call["proposal"], task["declaration"], diagnostic)
+        check(reason == attempt.get("rejection"), f"fresh rejection reason changed: {reason}")
         print(f"Fresh tool-free {call['target']}: {'accepted' if accepted else 'rejected'}", flush=True)
         replay(pairs, len(inv["targets"]), ledger)
         if args.check_current:

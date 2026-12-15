@@ -43,7 +43,8 @@
     "target": "loop_counts",
     "prompt_sha256": "00946773c04b023178c3d679d64365e8030d69496a39eadf275f244ac4b3c3e3",
     "accepted": true,
-    "prompt_guidance": "The supplied theorem docstring hints that the continuation inherits one entry from its caller."
+    "prompt_guidance": "The supplied theorem docstring hints that the continuation inherits one entry from its caller.",
+    "statement_suffix": "\n :=\n"
   },
   "author_review": {
     "approved_targets": [
