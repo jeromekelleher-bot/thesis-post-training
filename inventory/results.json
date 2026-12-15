@@ -10,7 +10,7 @@
       "p(0)=1 and p(k)=0 for k<0",
       "post-initialization array writes charged, visit free"
     ],
-    "scope": "The author approved the informal targets and conventions. Direct review of the Lean definitions is pending."
+    "scope": "The author approved the informal targets and conventions. The subsequent RuleAsc cost-model review is recorded under definition_review."
   },
   "results": [
     {
@@ -109,7 +109,7 @@
     "lean/Thesis.lean": "f8090b394c0baffdde0f02a0f725ddb9845b76d9e517f6c1f23b951ebabc29f9"
   },
   "definition_review": {
-    "status": "pending thesis-author review",
+    "status": "partially reviewed",
     "scope": "Named Lean definition bodies and theorem signatures. File-level hashes in historical_files identify replay inputs only.",
     "declarations": {
       "lean/Thesis/IRC/Basic.lean": {
@@ -161,6 +161,13 @@
         "frequency": "933783b8c983bcd2e8edea6548a4655bfebbc706e5f60925f3c9d88dee23e9fd",
         "line_counts": "f38ebbc3b037a7027f658176f645d70babd27040fca0b3391289e8ddf858b5ca"
       }
+    },
+    "ruleasc_cost_model": {
+      "status": "confirmed by thesis author",
+      "date": "2026-12-15",
+      "reviewed_revision": "8ebe6274de591bcba7b84daf47ed727ad9f6fbd9",
+      "decision": "Charge one array read at each execution of lines 5 and 7 and one array write at each execution of lines 9 and 13. Visits, local operations and loop tests are free. Record the two initialization writes in the raw log and exclude them from charged writes.",
+      "example": "The transition from [1,3] to [2,2] charges two reads and two writes."
     }
   }
 }

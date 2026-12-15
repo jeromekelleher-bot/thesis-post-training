@@ -2,7 +2,7 @@
 
 The author approved (1) the boundary and charging conventions and (2) the three informal
 target statements, reporting less than one active minute for those decisions together.
-Direct author review of the Lean definitions is pending. The pilot produced six curated
+On 2026-12-15 the author confirmed the RuleAsc charging model after walking through the transition from [1,3] to [2,2]. The pilot produced six curated
 records from three source results.
 
 | Task | What the fresh process had to prove | First submission | Reported cost of this call (total authoring cost unknown) |
