@@ -31,6 +31,7 @@ def main():
                 minima[name, n, m] = min(row for row in valid if row[0] >= m)
     lines = subprocess.check_output(["lake", "env", "lean", "--run", "CheckLexMin.lean"],
                                     cwd=LEAN, text=True).splitlines()
+    bump_mismatches = set()
     for line in lines:
         name, n, m, recurrence, result, reference = json.loads(line)
         key = name, n, m
@@ -41,14 +42,18 @@ def main():
             check(reference == minima[key], f"reference minimum mismatch at {key}")
             if name != "bump":
                 check(result == reference, f"greedy minimum mismatch at {key}")
+            elif result != reference:
+                bump_mismatches.add((n, m))
         if key == ("bump", 13, 3):
             check(result == [13] and minima[key] == [5, 8], "thesis nonmonotone example")
         if key == ("distinct", 10, 2):
             check(result == [2, 3, 5], "thesis minimum example")
         if key == ("distinct", 5, 2):
             check(result == [2, 3], "guard equality must continue")
+    check(bump_mismatches == {(11, 3), (11, 4), (12, 3), (12, 4), (13, 2), (13, 3), (13, 4)},
+          f"unexpected nonmonotone disagreements: {sorted(bump_mismatches)}")
     check(not expected, f"missing inputs {expected}")
-    print(f"{len(lines)} listing runs matched; 546 reference minima checked by cut patterns; both thesis examples reproduced")
+    print(f"{len(lines)} listing runs matched; 546 minima checked by cut patterns; all seven bump disagreements reproduced")
 
 
 if __name__ == "__main__":

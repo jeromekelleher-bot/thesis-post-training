@@ -39,8 +39,8 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
-    "def-lexmin": ["Thesis.LexMin.IsMinimum", "Thesis.LexMin.minimum_exists"],
-    "the-lexmin": ["Thesis.LexMin.greedy", "Thesis.LexMin.greedy_minimum"],
+    "def-lexmin": ["Thesis.LexMin.IsMinimum", "Thesis.LexMin.minimum_exists", "Thesis.LexMin.isMinimum_unique"],
+    "the-lexmin": ["Thesis.LexMin.greedy", "Thesis.LexMin.greedy_minimum", "Thesis.LexMin.greedy_unique"],
     "alg-lexmin": ["Thesis.LexMin.loop", "Thesis.LexMin.run"],
     "the-alg-lexmin-correctness": ["Thesis.LexMin.run_eq_minimum", "Thesis.LexMin.correct"],
     "alg-tabulate": ["Thesis.Tabulate.tabulate", "Thesis.Tabulate.tabulate_correct", "Thesis.Tabulate.cell_outside"],

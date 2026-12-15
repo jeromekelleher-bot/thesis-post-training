@@ -22,7 +22,10 @@
       "declarations": [
         "minimum_exists"
       ],
-      "reading": "For positive m ≤ n and a restriction positive on positive inputs, the bounded compositions have a lexicographic minimum."
+      "reading": "For positive m ≤ n and a restriction positive on positive inputs, the bounded compositions have a lexicographic minimum. The order is List.Lex (<) on parts, using the corrected first-difference index t ≤ min(k,l) and equal-head condition from erratum 4.",
+      "current_evidence": [
+        "Thesis.LexMin.isMinimum_unique"
+      ]
     },
     "the-lexmin": {
       "file": "Thesis/Algorithms/LexMin.lean",
@@ -30,7 +33,10 @@
         "greedy_first",
         "greedy_minimum"
       ],
-      "reading": "For positive m ≤ n and a positive restriction nondecreasing on positive parts, take m and recurse when m+σ(m) ≤ n. Otherwise return [n]. The result is admissible and lexicographically least."
+      "reading": "For positive m ≤ n and a positive restriction nondecreasing on positive parts, take m and recurse when m+σ(m) ≤ n. Otherwise return [n]. The result is admissible and lexicographically least. Every least element agrees with this recurrence.",
+      "current_evidence": [
+        "Thesis.LexMin.greedy_unique"
+      ]
     },
     "the-alg-lexmin-correctness": {
       "file": "Thesis/Algorithms/LexMin.lean",
@@ -41,6 +47,15 @@
         "correct"
       ],
       "reading": "For positive m ≤ n the iterative listing runs within n writes and returns the greedy recurrence for any positive restriction. Under monotonicity it returns the lexicographic minimum."
+    },
+    "alg-lexmin": {
+      "file": "Thesis/Algorithms/LexMin.lean",
+      "declarations": [],
+      "current_evidence": [
+        "Thesis.LexMin.loop",
+        "Thesis.LexMin.run"
+      ],
+      "reading": "The standalone listing writes to the next live cell by appending to an array. Each successful test writes the old x and subtracts the newly assigned x from y. The final write is x+y."
     }
   },
   "task_roles": {
@@ -71,10 +86,11 @@
     },
     "statement_suffix": " :=\n",
     "original_prefix_sha256": "b1f01da13af305498f57265fa3703c90f6327ce317df8223cfb823358c485fc8",
-    "prompt_guidance": "Given the recurrence and the names, namespace and signatures of the existing enumeration branch and stopping lemmas. The original context also warned about the guard proof binder."
+    "prompt_guidance": "Given the recurrence and the names, namespace and signatures of the existing enumeration branch and stopping lemmas. The original context also warned about the guard proof binder.",
+    "supplied_context": "Invalid under the strict warning policy before any proof was added (unused guard proof binder h)."
   },
   "author_review": {
     "approved_targets": [],
-    "module_sha256": "8e35d29dbedf893acc71745e2e55d90c02f448b6c6dcb8bf8e32fa8829d89708"
+    "module_sha256": "8fa7e4b894a02982a3d36ae890f06c046d75d8c6c352092933eb5a81ac25ffbc"
   }
 }

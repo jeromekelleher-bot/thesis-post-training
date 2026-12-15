@@ -26,7 +26,9 @@ def main(default_batch=None):
     ledger = data / "evidence/compiler.jsonl"
     inv = manifests[batch]
     edits = list(snapshots(records(ledger)))
-    module_path, = {target["file"] for target in inv["targets"].values()}
+    paths = {target["file"] for target in inv["targets"].values()}
+    check(len(paths) == 1, f"{batch} requires one Lean module, found {sorted(paths)}")
+    module_path, = paths
     file = "lean/" + module_path
     check(all("lean/" + r["file"] == file for r, _ in edits), "unexpected compiler input")
     final, module = edits[-1]
@@ -84,9 +86,11 @@ def main(default_batch=None):
             reason = rejection_reason(prompt, call["proposal"], task["declaration"], diagnostic)
         check(reason == attempt.get("rejection"), f"fresh rejection reason changed: {reason}")
         print(f"Fresh tool-free {call['target']}: {'accepted' if accepted else 'rejected'}", flush=True)
-        replay(pairs, len(inv["targets"]), ledger)
+        replay(pairs, len({task["family"] for _, task in pairs}), ledger)
         if args.check_current:
             names = [task["declaration"] for _, task in pairs]
+            for target in inv["targets"].values():
+                names.extend(target.get("current_evidence", []))
             check_proof((ROOT / file).read_text(), *names, *inv.get("additional_current_theorems", []))
             print(f"Current {batch} theorems audited.")
 

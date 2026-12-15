@@ -656,7 +656,8 @@
       "candidate_refs": [],
       "declarations": [
         "Thesis.LexMin.IsMinimum",
-        "Thesis.LexMin.minimum_exists"
+        "Thesis.LexMin.minimum_exists",
+        "Thesis.LexMin.isMinimum_unique"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -850,7 +851,8 @@
       ],
       "declarations": [
         "Thesis.LexMin.greedy",
-        "Thesis.LexMin.greedy_minimum"
+        "Thesis.LexMin.greedy_minimum",
+        "Thesis.LexMin.greedy_unique"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",

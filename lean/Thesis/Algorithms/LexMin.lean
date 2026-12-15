@@ -8,9 +8,19 @@ namespace Thesis.LexMin
 
 open Thesis.IRC
 
-/-- The lexicographic minimum, specified independently of a computation strategy. -/
+/-- The lexicographic minimum uses the first differing part, including the final
+position of the shorter composition (the corrected order in thesis erratum 4). -/
 def IsMinimum (σ : Nat → Nat) (n m : Nat) (l : List Nat) : Prop :=
   Bounded σ n m l ∧ ∀ r, Bounded σ n m r → l = r ∨ List.Lex (· < ·) l r
+
+/-- Two least elements of the same set agree. -/
+theorem isMinimum_unique {σ : Nat → Nat} {n m : Nat} {a b : List Nat}
+    (ha : IsMinimum σ n m a) (hb : IsMinimum σ n m b) : a = b := by
+  rcases ha.2 b hb.1 with eq | lt
+  · exact eq
+  rcases hb.2 a ha.1 with eq | gt
+  · exact eq.symm
+  exact absurd (List.lt_trans (α := Nat) lt gt) (List.lt_irrefl a)
 
 /-- The Chapter 4 recurrence. The positivity check makes the recursion total on Nat. -/
 def greedy (σ : Nat → Nat) (n m : Nat) : List Nat :=
@@ -77,6 +87,13 @@ theorem greedy_minimum (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
     (n m : Nat) (hm : 0 < m) (hmn : m ≤ n) : IsMinimum σ n m (greedy σ n m) := by
   obtain ⟨rest, hr⟩ := greedy_first σ hpos hmono n m hm hmn
   exact first_isMinimum σ hpos hm hr
+
+/-- Any composition satisfying the minimum specification equals the recurrence value. -/
+theorem greedy_unique (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
+    (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b)
+    (n m : Nat) (hm : 0 < m) (hmn : m ≤ n) {l : List Nat} (hl : IsMinimum σ n m l) :
+    l = greedy σ n m :=
+  isMinimum_unique hl (greedy_minimum σ hpos hmono n m hm hmn)
 
 /-- The live array prefix ends just before the listing's cursor k.
 A push writes the next cell. The subtraction uses the newly assigned x = σ(old x).

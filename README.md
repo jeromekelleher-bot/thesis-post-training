@@ -108,7 +108,8 @@ uv run tools/replay_algorithm.py tabulate --check-current
 
 LexMin fills an array from left to right to construct the least admissible composition
 of n with first part at least m. Lean verifies the greedy recurrence and its iterative
-implementation for positive, nondecreasing restrictions on positive parts. The exhaustive
+implementation for positive, nondecreasing restrictions on positive parts. Every least
+element under the corrected order in erratum 4 equals the recurrence value. The exhaustive
 reference minimum also applies when the restriction decreases. [Implementation and proof](lean/Thesis/Algorithms/LexMin.lean)
 
 After the Lake build, compare the listing with cut-pattern enumeration and replay the
