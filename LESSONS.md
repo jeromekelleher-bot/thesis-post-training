@@ -218,5 +218,18 @@ of unrestricted compositions through n=10 and ascending and distinct partitions
 through n=25, for every positive first-part bound up to n. It matched 17,253 visits
 in 705 runs, including 6,702 reductions in live length measured from the preceding
 state (including the two-cell seed). At n=1 the seed itself needs two physical cells.
-The three proof records share one partially covered source item. This preparatory
+In the thesis figure for RuleGen(7,1) with σ(x)=x+1, a three-cell buffer suffices.
+The test reproduces all five visited array states, ending at [7,4,4] with one live
+part. This example exposed the overly strong space assumption in the first proof.
+The revised induction reserves one cell for each part of the greedy suffix and
+proves the exact new live length. Under monotonicity, `advance_minimum` identifies
+the written suffix with the lexicographic minimum.
+
+The four proof records share one partially covered source item. This preparatory
 batch records the compiler edits and has no independent first-attempt measurement.
+
+### Lean 4.36 pitfalls from the compiler ledger
+
+- `prefix` is a syntax keyword. Use a name such as `front` for the earlier parts.
+- Use `dite_eq_right` for a false dependent conditional. The pinned compiler flags
+  `dif_neg` as deprecated and the project treats that warning as an error.

@@ -115,11 +115,12 @@ completions still map to the other three source items.
 
 ## RuleGen buffer records
 
-`rulegen-buffer/tasks.jsonl` contains three supporting proofs for a single iteration
+`rulegen-buffer/tasks.jsonl` contains four supporting proofs for a single iteration
 of the Chapter 4 listing. The source family is `alg-rule-gen` in the counting
 development split. The compiler ledger reconstructs the edits, including the
-rejected submissions. This batch has `fresh_attempt: null` because it has no
-separate tool-free prover submission. Run
+rejected submissions and the original proof with the worst-case space bound. The revised
+proof of the exact bound incorporates the proof supplied in the PR review. This batch
+has `fresh_attempt: null` because it has no separate tool-free prover submission. Run
 `uv run tools/replay_algorithm.py rulegen-buffer --check-current` to rebuild the
 pinned imports, replay the completions and audit the current module. The full
 generator correctness theorem has its own inventory entry.

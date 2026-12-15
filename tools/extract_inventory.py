@@ -40,7 +40,7 @@ EXAMPLES = [
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
     "alg-rule-gen": ["Thesis.RuleGen.fill", "Thesis.RuleGen.fill_refines", "Thesis.RuleGen.fill_eq_lexMin",
-                     "Thesis.RuleGen.advance", "Thesis.RuleGen.advance_refines"],
+                     "Thesis.RuleGen.advance", "Thesis.RuleGen.advance_refines", "Thesis.RuleGen.advance_minimum"],
     "def-lexmin": ["Thesis.LexMin.IsMinimum", "Thesis.LexMin.minimum_exists", "Thesis.LexMin.isMinimum_unique"],
     "the-lexmin": ["Thesis.LexMin.greedy", "Thesis.LexMin.greedy_minimum", "Thesis.LexMin.greedy_unique"],
     "alg-lexmin": ["Thesis.LexMin.loop", "Thesis.LexMin.run"],
@@ -98,11 +98,15 @@ def tier(key, kind, chapter):
 
 
 def index(outliner):
-    approved = {target for manifest in batch_manifests().values()
+    manifests = batch_manifests().values()
+    approved = {target for manifest in manifests
                 for target in manifest.get("author_review", {}).get("approved_targets", [])}
     pilot = json.loads((ROOT / "inventory/results.json").read_text())
     approved.update(row["id"] for row in pilot["results"]
                     if row["review"].startswith("Author approved"))
+    coverage = {key: target["coverage"] for manifest in manifests
+                for key, target in manifest["targets"].items() if "coverage" in target}
+    coverage.update({row["id"]: row["coverage"] for row in pilot["results"] if "coverage" in row})
     items = []
     for chapter, stem in enumerate(("irc", "girc", "gap"), 3):
         path = Path(f"thesis/{stem}/{stem}.tex")
@@ -127,10 +131,8 @@ def index(outliner):
                 row["restriction_from"] = "tab-enumerative-dualities/" + inherited[key.split("/")[-1]]
             if proof_end:
                 row["through_proof"] = proof_end
-            if key == "alg-rule-gen":
-                row.update(status="partial", coverage="single iteration and fixed-buffer suffix writes")
-            if key.endswith("/alladi"):
-                row.update(status="partial", coverage="count-expression repair only")
+            if key in coverage:
+                row.update(status="partial", coverage=coverage[key])
             items.append(row)
 
         for item in outline["items"]:

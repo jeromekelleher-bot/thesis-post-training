@@ -89,7 +89,9 @@ proved in `alg-tabulate`. [Thesis, lines 1078–1081](thesis/irc/irc.tex#L1078-L
 
 **RuleGen preparation.** `Thesis.RuleGen.advance_refines` verifies a single iteration on the
 existing buffer. The two reads select the last live pair and the inner loop overwrites it
-with the LexMin suffix. The proof covers stale cells after a shorter visit. The next
+with the greedy suffix. Room for the resulting live prefix suffices, including in the
+three-cell example for RuleGen(7,1). Under monotonicity, `advance_minimum` proves
+that the suffix is the lexicographic minimum. The next
 mathematical dependency is the lexicographic successor theorem (`the-lexsucc`), including
 the penultimate-part lemma and its candidate index correction (erratum 5). Use that theorem
 to prove repeated iterations visit every admissible composition once and halt at [n].

@@ -11,6 +11,17 @@ example : advance id 2 ⟨3, #[1, 1]⟩ = none := by decide
 example : fill id 1 1 1 0 #[9, 9] = none := by decide  -- insufficient fuel
 example : fill id 2 1 1 0 #[9] = none := by decide     -- insufficient capacity
 
+-- Visited states 5, 6, 8, 10, 11 of fig-alg-rule-gen-arraystates
+-- (thesis/arraystates/rule-irc.tex). The seed's unwritten third cell is arbitrary.
+private def figureStep := advance (· + 1) 7
+
+example : figureStep ⟨2, #[0, 7, 99]⟩ = some ⟨3, #[1, 2, 4]⟩ := by decide
+example : figureStep ⟨3, #[1, 2, 4]⟩ = some ⟨2, #[1, 6, 4]⟩ := by decide
+example : figureStep ⟨2, #[1, 6, 4]⟩ = some ⟨2, #[2, 5, 4]⟩ := by decide
+example : figureStep ⟨2, #[2, 5, 4]⟩ = some ⟨2, #[3, 4, 4]⟩ := by decide
+example : figureStep ⟨2, #[3, 4, 4]⟩ = some ⟨1, #[7, 4, 4]⟩ := by decide
+example : figureStep ⟨1, #[7, 4, 4]⟩ = none := by decide
+
 def main : IO Unit := do
   let cases : List (String × (Nat → Nat) × Nat) :=
     [("all", fun _ => 1, 10), ("ascending", id, 25), ("distinct", (· + 1), 25)]
@@ -18,9 +29,12 @@ def main : IO Unit := do
     for n in [1:limit+1] do
       for m in [1:n+1] do
         let mut b : Buffer := ⟨2, #[m-1, n-m+1] ++ Array.replicate (n-2) (n+1)⟩
-        for _ in [: (Thesis.IRC.ircs σ n m).length] do
-          let some next := advance σ n b | throw (IO.userError "step failed before expected visit")
+        -- Test timeout independent of the enumerator, allowing up to 2048 visits per input.
+        for visits in [:2049] do
+          let some next := advance σ n b | do
+            if b.parts != [n] || b.live != 1 then throw (IO.userError "step failed before final [n]")
+            break
+          if visits == 2048 then throw (IO.userError "visit budget exhausted before halting")
           IO.println (Lean.Json.arr #[Lean.toJson name, Lean.toJson n, Lean.toJson m,
             Lean.toJson next.live, Lean.toJson next.cells]).compress
           b := next
-        if b.live != 1 then throw (IO.userError "final visit has multiple parts")
