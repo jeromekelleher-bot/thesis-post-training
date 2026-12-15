@@ -115,6 +115,14 @@ theorem run_eq_greedy (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
   have total : m + (n - m) = n := by omega
   simpa [run, hm, hmn, total] using loop_refines σ hpos n m (n - m) #[] hm (by omega)
 
+/-- The listing computes the same value as the independently specified minimum. -/
+theorem run_eq_minimum (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
+    (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b)
+    (n m : Nat) (hm : 0 < m) (hmn : m ≤ n) : run σ n m = minimum? σ n m := by
+  obtain ⟨rest, hr⟩ := greedy_first σ hpos hmono n m hm hmn
+  rw [run_eq_greedy σ hpos n m hm hmn, minimum?, hr]
+  rfl
+
 /-- For positive, nondecreasing restrictions the listing returns the lexicographically
 least admissible composition with initial part at least m. -/
 theorem correct (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
