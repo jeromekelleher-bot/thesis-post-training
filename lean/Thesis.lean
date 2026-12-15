@@ -9,3 +9,4 @@ public import Thesis.IRC.Counting
 public import Thesis.Algorithms.RecGen
 public import Thesis.Algorithms.RecGenCost
 public import Thesis.Algorithms.Tabulate
+public import Thesis.Algorithms.LexMin
