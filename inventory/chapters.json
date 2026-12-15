@@ -410,8 +410,17 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Tabulate.tabulate",
+        "Thesis.Tabulate.tabulate_correct",
+        "Thesis.Tabulate.cell_outside"
+      ],
+      "status": "formalized",
+      "statement_review": "author approved",
+      "inspected_source_dependencies": [
+        "the-nirc",
+        "def-nirc"
+      ]
     },
     {
       "id": "tab-enumerative-dualities/distinct",

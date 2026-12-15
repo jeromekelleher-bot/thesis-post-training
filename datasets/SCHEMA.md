@@ -74,3 +74,11 @@ completion in a separate Lean process. The fresh attempt uses its exact recorded
 Run `uv run tools/replay_recgen_cost.py` for historical replay, add `--check-current` to
 verify the reviewed module hash and dependencies and audit its current theorems. Use
 `--export` to regenerate the four historical completions with the updated reading.
+
+## Tabulate records
+
+`tabulate/tasks.jsonl` contains the inner-loop induction, outer-loop induction and
+out-of-domain lookup proof for one Chapter 3 algorithm. Its manifest pins the compiler
+inputs and author decision. The shared algorithm replay tool checks the original failed
+submission and the three accepted completions in their pre-declaration contexts. Use
+`uv run tools/replay_algorithm.py tabulate --export` to regenerate them.

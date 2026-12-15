@@ -37,6 +37,7 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
+    "alg-tabulate": ["Thesis.Tabulate.tabulate", "Thesis.Tabulate.tabulate_correct", "Thesis.Tabulate.cell_outside"],
     "def-interpart-restriction": ["Thesis.Adjacent"],
     "def-feasible-initial-part": ["Thesis.Feasible"],
     "lem-n-feasible": ["Thesis.IRC.bounded_singleton"],
@@ -61,6 +62,7 @@ FORMAL = {
 # Source-level proof dependencies inspected for this batch. These need not be the
 # same as either the citation graph or Lean's transitive declaration dependencies.
 DEPENDENCIES = {
+    "alg-tabulate": ["the-nirc", "def-nirc"],
     "the-sirc-bijection": ["def-sirc", "def-interpart-restriction"],
     "the-nirc-sum": ["def-nirc", "the-sirc-bijection", "the-feasible-initial-parts"],
     "the-nirc": ["def-nirc", "the-nirc-sum", "the-feasible-initial-parts", "the-sirc-bijection", "lem-n-feasible"],
@@ -86,8 +88,9 @@ def tier(key, kind, chapter):
 def index(outliner):
     counting = json.loads((ROOT / "inventory/counting.json").read_text())
     approved = set(counting.get("author_review", {}).get("approved_targets", []))
-    cost = json.loads((ROOT / "inventory/recgen-cost.json").read_text())
-    approved.update(cost["author_review"]["approved_targets"])
+    for batch in ("recgen-cost", "tabulate"):
+        ledger = json.loads((ROOT / f"inventory/{batch}.json").read_text())
+        approved.update(ledger["author_review"]["approved_targets"])
     pilot = json.loads((ROOT / "inventory/results.json").read_text())
     approved.update(row["id"] for row in pilot["results"]
                     if row["review"].startswith("Author approved"))

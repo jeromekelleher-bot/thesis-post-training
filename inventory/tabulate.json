@@ -1,0 +1,54 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "pre_edit_revision": "8bad82619f5aa4bcfe494eb7c598975205f31249",
+  "formal_revision": "2e99fd41ff918b54489cd6d84680db07f8b9b875",
+  "split": "counting-development",
+  "statement_review": "author approved",
+  "human_active_minutes": null,
+  "files": {
+    "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
+    "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
+    "lean/Thesis/IRC/Enumeration.lean": "fdd401e7e70bdbcf4cf4a5970dc6ba68dc66b124323e5909bd928b642e3e813f",
+    "lean/Thesis/IRC/Counting.lean": "9407589189f1479f7313033a1e68e419a5d928f12a7fd654830c1b9201652924",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "thesis/irc/irc.tex": "cd877b8138146bafc8d8c11ba60479b81130548b9e2f60ecd0043fcff78cfd9b",
+    "lean/Thesis/Algorithms/Tabulate.lean": "2457e6a8b11a8ac29dbc74d6545c2926043cf9f71e9351b72ffd849695b9f03b"
+  },
+  "targets": {
+    "alg-tabulate": {
+      "file": "Thesis/Algorithms/Tabulate.lean",
+      "declarations": [
+        "fill_correct",
+        "tabulate_correct",
+        "cell_outside"
+      ],
+      "reading": "For any restriction positive on positive inputs, Tabulate(N) succeeds with rows of lengths 1 through N. At each positive m ≤ n ≤ N the cell equals Cσ(n,m). All other coordinates are absent. N=0 returns an empty table."
+    }
+  },
+  "task_roles": {
+    "inner loop induction": [
+      "fill_correct"
+    ],
+    "outer loop induction": [
+      "tabulate_correct"
+    ],
+    "boundary lookup": [
+      "cell_outside"
+    ]
+  },
+  "fresh_attempt": {
+    "target": "fill_correct",
+    "prompt_sha256": "50544693dc3adbfebedb765ebd00eba57adccdd6a4826a4f0234cbbc6d8cc166",
+    "accepted": false,
+    "prompt_guidance": "Given the implementation, row suffix invariant, desired theorem and signatures of the two-term, diagonal and above-diagonal count lemmas."
+  },
+  "author_review": {
+    "approved_targets": [
+      "alg-tabulate"
+    ],
+    "scope": "The author approved table correctness, including nonmonotone positive restrictions, absent out-of-domain coordinates and the empty extension at N=0.",
+    "module_sha256": "2457e6a8b11a8ac29dbc74d6545c2926043cf9f71e9351b72ffd849695b9f03b"
+  }
+}

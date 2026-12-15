@@ -85,3 +85,17 @@ and the fresh attempt against pinned imports.
 uv run tools/check_recgen_cost.py
 uv run tools/replay_recgen_cost.py --check-current
 ```
+
+## Chapter 3 Tabulate
+
+Tabulate fills a triangular array one row at a time. Lean proves that every read succeeds,
+that row n contains exactly n entries, and that looking up column m returns Cσ(n,m) for
+1 ≤ m ≤ n. This includes positive restrictions that decrease. Coordinates outside the
+triangle are absent, and N=0 gives an empty table. [Implementation and correctness proof](lean/Thesis/Algorithms/Tabulate.lean) · [Author-approved statement](inventory/tabulate.json)
+
+After the Lake build, check the executable tables and replay the proof records.
+
+```sh
+uv run tools/check_tabulate.py
+uv run tools/replay_algorithm.py tabulate --check-current
+```
