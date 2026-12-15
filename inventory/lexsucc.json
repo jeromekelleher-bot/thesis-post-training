@@ -1,0 +1,89 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "pre_edit_revision": "802abdbdb3be11f5f6f4f06da091ca88aeb4f56a",
+  "initial_context_revision": "dd44270399cd39870967b100bb3155ace0950e74",
+  "formal_revision": "ddaf5057774615b532206f2cc61bed3889d9004f",
+  "split": "counting-development",
+  "statement_review": "pending author review",
+  "human_active_minutes": null,
+  "files": {
+    "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
+    "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
+    "lean/Thesis/IRC/Enumeration.lean": "fdd401e7e70bdbcf4cf4a5970dc6ba68dc66b124323e5909bd928b642e3e813f",
+    "lean/Thesis/Algorithms/RecGen.lean": "f4d946ac726f9a3481ec71a1683a5382ed5184bbdd44eaca5a67c2d22363a28c",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "thesis/girc/girc.tex": "94dd67696b643185586fc3dfdce5a77e5622d02e56a50e668dd9a9c14c3de85b",
+    "lean/Thesis/Algorithms/LexMin.lean": "8fa7e4b894a02982a3d36ae890f06c046d75d8c6c352092933eb5a81ac25ffbc",
+    "lean/Thesis/Algorithms/RuleGen.lean": "0da1e53697ce15aac5ab4018cb3b1adc7ec67df746db42bd5720cc2fbdba277b",
+    "lean/Thesis/Generation/LexSucc.lean": "fb8c6150642eba82c9097a5dfeb69d99e77266ed8d883206ac0df75a85c253d1"
+  },
+  "targets": {
+    "def-lexsucc": {
+      "file": "Thesis/Generation/LexSucc.lean",
+      "declarations": [
+        "singleton_last",
+        "successor_correct"
+      ],
+      "reading": "For any admissible input other than [n], the reference function returns the least admissible composition strictly greater than the input. The final singleton has no successor. A first-part bound m is allowed throughout.",
+      "current_evidence": [
+        "Thesis.LexSucc.IsSuccessor",
+        "Thesis.LexSucc.successor?"
+      ]
+    },
+    "lem-a_k-1-can-be-increased": {
+      "file": "Thesis/Generation/LexSucc.lean",
+      "declarations": [
+        "replace_pair",
+        "penultimate_increase"
+      ],
+      "reading": "Merging the last two parts a,z keeps the earlier parts, yields another admissible composition, and strictly increases the penultimate part. The witness uses the corrected final index k in the proof."
+    },
+    "the-lexsucc": {
+      "file": "Thesis/Generation/LexSucc.lean",
+      "declarations": [
+        "least_above",
+        "successor_of_minimum",
+        "successor_exists",
+        "greedy_successor",
+        "advance_successor"
+      ],
+      "reading": "Keeping the earlier parts and appending the mathematical minimum of total a+z with first part at least a+1 gives the immediate successor for every positive restriction. With monotonicity on positive inputs, the greedy recurrence and the fixed-buffer RuleGen iteration produce it."
+    }
+  },
+  "task_roles": {
+    "maximality at fixed total": [
+      "singleton_last"
+    ],
+    "correctness of the reference function": [
+      "successor_correct"
+    ],
+    "construction of the corrected witness": [
+      "penultimate_increase"
+    ],
+    "leastness among larger compositions": [
+      "successor_of_minimum"
+    ],
+    "existence via the reference minimum": [
+      "successor_exists"
+    ],
+    "monotone specialization": [
+      "greedy_successor"
+    ],
+    "refinement of the fixed-buffer step": [
+      "advance_successor"
+    ],
+    "validity under suffix replacement": [
+      "replace_pair"
+    ],
+    "first differing part and suffix minimality": [
+      "least_above"
+    ]
+  },
+  "fresh_attempt": null,
+  "author_review": {
+    "approved_targets": [],
+    "module_sha256": "fb8c6150642eba82c9097a5dfeb69d99e77266ed8d883206ac0df75a85c253d1"
+  }
+}

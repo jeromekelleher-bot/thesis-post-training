@@ -233,3 +233,21 @@ batch records the compiler edits and has no independent first-attempt measuremen
 - `prefix` is a syntax keyword. Use a name such as `front` for the earlier parts.
 - Use `dite_eq_right` for a false dependent conditional. The pinned compiler flags
   `dif_neg` as deprecated and the project treats that warning as an error.
+
+## Lexicographic succession
+
+The proof compares the replacement with every admissible composition larger than the
+input. A competitor can first differ before the last pair, in which case the unchanged
+front settles the comparison. If it shares the front, its next part must exceed the
+old penultimate part a. Keeping a would require a tail larger than the singleton [z]
+with the same total z. The mathematical minimum among suffixes starting at a+1 or
+higher therefore gives the immediate successor. The argument also preserves a bound
+on the first part of the whole composition.
+
+For σ(2)=10 and σ(x)=1 elsewhere, the immediate successor of [1,3] is [3,1].
+The greedy suffix for total 4 and lower bound 2 is [4]. This small case exercises
+the distinction in the thesis between the abstract succession theorem and its
+monotone implementation. Comparing every result with independently sorted cut
+patterns through n=12 checked 11,093 successors and 312 terminal singletons
+across four restrictions and all positive first-part bounds up to n. The nine
+proof records cover three source items. No separate tool-free attempt was measured.

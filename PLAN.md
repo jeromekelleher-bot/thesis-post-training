@@ -91,10 +91,11 @@ proved in `alg-tabulate`. [Thesis, lines 1078–1081](thesis/irc/irc.tex#L1078-L
 existing buffer. The two reads select the last live pair and the inner loop overwrites it
 with the greedy suffix. Room for the resulting live prefix suffices, including in the
 three-cell example for RuleGen(7,1). Under monotonicity, `advance_minimum` proves
-that the suffix is the lexicographic minimum. The next
-mathematical dependency is the lexicographic successor theorem (`the-lexsucc`), including
-the penultimate-part lemma and its candidate index correction (erratum 5). Use that theorem
-to prove repeated iterations visit every admissible composition once and halt at [n].
+that the suffix is the lexicographic minimum. `Thesis.LexSucc.successor_correct`
+proves the abstract succession rule for every positive restriction, and
+`advance_successor` proves that the fixed-buffer step realizes it under monotonicity.
+Next prove that the seed emits the first composition and that repeated steps halt at
+[n] after visiting the ordered enumeration exactly once.
 The author chose `max(2,n)` physical cells for that full theorem. At n=1 both
 initialization writes still need a cell.
 In a separate dependency cleanup, move the enumeration branch and stop lemmas

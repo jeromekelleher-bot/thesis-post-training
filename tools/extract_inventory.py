@@ -39,6 +39,11 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
+    "def-lexsucc": ["Thesis.LexSucc.IsSuccessor", "Thesis.LexSucc.successor?", "Thesis.LexSucc.singleton_last",
+                    "Thesis.LexSucc.successor_correct"],
+    "lem-a_k-1-can-be-increased": ["Thesis.LexSucc.replace_pair", "Thesis.LexSucc.penultimate_increase"],
+    "the-lexsucc": ["Thesis.LexSucc.least_above", "Thesis.LexSucc.successor_of_minimum", "Thesis.LexSucc.successor_exists",
+                    "Thesis.LexSucc.greedy_successor", "Thesis.LexSucc.advance_successor"],
     "alg-rule-gen": ["Thesis.RuleGen.fill", "Thesis.RuleGen.fill_refines", "Thesis.RuleGen.fill_eq_lexMin",
                      "Thesis.RuleGen.advance", "Thesis.RuleGen.advance_refines", "Thesis.RuleGen.advance_minimum"],
     "def-lexmin": ["Thesis.LexMin.IsMinimum", "Thesis.LexMin.minimum_exists", "Thesis.LexMin.isMinimum_unique"],
@@ -70,6 +75,9 @@ FORMAL = {
 # Source-level proof dependencies inspected for this batch. These need not be the
 # same as either the citation graph or Lean's transitive declaration dependencies.
 DEPENDENCIES = {
+    "def-lexsucc": ["def-sirc", "def-lexicographic-order"],
+    "lem-a_k-1-can-be-increased": ["def-sirc"],
+    "the-lexsucc": ["def-lexsucc", "def-lexmin", "lem-a_k-1-can-be-increased"],
     "def-lexmin": ["def-sirc", "def-lexicographic-order"],
     "the-lexmin": ["def-lexmin", "the-sirc-bijection", "cor-nondecreasing-n-feasible", "lem-n-feasible"],
     "the-alg-lexmin-correctness": ["alg-lexmin", "the-lexmin"],
