@@ -5,3 +5,5 @@ public import Thesis.IRC.Alladi
 public import Thesis.Partitions
 public import Thesis.Algorithms.RuleAscCount
 public import Thesis.Algorithms.RuleAscLog
+public import Thesis.IRC.Counting
+public import Thesis.Algorithms.RecGen

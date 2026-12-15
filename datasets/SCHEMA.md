@@ -37,3 +37,28 @@ reclassifies each compiler result. The three original prompts retain their origi
 The historical source ZIP contains the pinned Lean inputs for offline replay when Git no
 longer retains the original commit. Whole-file hashes authenticate the archive. Current
 definition-review hashes cover named declaration bodies and target signatures.
+
+## Counting and RecGen records
+
+`counting/tasks.jsonl` contains thirteen historical completions for four source claims. Each completion
+includes its leading whitespace. Append the separator ` :=` and then the completion to
+the stored declaration header in its exact prefix. All derivatives share the
+`counting-development` split. Review decisions and definition hashes are in
+`inventory/counting.json`. Run `uv run tools/replay_counting.py --export` to regenerate
+the records, or omit the flag to check their contents and transitive axioms in fresh
+Lean processes.
+
+`counting/evidence/authoring.jsonl` stores each provider's submitted prompt, proposed module,
+duration, token usage and reported price. `compiler.jsonl` records the compiler input as a
+character splice against the preceding submission for that module, both hashes, timestamp,
+elapsed seconds, exit code and diagnostics. Replay checks the first snapshot against the
+model proposal, the final snapshot against the source file, and each portable rejection
+against Lean. A missing compiled import is recorded as an environment observation.
+
+The counting task field `proof_role` describes the completion as a proof, lemma assembly or
+base case given its prefix. Use `uv run tools/replay_counting.py --check-current` to check
+the named definitions and signatures in the working tree, including the shared-array
+implementation. Historical replay retains the original interpreter and compiler evidence.
+To collect an additional tool-free authoring proposal with a signed-in Claude Code account,
+run `uv run tools/capture_counting.py TARGET < prompt.txt >> new-attempts.jsonl`. A failed
+provider call records its outcome and any reported usage before returning an error.

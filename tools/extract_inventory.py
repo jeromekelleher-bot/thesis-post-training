@@ -1,0 +1,182 @@
+"""Index the three thesis chapters with DeepMind's pinned outliner and the thesis macros."""
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PIN = "6fbdced1be1cb1154052f19f5ca64052e32dc819"
+SCRIPT_SHA = "cccd1db45c486210f058d1e9a6612b5a3d7d9d8d5a3241f103af39538e61e971"
+SOURCE_REVISION = "702ccf5c40e862bd862f6e86bfa2a4d9200473c3"
+SOURCE_HASHES = {
+    "thesis/irc/irc.tex": "cd877b8138146bafc8d8c11ba60479b81130548b9e2f60ecd0043fcff78cfd9b",
+    "thesis/girc/girc.tex": "94dd67696b643185586fc3dfdce5a77e5622d02e56a50e668dd9a9c14c3de85b",
+    "thesis/gap/gap.tex": "21058be116440e51114c2bfc06a3be1fb9f4ad13b03fcf2d102c86d2a22455e3",
+    "thesis/definitions.tex": "7244f6804fa3c0f606247e7d0cbcd0ced81610a2fa0f14807180fac4d6028ac6",
+}
+CUSTOM = ("lineFrequencyLemma", "twoLineFrequencyLemma", "totalReadsTheorem", "totalWritesTheorem")
+REFERENCE = re.compile(r"\\(?:[A-Za-z]*Ref|ref|eqref)\{([^}]+)\}")
+# Additional source targets that do not have their own statement environment.
+TABLE = [
+    ("distinct", 1139, 1141), ("rogers-ramanujan-1", 1144, 1146),
+    ("rogers-ramanujan-2", 1147, 1149), ("even-no-repeat", 1152, 1155),
+    ("odd-no-repeat", 1158, 1160), ("gollnitz-gordon-1", 1163, 1165),
+    ("gollnitz-gordon-2", 1166, 1168), ("gollnitz-1", 1171, 1173),
+    ("gollnitz-2", 1174, 1176), ("schur-1", 1179, 1183),
+    ("schur-2", 1184, 1187), ("alladi", 1189, 1195), ("gollnitz-big", 1198, 1201),
+]
+EXAMPLES = [
+    ("unrestricted-compositions", 451, 469), ("unrestricted-partitions", 471, 509),
+    ("distinct-parts", 510, 551), ("rogers-ramanujan", 552, 617),
+    ("gollnitz-gordon", 618, 661), ("schur", 662, 666),
+    ("gollnitz", 667, 672), ("multiplicative", 730, 795),
+]
+# Links describe which part of each source item has a checked Lean counterpart.
+FORMAL = {
+    "def-interpart-restriction": ["Thesis.Adjacent"],
+    "def-feasible-initial-part": ["Thesis.Feasible"],
+    "lem-n-feasible": ["Thesis.IRC.bounded_singleton"],
+    "the-feasible-initial-parts": ["Thesis.feasible_initial_parts"],
+    "the-sirc-bijection": ["Thesis.IRC.fundamental_bijection", "Thesis.IRC.fundamental_image"],
+    "def-sirc": ["Thesis.IRC.Bounded", "Thesis.IRC.mem_ircs_iff"],
+    "def-nirc": ["Thesis.IRC.C"],
+    "the-nirc-sum": ["Thesis.IRC.C_sum"],
+    "the-nirc": ["Thesis.IRC.C_eq_card", "Thesis.IRC.C_two_term", "Thesis.IRC.C_diagonal", "Thesis.IRC.C_above"],
+    "alg-rec-gen": ["Thesis.RecGen.program", "Thesis.RecGen.runArray"],
+    "the-rec-gen-correctness": ["Thesis.RecGen.runArray_refines", "Thesis.RecGen.correct"],
+    "alg-rule-asc": ["Thesis.RuleAsc.run_halts", "Thesis.RuleAsc.visits_sorted"],
+    "the-trs-alg-rule-asc": ["Thesis.RuleAsc.line_counts"],
+    "lem-freq-alg-rule-asc-k=k-1": ["Thesis.RuleAsc.line_counts"],
+    "lem-freq-alg-rule-asc-k=k+1": ["Thesis.RuleAsc.line_counts"],
+    "the-tws-alg-rule-asc": ["Thesis.RuleAsc.charged_writes"],
+    "tab-enumerative-dualities/alladi": ["Thesis.Alladi.repaired_count"],
+}
+
+
+# Source-level proof dependencies inspected for this batch. These need not be the
+# same as either the citation graph or Lean's transitive declaration dependencies.
+DEPENDENCIES = {
+    "the-sirc-bijection": ["def-sirc", "def-interpart-restriction"],
+    "the-nirc-sum": ["def-nirc", "the-sirc-bijection", "the-feasible-initial-parts"],
+    "the-nirc": ["def-nirc", "the-nirc-sum", "the-feasible-initial-parts", "the-sirc-bijection", "lem-n-feasible"],
+    "the-rec-gen-correctness": ["alg-rec-gen", "def-sirc", "def-lexicographic-order",
+                                "the-sirc-bijection", "the-contiguity-of-feasible-initial-parts",
+                                "cor-nondecreasing-n-feasible"],
+}
+
+
+def tier(key, kind, chapter):
+    if kind == "TableRow":
+        return "stretch"
+    if kind in CUSTOM or kind == "Algorithm" and key != "alg-tabulate":
+        return "hard"
+    if chapter == 3 and kind != "WorkedExample" and key not in ("alg-tabulate", "the-nirc-sum", "the-nirc"):
+        return "easy"
+    if "alg-" in key or "rec-gen" in key:
+        return "hard"
+    return "medium"
+
+
+def index(outliner):
+    counting = json.loads((ROOT / "inventory/counting.json").read_text())
+    approved = set(counting.get("author_review", {}).get("approved_targets", []))
+    pilot = json.loads((ROOT / "inventory/results.json").read_text())
+    approved.update(row["id"] for row in pilot["results"]
+                    if row["review"].startswith("Author approved"))
+    items = []
+    for chapter, stem in enumerate(("irc", "girc", "gap"), 3):
+        path = Path(f"thesis/{stem}/{stem}.tex")
+        lines = (ROOT / path).read_text().splitlines()
+        outline = json.loads(subprocess.check_output(
+            [sys.executable, outliner, ROOT / path, "--json"], text=True))
+        def add(key, kind, start, end, proof_end=None, refs=(), labels=()):
+            span = "\n".join(lines[start-1:proof_end or end])
+            refs = sorted((set(REFERENCE.findall(span)) | set(refs)) - set(labels) - {key})
+            row = dict(id=key, kind=kind, chapter=chapter, file=str(path), lines=[start, end],
+                       tier=tier(key, kind, chapter), candidate_refs=refs,
+                       declarations=FORMAL.get(key, []),
+                       status="formalized" if key in FORMAL else "indexed")
+            if key in FORMAL:
+                row["statement_review"] = "author approved" if key in approved else "unreviewed"
+            if key in DEPENDENCIES:
+                row["inspected_source_dependencies"] = DEPENDENCIES[key]
+            inherited = {"rogers-ramanujan-2": "rogers-ramanujan-1",
+                         "gollnitz-gordon-2": "gollnitz-gordon-1", "gollnitz-2": "gollnitz-1",
+                         "schur-2": "schur-1"}
+            if kind == "TableRow" and key.split("/")[-1] in inherited:
+                row["restriction_from"] = "tab-enumerative-dualities/" + inherited[key.split("/")[-1]]
+            if proof_end:
+                row["through_proof"] = proof_end
+            if key.endswith("/alladi"):
+                row.update(status="partial", coverage="count-expression repair only")
+            items.append(row)
+
+        for item in outline["items"]:
+            if item["item_type"] == "statement":
+                labels = item["labels"]
+                key = labels[0] if labels else "def-feasible-initial-part"
+                proof = item["proof_span"]
+                add(key, item["kind"], item["start_line"], item["end_line"],
+                    int(proof.split("-")[-1]) if proof else None, item["refs"], labels)
+        for i, line in enumerate(lines):
+            match = re.search(r"\\begin\{(" + "|".join(CUSTOM) + r")\}", line)
+            if not match:
+                continue
+            env = match[1]
+            end = next(j for j in range(i+1, len(lines)) if r"\end{" + env + "}" in lines[j])
+            args = "\n".join([line[match.end():], *lines[i+1:end]]).lstrip()
+            args = re.sub(r"^\[[^\]]*\]", "", args)
+            # Only the leading algorithm/line names are needed to expand the macro label.
+            names = re.findall(r"\{([^{}]+)\}", args)
+            algorithm = names[0]
+            refs = [algorithm]
+            if env in CUSTOM[:2]:
+                refs.extend(algorithm + "-" + name for name in names[1:3 if env == CUSTOM[1] else 2])
+                key = "+".join("freq-" + ref for ref in refs[1:])
+                key = "lem-" + key
+            else:
+                key = ("the-trs-" if env == CUSTOM[2] else "the-tws-") + algorithm
+            add(key, env, i+1, end+1, refs=refs)
+        if chapter == 3:
+            for key, lo, hi in TABLE:
+                add("tab-enumerative-dualities/" + key, "TableRow", lo, hi)
+            for key, lo, hi in EXAMPLES:
+                add("example/" + key, "WorkedExample", lo, hi)
+        if chapter == 5:
+            add("partition-count-increasing", "Prose", 754, 755)
+            add("total-ones", "Prose", 1545, 1550)
+            add("eqn-sum-pn-m-n'", "Equation", 1635, 1645)
+    ids = [item["id"] for item in items]
+    if len(ids) != len(set(ids)):
+        raise ValueError("duplicate item IDs: " + str([k for k,v in Counter(ids).items() if v > 1]))
+    return sorted(items, key=lambda r: (r["chapter"], r["lines"][0], r["id"]))
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("outliner", type=Path, help="scripts/tex_outline.py from " + PIN)
+    p.add_argument("--check", action="store_true")
+    args = p.parse_args()
+    if hashlib.sha256(args.outliner.read_bytes()).hexdigest() != SCRIPT_SHA:
+        p.error("wrong outliner revision")
+    for path, expected in SOURCE_HASHES.items():
+        if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != expected:
+            p.error(f"source differs from {SOURCE_REVISION}: {path}")
+    rows = index(args.outliner)
+    data = dict(source_revision=SOURCE_REVISION, outliner_revision=PIN,
+                counts=dict(sorted(Counter(r["kind"] for r in rows).items())), items=rows)
+    output = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    path = ROOT / "inventory/chapters.json"
+    if args.check:
+        if path.read_text() != output:
+            raise SystemExit("inventory differs")
+    else:
+        path.write_text(output)
+
+
+if __name__ == "__main__":
+    main()

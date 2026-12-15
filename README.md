@@ -1,4 +1,4 @@
-# Thesis post-training pilot
+# Thesis post-training
 
 Phases 0 and 1 formalize three results from *Encoding Partitions as Ascending Compositions* and
 turn them into replayable Lean post-training records. The author-approved targets and source
@@ -11,7 +11,8 @@ Use uv, Python 3.10+ and elan with `lean` and `lake` on PATH. From the repositor
 
 ```sh
 cd lean
-lake exe cache get Mathlib.Combinatorics.Enumerative.Partition.Basic
+lake exe cache get Mathlib.Combinatorics.Enumerative.Partition.Basic \
+  Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
 lake build
 cd ..
 uv run tools/check_pilot.py
@@ -45,3 +46,23 @@ Run `uv run tools/validate_datasets.py --attempts attempt.jsonl` to verify its c
 The default capture uses a hint-free context. Pass `--historical` on an original target
 to repeat its exact published prompt. The archived proof-mode experiment can be run from
 `lean/` with `lake env lean spikes/InnerLoop.lean`.
+
+## IRC counting and RecGen
+
+The [chapter inventory](inventory/chapters.json) indexes 98 statement environments and 24
+additional targets. The [batch manifest](inventory/counting.json) links the source claims,
+frozen definitions and statement-review status. Lean proves both Chapter 3 recurrences
+and verifies the sequence of visits emitted by the Chapter 4 RecGen listing.
+
+After the Lake build above, run the independent finite checks and replay from the repository root.
+
+```sh
+uv run tools/check_counting.py
+uv run tools/replay_counting.py
+uv run tools/replay_counting.py --check-current
+```
+
+To reproduce the inventory, pass the path to `scripts/tex_outline.py` from formal-papers
+commit `6fbdced1be1cb1154052f19f5ca64052e32dc819` to
+`uv run tools/extract_inventory.py PATH --check`. The extractor verifies both the outliner
+and thesis sources before comparing the generated inventory.
