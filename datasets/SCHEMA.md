@@ -67,9 +67,10 @@ provider call records its outcome and any reported usage before returning an err
 
 `recgen-cost/tasks.jsonl` uses the counting proof format and development split. It contains
 four completions from Theorem 4.3. The manifest in `inventory/recgen-cost.json` records the
-pre-edit commit, formal revision, source hashes, pending statement review and fresh-attempt
+pre-edit commit, formal revision, historical source hashes, author decisions and fresh-attempt
 outcome. The final compiler snapshot preserves the new module even after a squash merge.
 Replay builds only the two imported modules and their dependencies before submitting each
-completion in a separate Lean process. The fresh attempt uses its exact recorded prompt.
+completion in a separate Lean process. The fresh attempt uses its exact recorded prompt, including the hint in the theorem docstring.
 Run `uv run tools/replay_recgen_cost.py` for historical replay, add `--check-current` to
-require identical working sources, or use `--export` to regenerate the proof records.
+verify the reviewed module hash and dependencies and audit its current theorems. Use
+`--export` to regenerate the four historical completions with the updated reading.

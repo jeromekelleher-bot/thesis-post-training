@@ -111,20 +111,29 @@ The count includes the initial call. When m=n there is one call, no successful t
 one visit. For ascending parts with n=6 and m=2, the four visits are [2,2,2], [2,4],
 [3,3] and [6]. They take four entries and seven guard evaluations.
 
-The cost model assigns fixed upper charges to the three blocks. It assumes bounded-time
-arithmetic, array access and evaluation of σ, including the evaluation in the recursive
-call's arguments. The consumer's work at a visit is free. Copying prefixes and keeping
-traces in the executable checker support inspection and have no charge in the listing.
-Erasing the observations recovers the reviewed array interpreter, including its final
-buffer or exhaustion. An independent transcription of the while loop matched every event
-on 1,041 inputs, through n=11 for unrestricted compositions and n=25 for ascending,
-distinct and Alladi parts.
+The author's cost is one unit per invocation, starting with an available array. In Lean,
+`invocation_cost` proves that `work 1 0 0` equals C. The weighted variant assigns E, S
+and F to entries, successful iterations and failed guards. Its exact cost plus S is
+(E + S + F) × C. For this variant each guard's charge covers its evaluation of σ,
+and S includes the evaluation in the child-call arguments. These charges assume bounded
+arithmetic, array access and evaluation of σ. Initialising the n-cell buffer, building the
+Step tree, storing traces and consuming the output carry no charge. On the diagonal an
+implementation that charges initialisation must also account for setting up n cells.
+
+Lean proves that erasing the entry and guard events recovers the reviewed array interpreter,
+including its final buffer or exhaustion. Event placement against the printed listing was
+checked by a separate transcription on 1,366 inputs. The check covers unrestricted
+compositions through n=11 and ascending, distinct, Alladi and nonmonotone restrictions
+through n=25. For σ(1)=10 and σ(x)=1 otherwise, the run at (12,1) has 13 entries, 12
+passed guards and 13 failed guards. The counter gives 146 admissible compositions.
+The author accepted the finite check for this correspondence.
 
 One fresh, tool-free submission proved the loop-count invariant from the measured machine,
-output projection and statement on its first attempt. Its 16.083-second call had a reported
+output projection and statement on its first attempt. The theorem docstring supplied the hint
+that a loop continuation inherits one entry from its caller. Its 16.083-second call had a reported
 list price of $0.026628. The other three proof records cover erasure, exact counts for the
 full execution and Theorem 4.3. All four share one source family and the earlier counting
 development split. Three development compiler submissions took 29.154 seconds in total.
 The one rejection occurred during integration, after the fresh proof had compiled. Design,
-integration and replay costs and author review time are unmeasured. The new cost statement
-is pending author review.
+integration and replay costs and author review time are unmeasured. The author approved the invocation cost and requested the wording
+clarification in the errata list.

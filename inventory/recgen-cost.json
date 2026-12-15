@@ -3,7 +3,7 @@
   "pre_edit_revision": "df406541884c092f6c30a361f261287fe8e52786",
   "formal_revision": "e35ab949412b49671e5327c8983aac6883f84ac3",
   "split": "counting-development",
-  "statement_review": "pending author review",
+  "statement_review": "author approved",
   "human_active_minutes": null,
   "files": {
     "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
@@ -26,7 +26,7 @@
         "exact_counts",
         "constant_amortised"
       ],
-      "reading": "For positive m ≤ n and a positive, nondecreasing restriction on positive parts, RecGen enters C(n,m) calls, passes C(n,m)−1 loop tests and fails C(n,m) tests. With fixed generation costs per block and free visits, its work is at most a constant times C(n,m)."
+      "reading": "For positive m ≤ n and a positive, nondecreasing restriction on positive parts, the Lean trace has C(n,m) entries and visits, C(n,m)−1 passed tests and C(n,m) failed tests. One charge per entry gives cost C(n,m). Lean proves erasure to the array interpreter. A separate transcription checks event placement against the printed listing on finite inputs."
     }
   },
   "task_roles": {
@@ -42,6 +42,16 @@
   "fresh_attempt": {
     "target": "loop_counts",
     "prompt_sha256": "00946773c04b023178c3d679d64365e8030d69496a39eadf275f244ac4b3c3e3",
-    "accepted": true
+    "accepted": true,
+    "prompt_guidance": "The supplied theorem docstring hints that the continuation inherits one entry from its caller."
+  },
+  "author_review": {
+    "approved_targets": [
+      "the-rec-gen-cat"
+    ],
+    "invocation_cost": "One charge per invocation, including the root, with an available array. Initialisation, construction of the Lean control tree and consuming output are uncharged.",
+    "event_placement": "The author accepts the finite comparison of full event streams against the separate transcription of the listing.",
+    "wording": "The author requested the charging clarification in the thesis errata list (PLAN.md).",
+    "module_sha256": "9083eca733103fd330207b1a2e4819bef8905c11a387c7468e75baf4cf65fa11"
   }
 }

@@ -28,7 +28,8 @@ def listing(sigma, n, m):
 def main():
     cases = {"unrestricted": (lambda x: 1, 11), "ascending": (lambda x: x, 25),
              "distinct": (lambda x: x + 1, 25),
-             "alladi": (lambda x: x + 6 + (x % 2 == 0), 25)}
+             "alladi": (lambda x: x + 6 + (x % 2 == 0), 25),
+             "gap": (lambda x: 10 if x == 1 else 1, 25)}
     expected = {(name, n, m) for name, (_, limit) in cases.items()
                 for n in range(1, limit + 1) for m in range(1, n + 1)}
     result = subprocess.check_output(["lake", "env", "lean", "--run", "CheckRecGenCost.lean"],
@@ -36,11 +37,16 @@ def main():
     for line in result.splitlines():
         name, n, m, count, log = json.loads(line)
         key = (name, n, m)
+        check(key in expected, f"duplicate or unexpected input {key}")
         expected.remove(key)
         check(log == listing(cases[name][0], n, m), f"event mismatch at {key}")
-        check(log.count("enter") == log.count("failed") == count
-              and log.count("passed") == count - 1
-              and sum(isinstance(e, list) for e in log) == count, f"count mismatch at {key}")
+        visits = sum(isinstance(e, list) for e in log)
+        check(log.count("enter") == log.count("failed") == visits
+              and log.count("passed") == visits - 1, f"event count mismatch at {key}")
+        if name != "gap":
+            check(visits == count, f"composition count mismatch at {key}")
+        elif (n, m) == (12, 1):
+            check((visits, count) == (13, 146), f"nonmonotone witness changed at {key}")
     check(not expected, "missing inputs")
     print(f"{len(result.splitlines())} complete event traces and counts matched the listing")
 

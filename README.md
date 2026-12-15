@@ -69,10 +69,14 @@ and thesis sources before comparing the generated inventory.
 
 ## RecGen constant amortised time
 
-Theorem 4.3 counts the initial call, recursive calls and loop tests in the Chapter 4
-listing. The measured run produces the same compositions and final buffer as the array
-interpreter above. The [proof and cost convention](lean/Thesis/Algorithms/RecGenCost.lean)
-and [batch manifest](inventory/recgen-cost.json) give the statements for author review.
+Theorem 4.3 charges one unit per invocation, including the root. For C admissible
+compositions, Lean proves the event trace has exactly C entries. Generation starts with
+an available array. Initialising it, constructing the Lean control tree and consuming the
+output carry no charge. Erasing the entry and guard events provably recovers the earlier
+interpreter's visits and final array. A separate Python transcription checks where those
+events occur in the printed listing on 1,366 finite inputs, including nonmonotone early
+exits. The author approved this scope. [Lean cost convention](lean/Thesis/Algorithms/RecGenCost.lean)
+and [review decisions](inventory/recgen-cost.json).
 
 After building Lean, compare full traces to the Python listing and replay the four proofs
 and the fresh attempt against pinned imports.

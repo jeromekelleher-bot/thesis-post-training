@@ -35,7 +35,7 @@ def measureLoop : Step → Nat → Array Nat → Option (Array Nat × List Event
 def trace (σ : Nat → Nat) (n m : Nat) : Option (List Event) :=
   (measureLoop (program σ n m) 0 (Array.replicate n 0)).map (fun (_, log) => .enter :: log)
 
-def rows (log : List Event) : List (List Nat) :=
+def visitRows (log : List Event) : List (List Nat) :=
   log.filterMap fun e => match e with
     | .visit row => some row
     | _ => none
@@ -44,15 +44,15 @@ def rows (log : List Event) : List (List Nat) :=
 theorem loop_counts (code : Step) (k : Nat) (a out : Array Nat) (log : List Event)
     (h : measureLoop code k a = some (out, log)) :
     log.count .enter = log.count .passed ∧
-    log.count .enter + 1 = (rows log).length ∧
-    log.count .failed = (rows log).length := by
+    log.count .enter + 1 = (visitRows log).length ∧
+    log.count .failed = (visitRows log).length := by
   induction code generalizing k a out log with
   | visit n =>
     unfold measureLoop at h
     split at h
     · simp at h
       obtain ⟨rfl, rfl⟩ := h
-      simp [rows]
+      simp [visitRows]
     · simp at h
   | branch m body next ihb ihn =>
     unfold measureLoop at h
@@ -63,8 +63,8 @@ theorem loop_counts (code : Step) (k : Nat) (a out : Array Nat) (log : List Even
       obtain ⟨rfl, rfl⟩ := h
       have h1 := ihb _ _ _ _ hb
       have h2 := ihn _ _ _ _ hn
-      have hr : rows (Event.passed :: Event.enter :: (f ++ l)) = rows f ++ rows l := by
-        simp [rows, List.filterMap_append]
+      have hr : visitRows (Event.passed :: Event.enter :: (f ++ l)) = visitRows f ++ visitRows l := by
+        simp [visitRows, List.filterMap_append]
       rw [hr]
       simp only [List.count_cons, List.count_append, List.length_append]
       simp
@@ -74,7 +74,7 @@ theorem loop_counts (code : Step) (k : Nat) (a out : Array Nat) (log : List Even
 /-- Erasing guard and entry events recovers the previous array interpreter,
 including its final array and its behavior when the cursor is out of bounds. -/
 theorem measureLoop_refines (code : Step) (k : Nat) (a : Array Nat) :
-    (measureLoop code k a).map (fun (out, log) => (out, rows log)) = runArray code k a := by
+    (measureLoop code k a).map (fun (out, log) => (out, visitRows log)) = runArray code k a := by
   induction code generalizing k a with
   | visit n =>
     unfold measureLoop runArray
@@ -94,7 +94,7 @@ theorem measureLoop_refines (code : Step) (k : Nat) (a : Array Nat) :
         | none => rfl
         | some p =>
           obtain ⟨out, rest⟩ := p
-          simp [rows, List.filterMap_append]
+          simp [visitRows, List.filterMap_append]
     · rfl
 
 /-- Each entry and each failed test corresponds to one output. Across the
@@ -102,7 +102,7 @@ whole execution there is one successful guard for each non-root invocation. -/
 theorem exact_counts (σ : Nat → Nat) (hpos : ∀ k, 0 < k → 0 < σ k)
     (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b)
     {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) :
-    ∃ log, trace σ n m = some log ∧ rows log = ircs σ n m ∧
+    ∃ log, trace σ n m = some log ∧ visitRows log = ircs σ n m ∧
       log.count .enter = C σ n m ∧ log.count .passed + 1 = C σ n m ∧
       log.count .failed = C σ n m := by
   have hv := visits_exact σ hpos hmono hm hmn
@@ -113,30 +113,53 @@ theorem exact_counts (σ : Nat → Nat) (hpos : ∀ k, 0 < k → 0 < σ k)
   | none => simp [hr] at hv
   | some pair =>
     obtain ⟨out, log⟩ := pair
-    have hrows : rows log = ircs σ n m := by simpa [hr] using hv
+    have hrows : visitRows log = ircs σ n m := by simpa [hr] using hv
     obtain ⟨hp, he, hf⟩ := loop_counts _ _ _ _ _ hr
-    have hc : (rows log).length = C σ n m := by
+    have hc : (visitRows log).length = C σ n m := by
       rw [hrows, length_ircs, counter_eq_C σ hpos n m hm]
     refine ⟨.enter :: log, rfl, hrows, ?_⟩
     simp [hp, ← hc, ← he, hf]
 
-/-- Fixed charges for the listing's three straight-line blocks. Entry includes
-x ← m. A successful test includes its guard, write, child-call setup and the
-increment on return. A failed test includes its guard, final write and return.
-The consumer of a visited prefix is free. -/
+/-- A unit entry charge is the thesis invocation count. For weighted work, each
+guard's evaluation of σ belongs to its passed or failed test. The successful
+iteration also pays for the write, child-call arguments (including σ), and
+increment on return. The failed test includes the final write and return.
+Generation starts with an available buffer. Initial allocation, construction
+of the Step tree, trace storage and consumption of a visit carry no charge. -/
 def work (entry pass fail : Nat) (log : List Event) : Nat :=
   entry * log.count .enter + pass * log.count .passed + fail * log.count .failed
 
-/-- Theorem 4.3. With fixed block costs, the total generation work is bounded
-by a constant times the number of admissible compositions. -/
+/-- Theorem 4.3 in the author's cost convention: one charge per invocation,
+including the root. There is exactly one charge per admissible composition. -/
+theorem invocation_cost (σ : Nat → Nat) (hpos : ∀ k, 0 < k → 0 < σ k)
+    (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b)
+    {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) :
+    ∃ log, trace σ n m = some log ∧ visitRows log = ircs σ n m ∧
+      work 1 0 0 log = C σ n m := by
+  obtain ⟨log, hr, hv, he, _⟩ := exact_counts σ hpos hmono hm hmn
+  exact ⟨log, hr, hv, by simpa [work] using he⟩
+
+/-- The root has no incoming successful iteration, leaving the weighted
+total exactly one successful-iteration charge below the linear bound. -/
+theorem work_exact (σ : Nat → Nat) (hpos : ∀ k, 0 < k → 0 < σ k)
+    (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b)
+    {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) (entry pass fail : Nat) :
+    ∃ log, trace σ n m = some log ∧ visitRows log = ircs σ n m ∧
+      work entry pass fail log + pass = (entry + pass + fail) * C σ n m := by
+  obtain ⟨log, hr, hv, he, hp, hf⟩ := exact_counts σ hpos hmono hm hmn
+  refine ⟨log, hr, hv, ?_⟩
+  have h := congrArg (pass * ·) hp
+  simp only [Nat.mul_add, Nat.mul_one] at h
+  simp only [work, he, hf, Nat.add_mul]
+  omega
+
+/-- With fixed block charges, the total work is linear in the output count. -/
 theorem constant_amortised (σ : Nat → Nat) (hpos : ∀ k, 0 < k → 0 < σ k)
     (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b)
     {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) (entry pass fail : Nat) :
-    ∃ log, trace σ n m = some log ∧ rows log = ircs σ n m ∧
+    ∃ log, trace σ n m = some log ∧ visitRows log = ircs σ n m ∧
       work entry pass fail log ≤ (entry + pass + fail) * C σ n m := by
-  obtain ⟨log, hr, hv, he, hp, hf⟩ := exact_counts σ hpos hmono hm hmn
-  refine ⟨log, hr, hv, ?_⟩
-  simp only [work, he, hf, Nat.add_mul]
-  exact Nat.add_le_add_right (Nat.add_le_add_left (Nat.mul_le_mul_left pass (by omega)) _) _
+  obtain ⟨log, hr, hv, hw⟩ := work_exact σ hpos hmono hm hmn entry pass fail
+  exact ⟨log, hr, hv, by omega⟩
 
 end Thesis.RecGen

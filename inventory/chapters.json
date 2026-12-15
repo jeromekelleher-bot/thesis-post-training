@@ -754,11 +754,12 @@
         "alg-rec-gen"
       ],
       "declarations": [
+        "Thesis.RecGen.invocation_cost",
         "Thesis.RecGen.exact_counts",
         "Thesis.RecGen.constant_amortised"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "alg-rec-gen",
         "the-rec-gen-correctness",

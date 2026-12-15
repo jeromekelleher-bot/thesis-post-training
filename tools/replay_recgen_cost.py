@@ -7,7 +7,7 @@ from pathlib import Path
 from counting_attempt import snapshots
 from pilot_snapshot import LEAN, ROOT, build_package, check, sha
 from replay_counting import replay, tasks
-from validate_datasets import classify, pinned_environment, records
+from validate_datasets import check_proof, classify, pinned_environment, records
 
 DATA = ROOT / "datasets/recgen-cost"
 LEDGER = DATA / "evidence/compiler.jsonl"
@@ -17,7 +17,7 @@ FAMILY = "the-rec-gen-cat"
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--export", action="store_true", help="regenerate the historical proof records")
-    parser.add_argument("--check-current", action="store_true", help="require the working sources to match the baseline")
+    parser.add_argument("--check-current", action="store_true", help="check the reviewed sources and audit the current cost module")
     args = parser.parse_args()
     inv = json.loads((ROOT / "inventory/recgen-cost.json").read_text())
     edits = list(snapshots(records(LEDGER)))
@@ -28,7 +28,8 @@ def main():
     frozen = {file: module}
     for path, digest in inv["files"].items():
         if args.check_current:
-            check(sha((ROOT / path).read_text()) == digest, f"current source mismatch: {path}")
+            reviewed = inv["author_review"]["module_sha256"] if path == file else digest
+            check(sha((ROOT / path).read_text()) == reviewed, f"current source mismatch: {path}")
         if path not in frozen:
             current = ROOT / path
             if current.is_file() and sha(current.read_text()) == digest:
@@ -66,6 +67,11 @@ def main():
         check(accepted == attempt["accepted"], diagnostic or "fresh classification changed")
         print(f"Fresh tool-free {call['target']}: {'accepted' if accepted else 'rejected'}", flush=True)
         replay(pairs, len(inv["targets"]), LEDGER)
+        if args.check_current:
+            names = [task["declaration"] for _, task in pairs]
+            check_proof((ROOT / file).read_text(), *names, "Thesis.RecGen.invocation_cost",
+                        "Thesis.RecGen.work_exact")
+            print("Reviewed invocation count and weighted cost proofs audited.")
 
 
 if __name__ == "__main__":
