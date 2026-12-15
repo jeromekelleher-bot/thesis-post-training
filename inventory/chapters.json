@@ -753,8 +753,17 @@
       "candidate_refs": [
         "alg-rec-gen"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.RecGen.exact_counts",
+        "Thesis.RecGen.constant_amortised"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rec-gen",
+        "the-rec-gen-correctness",
+        "def-nirc"
+      ],
       "through_proof": 521
     },
     {

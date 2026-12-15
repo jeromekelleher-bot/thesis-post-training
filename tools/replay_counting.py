@@ -104,9 +104,9 @@ def main():
         replay(pairs, len(inv["targets"]))
 
 
-def replay(pairs, families):
+def replay(pairs, families, ledger=LEDGER):
     rejected = 0
-    for row, code in snapshots(records(LEDGER)):
+    for row, code in snapshots(records(ledger)):
         # Cache misses describe the historical installation. They can disappear on a full build.
         if row["exit_code"] and "error: object file" not in row["diagnostics"]:
             attempt = elaborate(code)

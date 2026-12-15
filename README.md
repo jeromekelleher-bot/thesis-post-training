@@ -66,3 +66,18 @@ To reproduce the inventory, pass the path to `scripts/tex_outline.py` from forma
 commit `6fbdced1be1cb1154052f19f5ca64052e32dc819` to
 `uv run tools/extract_inventory.py PATH --check`. The extractor verifies both the outliner
 and thesis sources before comparing the generated inventory.
+
+## RecGen constant amortised time
+
+Theorem 4.3 counts the initial call, recursive calls and loop tests in the Chapter 4
+listing. The measured run produces the same compositions and final buffer as the array
+interpreter above. The [proof and cost convention](lean/Thesis/Algorithms/RecGenCost.lean)
+and [batch manifest](inventory/recgen-cost.json) give the statements for author review.
+
+After building Lean, compare full traces to the Python listing and replay the four proofs
+and the fresh attempt against pinned imports.
+
+```sh
+uv run tools/check_recgen_cost.py
+uv run tools/replay_recgen_cost.py --check-current
+```
