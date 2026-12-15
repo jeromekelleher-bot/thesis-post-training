@@ -24,8 +24,8 @@ decreasing_by
   · exact Prod.Lex.left _ _ (by omega)
   · exact Prod.Lex.right _ (by omega)
 
-/-- The cursor splits the shared array into the live prefix and writable cells.
-The caller receives every cell modified by the recursive call. Exhausted storage fails. -/
+/-- Reference semantics with separate prefix and suffix. `runArray_refines` relates
+this description of the recursion tree to execution on a single indexed array. -/
 def run : Step → List Nat → List Nat → Option (List Nat × List (List Nat))
   | .visit n, pre, slots =>
     match slots with
@@ -111,9 +111,65 @@ decreasing_by
   · exact Prod.Lex.left _ _ (by omega)
   · exact Prod.Lex.right _ (by omega)
 
-/-- One-based initial cursor, backed by exactly n cells. -/
+theorem guard_iff (σ : Nat → Nat) (hpos : ∀ k, 0 < k → 0 < σ k)
+    {m n : Nat} (hm : 0 < m) :
+    (0 < m ∧ m < n ∧ m + σ m ≤ n) ↔ m + σ m ≤ n := by
+  have := hpos m hm
+  omega
+
+/-- Execute the listing at zero-based cursor k. A visit reads the prefix from
+the updated array. A recursive call returns the entire array for the next iteration. -/
+def runArray : Step → Nat → Array Nat → Option (Array Nat × List (List Nat))
+  | .visit n, k, a => do
+    if h : k < a.size then
+      let updated := a.set k n h
+      return (updated, [updated.toList.take (k + 1)])
+    else none
+  | .branch m body next, k, a => do
+    if h : k < a.size then
+      let (returned, first) ← runArray body (k+1) (a.set k m h)
+      let (out, second) ← runArray next k returned
+      return (out, first ++ second)
+    else none
+
+private theorem set_cursor (pre tail : List Nat) (v x : Nat) :
+    (pre ++ v :: tail).toArray.set pre.length x (by simp) =
+      (pre ++ x :: tail).toArray := by
+  apply Array.toList_inj.mp
+  simp
+
+/-- For every initial array split at k, both interpreters emit the same visits.
+On return, the whole segment below k still has its original contents. -/
+theorem runArray_refines (code : Step) (pre slots : List Nat) :
+    runArray code pre.length (pre ++ slots).toArray =
+      (run code pre slots).map (fun (tail, rows) => ((pre ++ tail).toArray, rows)) := by
+  induction code generalizing pre slots with
+  | visit n =>
+    cases slots with
+    | nil => simp [runArray, run]
+    | cons v tail =>
+      have ht : (pre ++ n :: tail).take (pre.length+1) = pre ++ [n] := by
+        simpa using (List.take_left (l₁ := pre ++ [n]) (l₂ := tail))
+      simp [runArray, run, ht]
+  | branch m body next ihBody ihNext =>
+    cases slots with
+    | nil => simp [runArray, run]
+    | cons v tail =>
+      have h : pre.length < (pre ++ v :: tail).toArray.size := by simp
+      have hb := ihBody (pre ++ [m]) tail
+      simp only [List.length_append, List.length_singleton, List.append_assoc,
+        List.singleton_append] at hb
+      simp only [runArray, h, ↓reduceDIte, set_cursor, hb, run]
+      cases hbody : run body (pre ++ [m]) tail with
+      | none => rfl
+      | some pair =>
+        obtain ⟨returned, first⟩ := pair
+        simp [ihNext pre (m :: returned), Option.bind_map]
+        cases run next pre (m :: returned) <;> rfl
+
+/-- Start at array index zero (the listing’s first cell) with exactly n cells. -/
 def visits (σ : Nat → Nat) (n m : Nat) : Option (List (List Nat)) :=
-  (run (program σ n m) [] (List.replicate n 0)).map Prod.snd
+  (runArray (program σ n m) 0 (Array.replicate n 0)).map Prod.snd
 
 theorem visits_exact (σ : Nat → Nat) (hpos : ∀ k, 0 < k → 0 < σ k)
     (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b)
@@ -121,7 +177,8 @@ theorem visits_exact (σ : Nat → Nat) (hpos : ∀ k, 0 < k → 0 < σ k)
     visits σ n m = some (ircs σ n m) := by
   obtain ⟨_, hrun, _⟩ := run_correct σ hpos hmono n m [] (List.replicate n 0)
     (by omega) hm hmn (by simp)
-  simp [visits, hrun]
+  have ha := runArray_refines (program σ n m) [] (List.replicate n 0)
+  simpa [visits, ha, hrun] using congrArg (Option.map Prod.snd) ha
 
 /-- RecGen halts within its array, visits precisely the admissible compositions,
 and visits each once in strictly increasing lexicographic order. -/

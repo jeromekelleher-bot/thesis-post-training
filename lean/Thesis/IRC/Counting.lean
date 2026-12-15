@@ -8,7 +8,8 @@ public import Mathlib.Data.Finset.Card
 
 namespace Thesis.IRC
 
-/-- Cardinality of the finite set characterized by `mem_ircs_iff`. -/
+/-- Cardinality of the enumeration. For positive minimum part and positive restrictions,
+`C_eq_card` identifies this with the cardinality of the set specified by `Bounded`. -/
 def C (σ : Nat → Nat) (n m : Nat) : Nat :=
   (ircs σ n m).toFinset.card
 
@@ -88,5 +89,13 @@ theorem C_sum (σ : Nat → Nat) (hσ : ∀ x, 0 < x → 0 < σ x)
     rw [C_diagonal σ m hm, Finset.Ico_self, Finset.sum_empty, Nat.add_zero]
 termination_by n - m
 decreasing_by omega
+
+theorem C_eq_card (σ : Nat → Nat) (hσ : ∀ x, 0 < x → 0 < σ x) (n m : Nat) (hm : 0 < m)
+    (S : Finset (List Nat)) (hS : ∀ l, l ∈ S ↔ Bounded σ n m l) :
+    C σ n m = S.card := by
+  unfold C
+  congr 1
+  ext l
+  simp [hS, mem_ircs_iff σ hσ n m hm]
 
 end Thesis.IRC

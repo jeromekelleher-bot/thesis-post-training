@@ -103,6 +103,7 @@ counterexample record. A bad cross-reference or a gap in a proof needs a differe
 9. RuleDesc listing: `d_q` should be `d_k`. the-ntac-iter's proof cites itself instead of the-ntirc.
 10. Proof gaps (the statements are probably fine): the-ntirc only argues about 2-part compositions. The
     induction ranges in the-ntac are `3 < n'` (it should be `≤`), with implicit side conditions.
+11. Theorem 3.4 prints the two-term step for m ≤ n. The author confirmed the step for positive m < n, with the separate diagonal value C(n,n)=1. At m=n the two recursive terms both vanish.
 
 ## Lean design decisions
 

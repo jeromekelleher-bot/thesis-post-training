@@ -1,7 +1,7 @@
 """Compare Lean's executable counter and buffer interpreter with all binary cut patterns."""
 import json
 import subprocess
-from pilot_snapshot import LEAN, ROOT, check
+from pilot_snapshot import LEAN, check
 
 
 def compositions(n):
@@ -14,7 +14,7 @@ def main():
     restrictions = {"all": lambda x: 1, "ascending": lambda x: x,
                     "distinct": lambda x: x + 1, "alladi": lambda x: x + 6 + (x % 2 == 0),
                     "gap": lambda x: 10 if x == 1 else 1}
-    raw = subprocess.check_output(["lake", "env", "lean", "--run", ROOT / "tools/CountingChecks.lean"],
+    raw = subprocess.check_output(["lake", "env", "lean", "--run", "CheckCounting.lean"],
                                   cwd=LEAN, text=True)
     cases = set()
     matched_visits = 0
@@ -32,6 +32,7 @@ def main():
             matched_visits += 1
         if key == ("gap", 3, 1):
             check(rows == [[2, 1], [3]] and visits == [[3]], "nonmonotone witness changed")
+    # 77 (n, m) pairs per restriction; each row examines all 2^(n-1) cut patterns.
     expected = {(name, n, m) for name in restrictions for n in range(1, 12)
                 for m in range(1, n+2)}
     check(cases == expected, "case coverage mismatch")

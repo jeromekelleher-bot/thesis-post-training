@@ -45,7 +45,8 @@
       "declarations": [
         "Thesis.Adjacent"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "def-sirc",
@@ -62,7 +63,8 @@
         "Thesis.IRC.Bounded",
         "Thesis.IRC.mem_ircs_iff"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "def-nirc",
@@ -78,7 +80,8 @@
       "declarations": [
         "Thesis.IRC.C"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "def-feasible-initial-part",
@@ -94,7 +97,8 @@
       "declarations": [
         "Thesis.Feasible"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "lem-n-feasible",
@@ -111,6 +115,7 @@
         "Thesis.IRC.bounded_singleton"
       ],
       "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 276
     },
     {
@@ -163,6 +168,7 @@
         "Thesis.feasible_initial_parts"
       ],
       "status": "formalized",
+      "statement_review": "author approved",
       "through_proof": 360
     },
     {
@@ -181,6 +187,7 @@
         "Thesis.IRC.fundamental_image"
       ],
       "status": "formalized",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "def-sirc",
         "def-interpart-restriction"
@@ -352,6 +359,7 @@
         "Thesis.IRC.C_sum"
       ],
       "status": "formalized",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "def-nirc",
         "the-sirc-bijection",
@@ -375,13 +383,17 @@
         "the-nirc-sum"
       ],
       "declarations": [
+        "Thesis.IRC.C_eq_card",
         "Thesis.IRC.C_two_term",
         "Thesis.IRC.C_diagonal",
         "Thesis.IRC.C_above"
       ],
       "status": "formalized",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "def-nirc",
+        "the-nirc-sum",
+        "the-feasible-initial-parts",
         "the-sirc-bijection",
         "lem-n-feasible"
       ],
@@ -565,7 +577,7 @@
       "chapter": 3,
       "file": "thesis/irc/irc.tex",
       "lines": [
-        1191,
+        1189,
         1195
       ],
       "tier": "stretch",
@@ -574,6 +586,7 @@
         "Thesis.Alladi.repaired_count"
       ],
       "status": "partial",
+      "statement_review": "author approved",
       "coverage": "count-expression repair only"
     },
     {
@@ -691,9 +704,11 @@
       "tier": "hard",
       "candidate_refs": [],
       "declarations": [
-        "Thesis.RecGen.run"
+        "Thesis.RecGen.program",
+        "Thesis.RecGen.runArray"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "the-rec-gen-correctness",
@@ -710,15 +725,18 @@
         "the-contiguity-of-feasible-initial-parts"
       ],
       "declarations": [
+        "Thesis.RecGen.runArray_refines",
         "Thesis.RecGen.correct"
       ],
       "status": "formalized",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "alg-rec-gen",
         "def-sirc",
         "def-lexicographic-order",
         "the-sirc-bijection",
-        "the-contiguity-of-feasible-initial-parts"
+        "the-contiguity-of-feasible-initial-parts",
+        "cor-nondecreasing-n-feasible"
       ],
       "through_proof": 487
     },
@@ -1523,7 +1541,8 @@
         "Thesis.RuleAsc.run_halts",
         "Thesis.RuleAsc.visits_sorted"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "author approved"
     },
     {
       "id": "lem-freq-alg-rule-asc-k=k-1",
@@ -1543,7 +1562,8 @@
       "declarations": [
         "Thesis.RuleAsc.line_counts"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "lem-freq-alg-rule-asc-k=k+1",
@@ -1566,7 +1586,8 @@
       "declarations": [
         "Thesis.RuleAsc.line_counts"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "the-trs-alg-rule-asc",
@@ -1587,7 +1608,8 @@
       "declarations": [
         "Thesis.RuleAsc.line_counts"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "the-tws-alg-rule-asc",
@@ -1610,7 +1632,8 @@
       "declarations": [
         "Thesis.RuleAsc.charged_writes"
       ],
-      "status": "formalized"
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "the-ak-pn",

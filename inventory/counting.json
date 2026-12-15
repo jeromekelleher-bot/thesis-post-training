@@ -35,7 +35,16 @@
         "C_above",
         "counter_eq_C"
       ],
-      "reading": "Split positive m<n by first part. C(n,n)=1 for positive n and C(n,m)=0 above the diagonal."
+      "reading": "Split positive m<n by first part. C(n,n)=1 for positive n and C(n,m)=0 above the diagonal.",
+      "proof_origin": "The thesis derives the two-term step from the summation theorem and feasibility. Lean uses the first-part split to establish the two-term step and derives the summation from it.",
+      "boundary_decision": "Author approved the strict step for 0 < m < n on 2026-12-15. At m = n > 0 the singleton is the separate base case. Applying the printed step there would give 1 = 0.",
+      "current_evidence": [
+        "Thesis.IRC.C_eq_card"
+      ],
+      "supporting_tasks": {
+        "mem_ircs_iff": "Thesis/IRC/Enumeration.lean",
+        "length_ircs": "Thesis/IRC/Counting.lean"
+      }
     },
     "the-nirc-sum": {
       "file": "Thesis/IRC/Counting.lean",
@@ -43,7 +52,8 @@
       "declarations": [
         "C_sum"
       ],
-      "reading": "For positive m≤n, count the singleton plus all suffixes for x≥m with x+σ(x)≤n."
+      "reading": "For positive m≤n, count the singleton plus all suffixes for x≥m with x+σ(x)≤n.",
+      "proof_origin": "The thesis sums disjoint first-part classes using the bijection. Lean inducts on n−m using the two-term recurrence, removing the lower endpoint of the interval sum."
     },
     "the-rec-gen-correctness": {
       "file": "Thesis/Algorithms/RecGen.lean",
@@ -52,7 +62,17 @@
         "run_correct",
         "correct"
       ],
-      "reading": "For positive m≤n and σ positive and nondecreasing on positive inputs, RecGen terminates within n cells and visits every admissible composition once in lexicographic order."
+      "reading": "For positive m≤n and σ positive and nondecreasing on positive inputs, RecGen terminates within n cells and visits every admissible composition once in lexicographic order.",
+      "current_evidence": [
+        "Thesis.RecGen.guard_iff",
+        "Thesis.RecGen.runArray_refines",
+        "Thesis.RecGen.visits_exact",
+        "Thesis.RecGen.correct"
+      ],
+      "supporting_tasks": {
+        "ircs_pairwise_lex": "Thesis/IRC/Enumeration.lean",
+        "recgen_ircs_stop": "Thesis/Algorithms/RecGen.lean"
+      }
     }
   },
   "author_review": {
@@ -64,5 +84,70 @@
       "the-nirc",
       "the-rec-gen-correctness"
     ]
+  },
+  "task_roles": {
+    "assembly": [
+      "fundamental_image",
+      "C_two_term",
+      "counter_eq_C",
+      "correct"
+    ],
+    "base_case": [
+      "C_diagonal",
+      "C_above"
+    ],
+    "proof": [
+      "fundamental_bijection",
+      "C_sum",
+      "run_correct",
+      "mem_ircs_iff",
+      "ircs_pairwise_lex",
+      "length_ircs",
+      "recgen_ircs_stop"
+    ]
+  },
+  "definition_review": {
+    "scope": "Current-tree drift check for the four mathematical readings, their definitions and supporting statements. Author approval refers to the readings and revision in author_review. The shared-array refinement and independent cardinality bridge were added during code review.",
+    "declarations": {
+      "lean/Thesis/IRC/Basic.lean": {
+        "Adjacent": "70fe556dedefa8c3f7155d582983e9db0b7c833590130bc4eb5161605c2be29b",
+        "IsIRC": "7985ea90b50dde21c6fc9673c6ee8e5c183b185c6edd0178b05b22d5cfc80098"
+      },
+      "lean/Thesis/IRC/Bijection.lean": {
+        "Bounded": "38c5672f85f6c232608cc9ea2cc486842ffb3aa97119855e472179537f13ee0a",
+        "fundamental_bijection": "a3dec09316dceacce0ae4867665e03c633e4ff2882a22428254e2482ff432af0",
+        "fundamental_image": "bb5297de718de69951feb8e077f3b163565005f5b1c998344f10ea0baa49c883"
+      },
+      "lean/Thesis/IRC/Enumeration.lean": {
+        "ircs": "eeb96933f59d07417259f6efe9a6deb218b45f456c18921a8e2a10eb132cecd4",
+        "mem_ircs_iff": "6178b60666a06a695235fd2e13df848121c645060b5401b509ec438da980dde3",
+        "ircs_pairwise_lex": "c84523cc0a7a1c967e57c84b0f6dcbe762201b1505ee723ba36df8e02162b54b",
+        "ircs_nodup": "da9a6cf0f7caca2ab7f377ee5c15b9e31855915518e8693168e7d9f7f5da664c"
+      },
+      "lean/Thesis/IRC/Counting.lean": {
+        "C": "3d7736fd7e017dad6a2c2e36e8652ba576e0c3414f1ec09d35c5381de91878d1",
+        "counter": "73584f15e4f2f14676deff701cbf3835348f0efd4e36599d35243eb5bab7f5bf",
+        "length_ircs": "ae7224263ebbb178a04a6ea42b869f52ed059625f2cdb06d7535c0a4129dd413",
+        "counter_eq_C": "2e3dee3303121e23ee95515b92ded0b28542dd10a0f2478b5243a37ed120135f",
+        "C_two_term": "2e8c76dd01084cdaa512c5dbf1d4d6cc03036a850daf04e29891d591dac56f8c",
+        "C_diagonal": "89179fe4df26fbd508294f3255e8398069fd9702b69ccf7fb929c837a50af1ad",
+        "C_above": "bc823a1daa852f62faf84325397a3e782533f559eda65e7794ea7bd3d83f67d6",
+        "C_sum": "e46667a6e9bb46bbdef402fa3e4b2052f0ea80bca4ab016bf378168602e8170f",
+        "C_eq_card": "57f36e27067ecaf4f78c6b052025108d57e5e5fa1190ba7d13c52f59dce6e0db"
+      },
+      "lean/Thesis/Algorithms/RecGen.lean": {
+        "Step": "dd6c095a2168897005c8bd31bdefa65f08c75bdfbe352cba2e814dee86ffb1ba",
+        "program": "99d2b768fedc25370636c492f0e5db5206903f92ce151c0072def237e196df91",
+        "run": "88b393d2be99e6f2735260d09efcbbe0411192144c0927c9bfd6f8891805c8e2",
+        "recgen_ircs_stop": "4d5a2df1d2472bf28b5505a7e1f795372ebda005f379e11606ca472bb6692006",
+        "run_correct": "8e516fc10f3211d2020e3d440e728591db4482ab4ae4989fbb0aab4daa7bafb3",
+        "guard_iff": "6ddd618a608a15a6d9fd05aaf63e3ff48423f7fcb9b606798e9a9d5a767eb354",
+        "runArray": "0ed93ff6ddba3d9b112f5992352563b5965d72d21a571259a36594dc29b57be2",
+        "runArray_refines": "1604c8280e69a3329b4ec67abb89b896dc17871d35345e77f306c1e6ce0488e7",
+        "visits": "cb3571e6a66ff0cfedcedb7c7afe01a92179d53df2c92a930cd76bb0649d1005",
+        "visits_exact": "3bfeac4830cca600319fb3c44d6bace8e2d0668c91698b0f11d24df6de8797c5",
+        "correct": "d4918c67a8c245dd460d809137e7c4696e719a41daeb17cfb4341aba09da0ecc"
+      }
+    }
   }
 }

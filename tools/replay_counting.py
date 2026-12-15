@@ -1,11 +1,13 @@
 """Export or verify the Chapter 3 and RecGen records against the pinned implementation."""
 import argparse
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
 
 from counting_attempt import LEDGER, snapshots
+from pilot_baseline import verify_baseline
 from pilot_snapshot import INVENTORY, build_package, git_file
 from validate_datasets import pinned_environment, LEAN, ROOT, check, check_proof, elaborate, records, sha
 
@@ -13,13 +15,17 @@ DATA = ROOT / "datasets/counting"
 
 
 def tasks(inv, items, frozen):
+    roles = {name: role for role, names in inv["task_roles"].items() for name in names}
     for family, target in inv["targets"].items():
-        path = LEAN / target["file"]
-        src = frozen[str(path.relative_to(ROOT))]
         origin = items[family]
         lo, hi = origin["lines"]
         text = frozen[origin["file"]].splitlines()
-        for name in target["declarations"]:
+        files = dict.fromkeys(target["declarations"], target["file"])
+        files.update(target.get("supporting_tasks", {}))
+        for name, file in files.items():
+            path = LEAN / file
+            src = frozen[str(path.relative_to(ROOT))]
+            namespace = re.search(r"^namespace ([\w.]+)$", src, re.M)[1]
             start = re.search(rf"^(?:def|theorem) {name} ", src, re.M).start()
             sep = src.index(" :=", start)
             # Include recursive termination proofs, which are flush left.
@@ -30,7 +36,7 @@ def tasks(inv, items, frozen):
                 source_revision=inv["source_revision"], formal_revision=inv["formal_revision"],
                 source=dict(path=origin["file"], lines=[lo, hi], text="\n".join(text[lo-1:hi])),
                 reading=target["reading"],
-                declaration=target["namespace"] + "." + name,
+                declaration=namespace + "." + name, proof_role=roles[name],
                 context=dict(path=str(path.relative_to(ROOT)), lines=prefix.count("\n"), sha256=sha(prefix)),
                 statement=src[start:sep], completion=src[sep+3:stop].rstrip())
 
@@ -52,9 +58,21 @@ def verify_attempts():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--export", action="store_true", help="write the records instead of replaying them")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--check-current", action="store_true", help="compare current definitions and statements with the recorded baseline")
+    mode.add_argument("--export", action="store_true", help="write the records instead of replaying them")
     args = p.parse_args()
     inv = json.loads((ROOT / "inventory/counting.json").read_text())
+    if args.check_current:
+        verify_baseline(inv)
+        modules = ["Thesis.IRC.Counting", "Thesis.Algorithms.RecGen"]
+        subprocess.run(["lake", "build", *modules], cwd=LEAN, check=True)
+        os.environ["LEAN_PATH"] = subprocess.check_output(
+            ["lake", "env", "printenv", "LEAN_PATH"], cwd=LEAN, text=True).strip()
+        evidence = [name for target in inv["targets"].values() for name in target.get("current_evidence", [])]
+        check_proof("".join(f"import {module}\n" for module in modules), *evidence)
+        print(f"Current definition and statement baseline matched; {len(evidence)} review declarations audited.")
+        return
     frozen = verify_attempts()
     pilot = json.loads(INVENTORY.read_text())
     for name, digest in inv["files"].items():

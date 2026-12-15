@@ -63,30 +63,39 @@ counting implementation. Capture cost telemetry from the start of each proof-aut
 ## IRC counting and RecGen
 
 One bijection supplies both the first-part decomposition and an executable list of all
-admissible compositions. Proving membership against the original adjacency predicate and
-proving strict ordering let the counter use natural-number addition while the mathematical
-statements use finite-set cardinalities. The two-term step needs `m < n`. At `m = n`
-the only composition is `[n]`. Substituting the diagonal into the printed step would give
-1 on the left and 0 on the right.
+admissible compositions. Proving membership against the original adjacency predicate and proving
+strict ordering let the counter use natural-number addition while the mathematical statements
+use finite-set cardinalities. The two-term step needs `m < n`. At `m = n` the only composition
+is `[n]`. Substituting the diagonal into the printed step would give 1 on the left and 0 on the
+right. The author confirmed the strict-step reading. The thesis derives the two-term recurrence
+from the summation. Lean derives the summation from the two-term step. `C_eq_card` identifies
+the executable count with the cardinality of any finite set characterized by `Bounded` for
+positive m and positive restrictions.
 
-RecGen has a stronger hypothesis than the counter. With σ(1)=10 and σ(x)=1 otherwise,
-the compositions of 3 are [2,1] and [3]. The first guard fails, so the listing visits
-only [3]. For positive nondecreasing restrictions, Lean proves that the singleton is
-the only remaining visit when the guard fails. The buffer proof threads every modified
-cell back to the caller. It establishes sufficient storage and exact visits for all
-positive bounds m≤n. The numeric counter evaluates the recurrence directly. The separate
-bottom-up Tabulate listing and the RecGen amortized-cost theorem remain indexed targets.
+RecGen has a stronger hypothesis than the counter. With σ(1)=10 and σ(x)=1 otherwise, the
+compositions of 3 are [2,1] and [3]. The first guard fails, so the listing visits only [3]. For
+positive nondecreasing restrictions, Lean proves that the singleton is the only remaining visit
+when the guard fails. The original interpreter carried the prefix and remaining cells
+separately. In the review revision, `runArray` writes one indexed array and reads its live
+prefix at visits. The refinement proof recovers the original prefix and returned suffix after
+every call. It establishes sufficient storage and exact visits for all positive bounds m≤n. The
+numeric counter evaluates the recurrence directly. The separate bottom-up Tabulate listing and
+the RecGen amortized-cost theorem remain indexed targets.
 
-The independent cut-pattern oracle checked 385 counts and 264 ordered visit sequences
-through n=11. It covered the unrestricted, ascending, distinct, Alladi and nonmonotone
-restrictions, including diagonal and above-diagonal counts. Nine replayable declarations
-come from four source results. They share a development split because they share helpers.
+The independent cut-pattern oracle checked 385 counts and 264 ordered visit sequences through
+n=11. It covered the unrestricted, ascending, distinct, Alladi and nonmonotone restrictions,
+including diagonal and above-diagonal counts. Thirteen historical completions come from four
+source results. Seven include a proof construction or induction, four assemble lemmas already in
+the supplied prefix, and two evaluate base cases. All records share a development split because
+their proof contexts overlap.
 
-All four first authoring proposals, including shared helper construction, were captured
-before compiler feedback. Claude Code reported $0.269612 in total at list price, including
-$0.083398 for the shared enumerator. Codex integration and repair costs were unavailable.
-There were 13 recorded compiler submissions, six rejections and 94.742 seconds of cumulative
-process time for those submissions. Two rejections came from missing compiled imports.
-The four remaining rejections reproduce on the final dependency set. These measurements
-exclude dependency builds, finite checks and replay. Author review time for this batch
-has not been measured.
+All four first authoring proposals, including shared helper construction, were captured before
+compiler feedback. Claude Code reported $0.269612 in total at list price, including $0.083398
+for the shared enumerator. The prompts supplied the representations, recursion, termination
+measures, target statements and proof guidance. The subtotal measures those four provider calls.
+Formal design, prompt writing, integration, repair and later review work have no recorded cost.
+The set equality `fundamental_image` was added after the model proposals. There were 13 recorded
+compiler submissions, six rejections and 94.742 seconds of cumulative process time for those
+submissions. Two rejections came from missing compiled imports. The four remaining rejections
+reproduce on the final dependency set. These measurements exclude dependency builds, finite
+checks and replay. Author review time for this batch has not been measured.

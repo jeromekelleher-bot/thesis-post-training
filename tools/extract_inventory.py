@@ -27,7 +27,7 @@ TABLE = [
     ("odd-no-repeat", 1158, 1160), ("gollnitz-gordon-1", 1163, 1165),
     ("gollnitz-gordon-2", 1166, 1168), ("gollnitz-1", 1171, 1173),
     ("gollnitz-2", 1174, 1176), ("schur-1", 1179, 1183),
-    ("schur-2", 1184, 1187), ("alladi", 1191, 1195), ("gollnitz-big", 1198, 1201),
+    ("schur-2", 1184, 1187), ("alladi", 1189, 1195), ("gollnitz-big", 1198, 1201),
 ]
 EXAMPLES = [
     ("unrestricted-compositions", 451, 469), ("unrestricted-partitions", 471, 509),
@@ -45,9 +45,9 @@ FORMAL = {
     "def-sirc": ["Thesis.IRC.Bounded", "Thesis.IRC.mem_ircs_iff"],
     "def-nirc": ["Thesis.IRC.C"],
     "the-nirc-sum": ["Thesis.IRC.C_sum"],
-    "the-nirc": ["Thesis.IRC.C_two_term", "Thesis.IRC.C_diagonal", "Thesis.IRC.C_above"],
-    "alg-rec-gen": ["Thesis.RecGen.run"],
-    "the-rec-gen-correctness": ["Thesis.RecGen.correct"],
+    "the-nirc": ["Thesis.IRC.C_eq_card", "Thesis.IRC.C_two_term", "Thesis.IRC.C_diagonal", "Thesis.IRC.C_above"],
+    "alg-rec-gen": ["Thesis.RecGen.program", "Thesis.RecGen.runArray"],
+    "the-rec-gen-correctness": ["Thesis.RecGen.runArray_refines", "Thesis.RecGen.correct"],
     "alg-rule-asc": ["Thesis.RuleAsc.run_halts", "Thesis.RuleAsc.visits_sorted"],
     "the-trs-alg-rule-asc": ["Thesis.RuleAsc.line_counts"],
     "lem-freq-alg-rule-asc-k=k-1": ["Thesis.RuleAsc.line_counts"],
@@ -62,9 +62,10 @@ FORMAL = {
 DEPENDENCIES = {
     "the-sirc-bijection": ["def-sirc", "def-interpart-restriction"],
     "the-nirc-sum": ["def-nirc", "the-sirc-bijection", "the-feasible-initial-parts"],
-    "the-nirc": ["def-nirc", "the-sirc-bijection", "lem-n-feasible"],
+    "the-nirc": ["def-nirc", "the-nirc-sum", "the-feasible-initial-parts", "the-sirc-bijection", "lem-n-feasible"],
     "the-rec-gen-correctness": ["alg-rec-gen", "def-sirc", "def-lexicographic-order",
-                                "the-sirc-bijection", "the-contiguity-of-feasible-initial-parts"],
+                                "the-sirc-bijection", "the-contiguity-of-feasible-initial-parts",
+                                "cor-nondecreasing-n-feasible"],
 }
 
 
@@ -81,6 +82,11 @@ def tier(key, kind, chapter):
 
 
 def index(outliner):
+    counting = json.loads((ROOT / "inventory/counting.json").read_text())
+    approved = set(counting.get("author_review", {}).get("approved_targets", []))
+    pilot = json.loads((ROOT / "inventory/results.json").read_text())
+    approved.update(row["id"] for row in pilot["results"]
+                    if row["review"].startswith("Author approved"))
     items = []
     for chapter, stem in enumerate(("irc", "girc", "gap"), 3):
         path = Path(f"thesis/{stem}/{stem}.tex")
@@ -94,6 +100,8 @@ def index(outliner):
                        tier=tier(key, kind, chapter), candidate_refs=refs,
                        declarations=FORMAL.get(key, []),
                        status="formalized" if key in FORMAL else "indexed")
+            if key in FORMAL:
+                row["statement_review"] = "author approved" if key in approved else "unreviewed"
             if key in DEPENDENCIES:
                 row["inspected_source_dependencies"] = DEPENDENCIES[key]
             inherited = {"rogers-ramanujan-2": "rogers-ramanujan-1",

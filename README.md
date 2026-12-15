@@ -57,11 +57,12 @@ and verifies the sequence of visits emitted by the Chapter 4 RecGen listing.
 After the Lake build above, run the independent finite checks and replay from the repository root.
 
 ```sh
-python3 tools/check_counting.py
-python3 tools/replay_counting.py
+uv run tools/check_counting.py
+uv run tools/replay_counting.py
+uv run tools/replay_counting.py --check-current
 ```
 
 To reproduce the inventory, pass the path to `scripts/tex_outline.py` from formal-papers
 commit `6fbdced1be1cb1154052f19f5ca64052e32dc819` to
-`python3 tools/extract_inventory.py PATH --check`. The extractor verifies both the outliner
+`uv run tools/extract_inventory.py PATH --check`. The extractor verifies both the outliner
 and thesis sources before comparing the generated inventory.
