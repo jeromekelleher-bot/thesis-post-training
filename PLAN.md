@@ -109,7 +109,7 @@ counterexample record. A bad cross-reference or a gap in a proof needs a differe
 2. Multiplicative restriction σ(x) = ⌈γx⌉ + [⌈γ⌉ = γ] fails for non-integer rational γ when γx ∈ ℤ
    (γ = 3/2, x = 2). The correct form is σ(x) = ⌊γx⌋ + 1.
 3. In the Göllnitz–Gordon feasibility example, the "or x = n" case is dropped.
-4. In the lexicographic order definition the first differing index may be the last
+4. The author approved the following correction to Definition 4.1. The first differing index may be the last
    common position, so the bound should be `t ≤ min(k,l)`. Recursion on the tails also
    requires equal heads. For example, [1,2] precedes [3] among unrestricted compositions
    of 3. LexMin uses this reading through Lean's `List.Lex (<)`. Positive parts prevent
