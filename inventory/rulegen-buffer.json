@@ -52,6 +52,7 @@
   "author_review": {
     "approved_targets": [],
     "module_sha256": "0da1e53697ce15aac5ab4018cb3b1adc7ec67df746db42bd5720cc2fbdba277b",
-    "array_convention": "The author approved the fixed-buffer model in PR 7."
+    "array_convention": "The author approved the fixed-buffer model in PR 7.",
+    "full_generator_capacity": "For the full RuleGen theorem, the author chose max(2,n) physical cells, allowing two initialization writes at n=1."
   }
 }

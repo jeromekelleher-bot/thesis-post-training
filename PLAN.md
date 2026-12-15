@@ -95,6 +95,8 @@ that the suffix is the lexicographic minimum. The next
 mathematical dependency is the lexicographic successor theorem (`the-lexsucc`), including
 the penultimate-part lemma and its candidate index correction (erratum 5). Use that theorem
 to prove repeated iterations visit every admissible composition once and halt at [n].
+The author chose `max(2,n)` physical cells for that full theorem. At n=1 both
+initialization writes still need a cell.
 In a separate dependency cleanup, move the enumeration branch and stop lemmas
 from `Thesis.RecGen` to `Thesis.IRC`, retain compatible names for existing clients, and
 verify the affected current-source baselines and pinned historical replays.
