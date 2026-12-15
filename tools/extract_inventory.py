@@ -39,6 +39,8 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
+    "alg-rule-gen": ["Thesis.RuleGen.fill", "Thesis.RuleGen.fill_refines", "Thesis.RuleGen.fill_eq_lexMin",
+                     "Thesis.RuleGen.advance", "Thesis.RuleGen.advance_refines"],
     "def-lexmin": ["Thesis.LexMin.IsMinimum", "Thesis.LexMin.minimum_exists", "Thesis.LexMin.isMinimum_unique"],
     "the-lexmin": ["Thesis.LexMin.greedy", "Thesis.LexMin.greedy_minimum", "Thesis.LexMin.greedy_unique"],
     "alg-lexmin": ["Thesis.LexMin.loop", "Thesis.LexMin.run"],
@@ -125,6 +127,8 @@ def index(outliner):
                 row["restriction_from"] = "tab-enumerative-dualities/" + inherited[key.split("/")[-1]]
             if proof_end:
                 row["through_proof"] = proof_end
+            if key == "alg-rule-gen":
+                row.update(status="partial", coverage="single iteration and fixed-buffer suffix writes")
             if key.endswith("/alladi"):
                 row.update(status="partial", coverage="count-expression repair only")
             items.append(row)

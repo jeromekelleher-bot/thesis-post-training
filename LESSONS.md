@@ -203,3 +203,20 @@ signatures with names that resolve verbatim inside the submitted namespace. The 
 took 12.142 seconds at a reported list price of $0.023426. Five compiler submissions,
 including three rejections, took 41.874 seconds. Design, integration and author review
 time are unmeasured.
+
+## RuleGen buffer
+
+For unrestricted compositions of 5, the step from [1,1,1,1,1] to [1,1,1,2]
+leaves the physical array [1,1,1,2,1]. Comparing only visits would miss an
+implementation that erased the last cell. The buffer proof therefore compares the
+live prefix with LexMin and the unused suffix with the same positions in the
+incoming array. The proof needs positivity of σ. Monotonicity enters later when
+identifying the greedy result as the mathematical minimum.
+
+The executable check compares every physical cell against a recursive enumeration
+of unrestricted compositions through n=10 and ascending and distinct partitions
+through n=25, for every positive first-part bound up to n. It matched 17,253 visits
+in 705 runs, including 6,702 reductions in live length measured from the preceding
+state (including the two-cell seed). At n=1 the seed itself needs two physical cells.
+The three proof records share one partially covered source item. This preparatory
+batch records the compiler edits and has no independent first-attempt measurement.

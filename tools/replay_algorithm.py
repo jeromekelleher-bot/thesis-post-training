@@ -1,4 +1,4 @@
-"""Replay a single-module algorithm batch, including its original tool-free attempt."""
+"""Replay a single-module algorithm batch, including any recorded tool-free attempt."""
 import argparse
 import json
 import re
@@ -10,6 +10,34 @@ from counting_attempt import snapshots
 from pilot_snapshot import LEAN, ROOT, build_package, check, sha
 from replay_counting import replay, tasks
 from validate_datasets import check_proof, classify, pinned_environment, records, rejection_reason
+
+
+def replay_fresh(attempt, data, edits, pairs):
+    call, = records(data / "evidence/authoring.jsonl")
+    check(call["target"] == attempt["target"] and call["tools"] == [] and not call["provider_error"]
+          and call["model"] in call["usage"] and sha(call["prompt"]) == attempt["prompt_sha256"],
+          "fresh attempt metadata mismatch")
+    (prefix, task), = (p for p in pairs if p[1]["declaration"].rsplit(".", 1)[1] == call["target"])
+    prompt = call["prompt"][call["prompt"].index("\n\nmodule\n") + 2:]
+    if "original_prefix_sha256" in attempt:
+        # A pre-declaration repair can make the final task prefix differ from the first submission.
+        prefix, separator, _ = edits[0][1].partition(task["statement"] + " := ")
+        check(separator and sha(prefix) == attempt["original_prefix_sha256"], "first submission context drift")
+    base = prefix + task["statement"]
+    suffix = attempt["statement_suffix"]
+    check(re.fullmatch(r"\s*:=\n", suffix) and prompt == base + suffix,
+          "fresh prompt has a different Lean context")
+    namespace = task["declaration"].rsplit(".", 1)[0]
+    check(edits[0][1] == base + " := " + call["proposal"] + f"\n\nend {namespace}\n",
+          "first compiler submission differs from the proposal")
+
+    accepted, diagnostic = classify(prompt, call["proposal"], task["declaration"])
+    check(accepted == attempt["accepted"], diagnostic or "fresh classification changed")
+    reason = None
+    if not accepted:
+        reason = rejection_reason(prompt, call["proposal"], task["declaration"], diagnostic)
+    check(reason == attempt.get("rejection"), f"fresh rejection reason changed: {reason}")
+    print(f"Fresh tool-free {call['target']}: {'accepted' if accepted else 'rejected'}", flush=True)
 
 
 def main(default_batch=None):
@@ -56,36 +84,12 @@ def main(default_batch=None):
         path.write_text(output)
         return
     check(path.read_text() == output, "historical proof records differ")
-    call, = records(data / "evidence/authoring.jsonl")
-    attempt = inv["fresh_attempt"]
-    check(call["target"] == attempt["target"] and call["tools"] == [] and not call["provider_error"]
-          and call["model"] in call["usage"] and sha(call["prompt"]) == attempt["prompt_sha256"],
-          "fresh attempt metadata mismatch")
-    (prefix, task), = (p for p in pairs if p[1]["declaration"].rsplit(".", 1)[1] == call["target"])
-    prompt = call["prompt"][call["prompt"].index("\n\nmodule\n") + 2:]
-    if "original_prefix_sha256" in attempt:
-        # A pre-declaration repair can make the final task prefix differ from the first submission.
-        prefix, separator, _ = edits[0][1].partition(task["statement"] + " := ")
-        check(separator and sha(prefix) == attempt["original_prefix_sha256"], "first submission context drift")
-    base = prefix + task["statement"]
-    suffix = attempt["statement_suffix"]
-    check(re.fullmatch(r"\s*:=\n", suffix) and prompt == base + suffix,
-          "fresh prompt has a different Lean context")
-    namespace = task["declaration"].rsplit(".", 1)[0]
-    check(edits[0][1] == base + " := " + call["proposal"] + f"\n\nend {namespace}\n",
-          "first compiler submission differs from the proposal")
-
     # Build only the imports. The target module itself is absent from the prover's library.
     imports = {Path(p).relative_to("lean"): s for p, s in frozen.items() if p.startswith("lean/") and p != file}
     targets = re.findall(r"^public import (Thesis\.[\w.]+)$", module, re.M)
     with pinned_environment(build_package(imports, targets)):
-        accepted, diagnostic = classify(prompt, call["proposal"], task["declaration"])
-        check(accepted == attempt["accepted"], diagnostic or "fresh classification changed")
-        reason = None
-        if not accepted:
-            reason = rejection_reason(prompt, call["proposal"], task["declaration"], diagnostic)
-        check(reason == attempt.get("rejection"), f"fresh rejection reason changed: {reason}")
-        print(f"Fresh tool-free {call['target']}: {'accepted' if accepted else 'rejected'}", flush=True)
+        if inv["fresh_attempt"] is not None:
+            replay_fresh(inv["fresh_attempt"], data, edits, pairs)
         replay(pairs, len({task["family"] for _, task in pairs}), ledger)
         if args.check_current:
             names = [task["declaration"] for _, task in pairs]
