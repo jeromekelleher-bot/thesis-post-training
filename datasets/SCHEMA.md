@@ -62,3 +62,15 @@ implementation. Historical replay retains the original interpreter and compiler 
 To collect an additional tool-free authoring proposal with a signed-in Claude Code account,
 run `uv run tools/capture_counting.py TARGET < prompt.txt >> new-attempts.jsonl`. A failed
 provider call records its outcome and any reported usage before returning an error.
+
+## RecGen cost records
+
+`recgen-cost/tasks.jsonl` uses the counting proof format and development split. It contains
+four completions from Theorem 4.3. The manifest in `inventory/recgen-cost.json` records the
+pre-edit commit, formal revision, historical source hashes, author decisions and fresh-attempt
+outcome. The final compiler snapshot preserves the new module even after a squash merge.
+Replay builds only the two imported modules and their dependencies before submitting each
+completion in a separate Lean process. The fresh attempt uses its exact recorded prompt, including the hint in the theorem docstring.
+Run `uv run tools/replay_recgen_cost.py` for historical replay, add `--check-current` to
+verify the reviewed module hash and dependencies and audit its current theorems. Use
+`--export` to regenerate the four historical completions with the updated reading.

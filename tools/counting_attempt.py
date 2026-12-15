@@ -41,10 +41,11 @@ def splice(old, new):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("file", help="module path relative to lean/")
+    p.add_argument("--ledger", type=Path, default=LEDGER)
     args = p.parse_args()
     source = (LEAN / args.file).read_text()
     old = ""
-    for r, s in snapshots(map(json.loads, LEDGER.read_text().splitlines()) if LEDGER.exists() else []):
+    for r, s in snapshots(map(json.loads, args.ledger.read_text().splitlines()) if args.ledger.exists() else []):
         if r["file"] == args.file:
             old = s
     started = time.monotonic()
@@ -56,7 +57,7 @@ def main():
     row = dict(file=args.file, utc=timestamp, elapsed_s=round(time.monotonic()-started, 3),
                before=digest(old), after=digest(source), edit=splice(old, source),
                exit_code=result.returncode, diagnostics=output)
-    with LEDGER.open("a") as f:
+    with args.ledger.open("a") as f:
         f.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(output, end="")
     raise SystemExit(result.returncode)

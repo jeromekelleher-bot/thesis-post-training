@@ -7,3 +7,4 @@ public import Thesis.Algorithms.RuleAscCount
 public import Thesis.Algorithms.RuleAscLog
 public import Thesis.IRC.Counting
 public import Thesis.Algorithms.RecGen
+public import Thesis.Algorithms.RecGenCost

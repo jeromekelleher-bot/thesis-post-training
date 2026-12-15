@@ -104,6 +104,7 @@ counterexample record. A bad cross-reference or a gap in a proof needs a differe
 10. Proof gaps (the statements are probably fine): the-ntirc only argues about 2-part compositions. The
     induction ranges in the-ntac are `3 < n'` (it should be `≤`), with implicit side conditions.
 11. Theorem 3.4 prints the two-term step for m ≤ n. The author confirmed the step for positive m < n, with the separate diagonal value C(n,n)=1. At m=n the two recursive terms both vanish.
+12. Theorem 4.3, proof, lines 507–509 of `girc.tex`. The author approved clarifying “The cost of each invocation of RecGen is constant”. Count each invocation once. An invocation can run several iterations, and each successful iteration can be charged to the child it starts. This gives constant amortised generation work per output.
 
 ## Lean design decisions
 

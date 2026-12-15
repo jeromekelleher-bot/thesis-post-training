@@ -66,3 +66,22 @@ To reproduce the inventory, pass the path to `scripts/tex_outline.py` from forma
 commit `6fbdced1be1cb1154052f19f5ca64052e32dc819` to
 `uv run tools/extract_inventory.py PATH --check`. The extractor verifies both the outliner
 and thesis sources before comparing the generated inventory.
+
+## RecGen constant amortised time
+
+Theorem 4.3 charges one unit per invocation, including the root. For C admissible
+compositions, Lean proves the event trace has exactly C entries. Generation starts with
+an available array. Initialising it, constructing the Lean control tree and consuming the
+output carry no charge. Erasing the entry and guard events provably recovers the earlier
+interpreter's visits and final array. A separate Python transcription checks where those
+events occur in the printed listing on 1,366 finite inputs, including nonmonotone early
+exits. The author approved this scope. [Lean cost convention](lean/Thesis/Algorithms/RecGenCost.lean)
+and [review decisions](inventory/recgen-cost.json).
+
+After building Lean, compare full traces to the Python listing and replay the four proofs
+and the fresh attempt against pinned imports.
+
+```sh
+uv run tools/check_recgen_cost.py
+uv run tools/replay_recgen_cost.py --check-current
+```

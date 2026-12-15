@@ -48,6 +48,7 @@ FORMAL = {
     "the-nirc": ["Thesis.IRC.C_eq_card", "Thesis.IRC.C_two_term", "Thesis.IRC.C_diagonal", "Thesis.IRC.C_above"],
     "alg-rec-gen": ["Thesis.RecGen.program", "Thesis.RecGen.runArray"],
     "the-rec-gen-correctness": ["Thesis.RecGen.runArray_refines", "Thesis.RecGen.correct"],
+    "the-rec-gen-cat": ["Thesis.RecGen.invocation_cost", "Thesis.RecGen.exact_counts", "Thesis.RecGen.constant_amortised"],
     "alg-rule-asc": ["Thesis.RuleAsc.run_halts", "Thesis.RuleAsc.visits_sorted"],
     "the-trs-alg-rule-asc": ["Thesis.RuleAsc.line_counts"],
     "lem-freq-alg-rule-asc-k=k-1": ["Thesis.RuleAsc.line_counts"],
@@ -63,6 +64,7 @@ DEPENDENCIES = {
     "the-sirc-bijection": ["def-sirc", "def-interpart-restriction"],
     "the-nirc-sum": ["def-nirc", "the-sirc-bijection", "the-feasible-initial-parts"],
     "the-nirc": ["def-nirc", "the-nirc-sum", "the-feasible-initial-parts", "the-sirc-bijection", "lem-n-feasible"],
+    "the-rec-gen-cat": ["alg-rec-gen", "the-rec-gen-correctness", "def-nirc"],
     "the-rec-gen-correctness": ["alg-rec-gen", "def-sirc", "def-lexicographic-order",
                                 "the-sirc-bijection", "the-contiguity-of-feasible-initial-parts",
                                 "cor-nondecreasing-n-feasible"],
@@ -84,6 +86,8 @@ def tier(key, kind, chapter):
 def index(outliner):
     counting = json.loads((ROOT / "inventory/counting.json").read_text())
     approved = set(counting.get("author_review", {}).get("approved_targets", []))
+    cost = json.loads((ROOT / "inventory/recgen-cost.json").read_text())
+    approved.update(cost["author_review"]["approved_targets"])
     pilot = json.loads((ROOT / "inventory/results.json").read_text())
     approved.update(row["id"] for row in pilot["results"]
                     if row["review"].startswith("Author approved"))

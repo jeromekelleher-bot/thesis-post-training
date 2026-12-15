@@ -79,8 +79,8 @@ when the guard fails. The original interpreter carried the prefix and remaining 
 separately. In the review revision, `runArray` writes one indexed array and reads its live
 prefix at visits. The refinement proof recovers the original prefix and returned suffix after
 every call. It establishes sufficient storage and exact visits for all positive bounds m≤n. The
-numeric counter evaluates the recurrence directly. The separate bottom-up Tabulate listing and
-the RecGen amortized-cost theorem remain indexed targets.
+numeric counter evaluates the recurrence directly. At the end of that batch, the bottom-up Tabulate listing and
+the RecGen amortised-cost theorem were still indexed targets.
 
 The independent cut-pattern oracle checked 385 counts and 264 ordered visit sequences through
 n=11. It covered the unrestricted, ascending, distinct, Alladi and nonmonotone restrictions,
@@ -99,3 +99,41 @@ compiler submissions, six rejections and 94.742 seconds of cumulative process ti
 submissions. Two rejections came from missing compiled imports. The four remaining rejections
 reproduce on the final dependency set. These measurements exclude dependency builds, finite
 checks and replay. Author review time for this batch has not been measured.
+
+## RecGen constant amortised time (Theorem 4.3)
+
+A single invocation can run the loop many times. The aggregate count gives the thesis bound.
+For every successful test, the listing writes a part, calls a child, then increments the
+candidate on return. Resuming the caller's loop adds no entry. Each invocation eventually
+fails its guard, writes its last part and visits one composition. With C admissible
+compositions, Lean proves there are C entries, C−1 successful tests and C failed tests.
+The count includes the initial call. When m=n there is one call, no successful tests and
+one visit. For ascending parts with n=6 and m=2, the four visits are [2,2,2], [2,4],
+[3,3] and [6]. They take four entries and seven guard evaluations.
+
+The author's cost is one unit per invocation, starting with an available array. In Lean,
+`invocation_cost` proves that `work 1 0 0` equals C. The weighted variant assigns E, S
+and F to entries, successful iterations and failed guards. Its exact cost plus S is
+(E + S + F) × C. For this variant each guard's charge covers its evaluation of σ,
+and S includes the evaluation in the child-call arguments. These charges assume bounded
+arithmetic, array access and evaluation of σ. Initialising the n-cell buffer, building the
+Step tree, storing traces and consuming the output carry no charge. On the diagonal an
+implementation that charges initialisation must also account for setting up n cells.
+
+Lean proves that erasing the entry and guard events recovers the reviewed array interpreter,
+including its final buffer or exhaustion. Event placement against the printed listing was
+checked by a separate transcription on 1,366 inputs. The check covers unrestricted
+compositions through n=11 and ascending, distinct, Alladi and nonmonotone restrictions
+through n=25. For σ(1)=10 and σ(x)=1 otherwise, the run at (12,1) has 13 entries, 12
+passed guards and 13 failed guards. The counter gives 146 admissible compositions.
+The author accepted the finite check for this correspondence.
+
+One fresh, tool-free submission proved the loop-count invariant from the measured machine,
+output projection and statement on its first attempt. The theorem docstring supplied the hint
+that a loop continuation inherits one entry from its caller. Its 16.083-second call had a reported
+list price of $0.026628. The other three proof records cover erasure, exact counts for the
+full execution and Theorem 4.3. All four share one source family and the earlier counting
+development split. Three development compiler submissions took 29.154 seconds in total.
+The one rejection occurred during integration, after the fresh proof had compiled. Design,
+integration and replay costs and author review time are unmeasured. The author approved the invocation cost and requested the wording
+clarification in the errata list.

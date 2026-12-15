@@ -1,0 +1,57 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "pre_edit_revision": "df406541884c092f6c30a361f261287fe8e52786",
+  "formal_revision": "e35ab949412b49671e5327c8983aac6883f84ac3",
+  "split": "counting-development",
+  "statement_review": "author approved",
+  "human_active_minutes": null,
+  "files": {
+    "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
+    "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
+    "lean/Thesis/IRC/Enumeration.lean": "fdd401e7e70bdbcf4cf4a5970dc6ba68dc66b124323e5909bd928b642e3e813f",
+    "lean/Thesis/IRC/Counting.lean": "9407589189f1479f7313033a1e68e419a5d928f12a7fd654830c1b9201652924",
+    "lean/Thesis/Algorithms/RecGen.lean": "f4d946ac726f9a3481ec71a1683a5382ed5184bbdd44eaca5a67c2d22363a28c",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "thesis/girc/girc.tex": "94dd67696b643185586fc3dfdce5a77e5622d02e56a50e668dd9a9c14c3de85b",
+    "lean/Thesis/Algorithms/RecGenCost.lean": "72e8aaf12abd1bcfcab9d7fbac9d4536404c5daa48bb22a9e739b2c334b98887"
+  },
+  "targets": {
+    "the-rec-gen-cat": {
+      "file": "Thesis/Algorithms/RecGenCost.lean",
+      "declarations": [
+        "loop_counts",
+        "measureLoop_refines",
+        "exact_counts",
+        "constant_amortised"
+      ],
+      "reading": "For positive m ≤ n and a positive, nondecreasing restriction on positive parts, the Lean trace has C(n,m) entries and visits, C(n,m)−1 passed tests and C(n,m) failed tests. One charge per entry gives cost C(n,m). Lean proves erasure to the array interpreter. A separate transcription checks event placement against the printed listing on finite inputs."
+    }
+  },
+  "task_roles": {
+    "structural induction": [
+      "loop_counts",
+      "measureLoop_refines"
+    ],
+    "lemma assembly": [
+      "exact_counts",
+      "constant_amortised"
+    ]
+  },
+  "fresh_attempt": {
+    "target": "loop_counts",
+    "prompt_sha256": "00946773c04b023178c3d679d64365e8030d69496a39eadf275f244ac4b3c3e3",
+    "accepted": true,
+    "prompt_guidance": "The supplied theorem docstring hints that the continuation inherits one entry from its caller."
+  },
+  "author_review": {
+    "approved_targets": [
+      "the-rec-gen-cat"
+    ],
+    "invocation_cost": "One charge per invocation, including the root, with an available array. Initialisation, construction of the Lean control tree and consuming output are uncharged.",
+    "event_placement": "The author accepts the finite comparison of full event streams against the separate transcription of the listing.",
+    "wording": "The author requested the charging clarification in the thesis errata list (PLAN.md).",
+    "module_sha256": "9083eca733103fd330207b1a2e4819bef8905c11a387c7468e75baf4cf65fa11"
+  }
+}
