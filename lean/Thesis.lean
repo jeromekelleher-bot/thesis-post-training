@@ -12,3 +12,4 @@ public import Thesis.Algorithms.Tabulate
 public import Thesis.Algorithms.LexMin
 public import Thesis.Algorithms.RuleGen
 public import Thesis.Generation.LexSucc
+public import Thesis.Algorithms.RuleGenCorrect
