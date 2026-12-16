@@ -4,7 +4,7 @@
   "initial_context_revision": "dd44270399cd39870967b100bb3155ace0950e74",
   "formal_revision": "ddaf5057774615b532206f2cc61bed3889d9004f",
   "split": "counting-development",
-  "statement_review": "pending author review",
+  "statement_review": "partially approved",
   "human_active_minutes": null,
   "files": {
     "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
@@ -97,7 +97,12 @@
   "fresh_attempt": null,
   "author_review": {
     "first_attempt_measurement": "The author chose to keep this development batch unmeasured.",
-    "approved_targets": [],
+    "approved_targets": [
+      "lem-a_k-1-can-be-increased",
+      "the-lexsucc"
+    ],
+    "theorem_statement": "The author confirmed that Theorem 4.4 applies to every restriction from positive integers to positive integers.",
+    "witness_correction": "The author approved replacing a_{k+1} with a_k in the proof of Lemma 4.1. The witness merges the last two parts into a_{k−1} + a_k.",
     "module_sha256": "124d64a067c25cdbbb59039696ff82d80854bb66b2d86f4df14d6e7e6dc4341b"
   }
 }

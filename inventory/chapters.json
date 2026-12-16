@@ -830,7 +830,7 @@
         "Thesis.LexSucc.penultimate_increase"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "def-sirc"
       ],
@@ -858,7 +858,7 @@
         "Thesis.LexSucc.successor_correct"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "def-lexsucc",
         "def-lexmin",

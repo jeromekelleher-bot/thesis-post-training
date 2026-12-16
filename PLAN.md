@@ -123,9 +123,9 @@ counterexample record. A bad cross-reference or a gap in a proof needs a differe
    of 3. LexMin uses this reading through Lean's `List.Lex (<)`. Positive parts prevent
    a proper-prefix tie at equal total. `Thesis.LexSucc.lt_iff_first_difference` proves
    equivalence with the corrected indexed definition for compositions of the same total.
-5. Lemma 4.1, proof, p. 82. The witness prints `a_{k−1} + a_{k+1}` for an input
-   ending at `a_k`. The same proof later uses `a_{k−1} + a_k`, which preserves the
-   total when merging the last two parts. [Thesis proof](thesis/girc/girc.tex#L604-L616)
+5. Lemma 4.1, proof, p. 82. The author approved correcting the printed witness
+   from `a_{k−1} + a_{k+1}` to `a_{k−1} + a_k`. The input ends at `a_k`, and the
+   corrected sum merges the last two parts as used later in the proof. [Thesis proof](thesis/girc/girc.tex#L604-L616)
 6. lem-nonterminal-lexmin-two-parts: `M(m,m)` should be `M(n,m)`.
 7. cor-alg-rec-desc-cat: `1 + p(n)/p(n−1)` should be `1 + p(n−1)/p(n)`.
 8. lem-mx-leq-n…: the inequality `n/m ≤ ⌊n/m⌋` is the wrong way round.
