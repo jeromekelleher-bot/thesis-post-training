@@ -249,5 +249,7 @@ The greedy suffix for total 4 and lower bound 2 is [4]. This small case exercise
 the distinction in the thesis between the abstract succession theorem and its
 monotone implementation. Comparing every result with independently sorted cut
 patterns through n=12 checked 11,093 successors and 312 terminal singletons
-across four restrictions and all positive first-part bounds up to n. The nine
-proof records cover three source items. No separate tool-free attempt was measured.
+across four restrictions and all positive first-part bounds up to n. The greedy suffix
+disagreed on 429 of the 2,525 successors for this restriction and agreed on every
+successor for the three nondecreasing restrictions. The nine historical proof records
+cover four source items. No separate tool-free attempt was measured.

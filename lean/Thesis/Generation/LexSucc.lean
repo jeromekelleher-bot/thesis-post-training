@@ -8,11 +8,37 @@ namespace Thesis.LexSucc
 
 open Thesis.IRC
 
+/-- Corrected Definition 4.1 (erratum 4). The first differing part may be the last
+shared position. At equal total, positive parts rule out a proper prefix. -/
+theorem lt_iff_first_difference {σ : Nat → Nat} {n : Nat} {p q : List Nat}
+    (hp : IsIRC σ n p) (hq : IsIRC σ n q) :
+    p < q ↔ ∃ (i : Nat) (hi : i < p.length) (hi' : i < q.length),
+      (∀ j, (hj : j < i) → p[j]'(Nat.lt_trans hj hi) = q[j]'(Nat.lt_trans hj hi')) ∧
+      p[i] < q[i] := by
+  rw [List.lt_iff_exists]
+  refine or_iff_right ?_
+  rintro ⟨eq, shorter⟩
+  have nonempty : q.drop p.length ≠ [] := fun h => (Nat.not_le_of_lt shorter) (List.drop_eq_nil_iff.mp h)
+  obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ nonempty
+  have positive := List.sum_pos_iff_exists_pos_nat.mpr ⟨x, hx, hq.2.2.1 x (List.mem_of_mem_drop hx)⟩
+  have total := congrArg List.sum (List.take_append_drop p.length q)
+  rw [List.sum_append_nat, ← eq, hp.2.1, hq.2.1] at total
+  omega
+
 /-- Both compositions belong to the bounded set, and the successor is its least
 member strictly above the input in lexicographic order. -/
 def IsSuccessor (σ : Nat → Nat) (n m : Nat) (p q : List Nat) : Prop :=
-  Bounded σ n m p ∧ Bounded σ n m q ∧ p < q ∧
-    ∀ r, Bounded σ n m r → p < r → q = r ∨ q < r
+  Bounded σ n m p ∧ Bounded σ n m q ∧ List.Lex (· < ·) p q ∧
+    ∀ r, Bounded σ n m r → List.Lex (· < ·) p r → q = r ∨ List.Lex (· < ·) q r
+
+/-- Two immediate successors of the same input agree by leastness. -/
+theorem isSuccessor_unique {σ : Nat → Nat} {n m : Nat} {p q r : List Nat}
+    (hq : IsSuccessor σ n m p q) (hr : IsSuccessor σ n m p r) : q = r := by
+  rcases hq.2.2.2 r hr.2.1 hr.2.2.1 with eq | lt
+  · exact eq
+  rcases hr.2.2.2 q hq.2.1 hq.2.2.1 with eq | gt
+  · exact eq.symm
+  exact absurd (List.lt_trans (α := Nat) lt gt) (List.lt_irrefl q)
 
 /-- The singleton [n] has no strictly larger admissible composition of total n. -/
 theorem singleton_last (σ : Nat → Nat) {n m : Nat} {r : List Nat} (hr : Bounded σ n m r) :
@@ -140,7 +166,9 @@ def successor? (σ : Nat → Nat) (p : List Nat) : Option (List Nat) :=
   | _ => none
 
 /-- Every admissible input other than [n] has a successor, and the computed
-output is the least admissible composition strictly greater than the input. -/
+output is the least admissible composition strictly greater than the input.
+The thesis takes σ from positive integers to positive integers. With Lean's
+`Nat → Nat`, `hpos` expresses that codomain condition on the inputs used. -/
 theorem successor_correct (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
     {n m : Nat} {p : List Nat} (hp : Bounded σ n m p) (hne : p ≠ [n]) :
     ∃ q, successor? σ p = some q ∧ IsSuccessor σ n m p q := by

@@ -39,13 +39,14 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
-    "def-lexsucc": ["Thesis.LexSucc.IsSuccessor", "Thesis.LexSucc.successor?", "Thesis.LexSucc.singleton_last",
-                    "Thesis.LexSucc.successor_correct"],
+    "def-lexicographic-order": ["Thesis.LexSucc.lt_iff_first_difference"],
+    "def-lexsucc": ["Thesis.LexSucc.IsSuccessor", "Thesis.LexSucc.isSuccessor_unique", "Thesis.LexSucc.singleton_last"],
     "lem-a_k-1-can-be-increased": ["Thesis.LexSucc.replace_pair", "Thesis.LexSucc.penultimate_increase"],
     "the-lexsucc": ["Thesis.LexSucc.least_above", "Thesis.LexSucc.successor_of_minimum", "Thesis.LexSucc.successor_exists",
-                    "Thesis.LexSucc.greedy_successor", "Thesis.LexSucc.advance_successor"],
+                    "Thesis.LexSucc.greedy_successor", "Thesis.LexSucc.successor?", "Thesis.LexSucc.successor_correct"],
     "alg-rule-gen": ["Thesis.RuleGen.fill", "Thesis.RuleGen.fill_refines", "Thesis.RuleGen.fill_eq_lexMin",
-                     "Thesis.RuleGen.advance", "Thesis.RuleGen.advance_refines", "Thesis.RuleGen.advance_minimum"],
+                     "Thesis.RuleGen.advance", "Thesis.RuleGen.advance_refines", "Thesis.RuleGen.advance_minimum",
+                     "Thesis.LexSucc.advance_successor"],
     "def-lexmin": ["Thesis.LexMin.IsMinimum", "Thesis.LexMin.minimum_exists", "Thesis.LexMin.isMinimum_unique"],
     "the-lexmin": ["Thesis.LexMin.greedy", "Thesis.LexMin.greedy_minimum", "Thesis.LexMin.greedy_unique"],
     "alg-lexmin": ["Thesis.LexMin.loop", "Thesis.LexMin.run"],
@@ -77,7 +78,8 @@ FORMAL = {
 DEPENDENCIES = {
     "def-lexsucc": ["def-sirc", "def-lexicographic-order"],
     "lem-a_k-1-can-be-increased": ["def-sirc"],
-    "the-lexsucc": ["def-lexsucc", "def-lexmin", "lem-a_k-1-can-be-increased"],
+    "the-lexsucc": ["def-lexsucc", "def-lexmin", "lem-a_k-1-can-be-increased", "the-lexmin"],
+    "alg-rule-gen": ["the-lexsucc", "alg-lexmin"],
     "def-lexmin": ["def-sirc", "def-lexicographic-order"],
     "the-lexmin": ["def-lexmin", "the-sirc-bijection", "cor-nondecreasing-n-feasible", "lem-n-feasible"],
     "the-alg-lexmin-correctness": ["alg-lexmin", "the-lexmin"],
@@ -109,6 +111,8 @@ def index(outliner):
     manifests = batch_manifests().values()
     approved = {target for manifest in manifests
                 for target in manifest.get("author_review", {}).get("approved_targets", [])}
+    pending = {target for manifest in manifests for target in manifest["targets"]
+               if target not in manifest.get("author_review", {}).get("approved_targets", [])}
     pilot = json.loads((ROOT / "inventory/results.json").read_text())
     approved.update(row["id"] for row in pilot["results"]
                     if row["review"].startswith("Author approved"))
@@ -130,6 +134,8 @@ def index(outliner):
                        status="formalized" if key in FORMAL else "indexed")
             if key in FORMAL:
                 row["statement_review"] = "author approved" if key in approved else "unreviewed"
+                if key in approved and key in pending:
+                    row["statement_review"] = "partially approved"
             if key in DEPENDENCIES:
                 row["inspected_source_dependencies"] = DEPENDENCIES[key]
             inherited = {"rogers-ramanujan-2": "rogers-ramanujan-1",

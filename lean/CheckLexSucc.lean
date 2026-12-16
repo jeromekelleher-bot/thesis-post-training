@@ -15,6 +15,10 @@ def main : IO Unit := do
   for (name, σ) in cases do
     for n in [1:13] do
       for m in [1:n+1] do
-        let rows := (Thesis.IRC.ircs σ n m).map fun p => (p, successor? σ p)
+        let rows := (Thesis.IRC.ircs σ n m).map fun p =>
+          let greedy := match p.reverse with
+            | z :: a :: front => some (front.reverse ++ Thesis.LexMin.greedy σ (a+z) (a+1))
+            | _ => none
+          Lean.Json.arr #[Lean.toJson p, Lean.toJson (successor? σ p), Lean.toJson greedy]
         IO.println (Lean.Json.arr #[Lean.toJson name, Lean.toJson n, Lean.toJson m,
           Lean.toJson rows]).compress

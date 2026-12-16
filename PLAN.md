@@ -120,8 +120,8 @@ counterexample record. A bad cross-reference or a gap in a proof needs a differe
    common position, so the bound should be `t ≤ min(k,l)`. Recursion on the tails also
    requires equal heads. For example, [1,2] precedes [3] among unrestricted compositions
    of 3. LexMin uses this reading through Lean's `List.Lex (<)`. Positive parts prevent
-   a proper-prefix tie at equal total. A formal equivalence with the indexed definition
-   belongs with `def-lexicographic-order`.
+   a proper-prefix tie at equal total. `Thesis.LexSucc.lt_iff_first_difference` proves
+   equivalence with the corrected indexed definition for compositions of the same total.
 5. lem-a_k-1-can-be-increased: `a_{k−1} + a_{k+1}` should be `a_{k−1} + a_k`.
 6. lem-nonterminal-lexmin-two-parts: `M(m,m)` should be `M(n,m)`.
 7. cor-alg-rec-desc-cat: `1 + p(n)/p(n−1)` should be `1 + p(n−1)/p(n)`.
