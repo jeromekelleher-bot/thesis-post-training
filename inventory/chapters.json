@@ -1001,7 +1001,7 @@
         "Thesis.RuleGen.correct"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed",
+      "statement_review": "author approved",
       "inspected_source_dependencies": [
         "alg-rule-gen",
         "def-generate",

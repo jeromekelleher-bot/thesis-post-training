@@ -3,7 +3,7 @@
   "pre_edit_revision": "b0325e3e80f3c2c63c2222a3a2f5e776a52e2c19",
   "formal_revision": "27c5d7367b66109229b403fc597db9f4294689b6",
   "split": "counting-development",
-  "statement_review": "pending author review",
+  "statement_review": "author approved",
   "human_active_minutes": null,
   "files": {
     "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
@@ -79,7 +79,12 @@
   },
   "fresh_attempt": null,
   "author_review": {
-    "approved_targets": [],
+    "approved_targets": [
+      "alg-rule-gen",
+      "the-alg-rule-gen-correctness"
+    ],
+    "listing_model": "The author approved the two seed cells as setup, the first visit after the first iteration, and the loop exit immediately after visiting [n].",
+    "theorem_statement": "The author approved Theorem 4.7 for every nondecreasing restriction from positive integers to positive integers and every 1 ≤ m ≤ n. RuleGen terminates and visits every bounded admissible composition exactly once in lexicographic order.",
     "module_sha256": "b8fe4e61b06625f443f5516a1f4661465e6c507f53fff2d39c79c731cd795229"
   }
 }
