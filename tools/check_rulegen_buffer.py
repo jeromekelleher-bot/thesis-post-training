@@ -15,7 +15,7 @@ def compositions(total, lower, sigma):
 
 def main():
     result = subprocess.run(["lake", "env", "lean", "--run", "CheckRuleGenBuffer.lean"],
-                            cwd=LEAN, text=True, capture_output=True)
+                            cwd=LEAN, text=True, capture_output=True, timeout=120)
     check(result.returncode == 0, result.stdout[-2000:] + result.stderr)
     rows = iter(map(json.loads, result.stdout.splitlines()))
     visits = shorter = cases = 0
@@ -35,7 +35,8 @@ def main():
                     visits += 1
                     previous, live = expected, len(parts)
     check(next(rows, None) is None, "unexpected trailing visits")
-    print(f"{visits} fixed-buffer visits across {cases} inputs, including {shorter} shorter outputs")
+    print(f"{cases} complete RuleGen traces matched enumeration, with {visits} fixed-buffer visits "
+          f"including {shorter} shorter outputs")
 
 
 if __name__ == "__main__":

@@ -139,3 +139,18 @@ at `initial_context_revision`. The final two submissions import the RuleGen modu
 from the merged PR #8 at `pre_edit_revision`. All four snapshots are reconstructible
 from the compiler ledger. This batch has no independent tool-free attempt.
 Run `uv run tools/replay_algorithm.py lexsucc --check-current` to replay and audit it.
+
+## RuleGen correctness records
+
+`rulegen/tasks.jsonl` contains five proof completions for Theorem 4.7. The
+initialization, single-step and termination records point to the corresponding
+parts of the printed proof. The manifest also links the executable entry point
+to Algorithm 4.3. The compiler ledger records the initial recursive trace and
+the subsequent accumulator implementation with two explicit seed writes. This
+development batch has no separate tool-free first-attempt measurement.
+
+Run `uv run tools/replay_algorithm.py rulegen --check-current` to replay and
+audit the proofs. After `lake build` in `lean/`, run
+`uv run tools/check_rulegen_buffer.py` from the repository root to compare
+the complete visit sequences and the underlying array steps with an independent
+enumeration.

@@ -87,7 +87,7 @@ N(N−1)/2 inner-loop iterations and N(N+1)/2 stored cells, then state the cost 
 for evaluating σ, arithmetic on counts and array access. Table correctness is already
 proved in `alg-tabulate`. [Thesis, lines 1078–1081](thesis/irc/irc.tex#L1078-L1081)
 
-**RuleGen preparation.** `Thesis.RuleGen.advance_refines` verifies a single iteration on the
+**RuleGen correctness.** `Thesis.RuleGen.advance_refines` verifies a single iteration on the
 existing buffer. The two reads select the last live pair and the inner loop overwrites it
 with the greedy suffix. Room for the resulting live prefix suffices, including in the
 three-cell example for RuleGen(7,1). Under monotonicity, `advance_minimum` proves
@@ -95,10 +95,11 @@ that the suffix is the lexicographic minimum. Theorem 4.4, equation (4.1), p. 83
 quantifies over every σ from positive integers to positive integers (Definition 3.2,
 p. 46). `Thesis.LexSucc.successor_correct` proves that abstract succession rule, and
 `advance_successor` proves that the fixed-buffer step realizes it under monotonicity.
-Next prove that the seed emits the first composition and that repeated steps halt at
-[n] after visiting the ordered enumeration exactly once.
-The author chose `max(2,n)` physical cells for that full theorem. At n=1 both
-initialization writes still need a cell.
+Theorem 4.7, p. 89, is formalized by `Thesis.RuleGen.correct`. The seed uses the
+author's `max(2,n)` physical cells and produces the minimum on its first iteration.
+The loop then follows the ordered enumeration through the final visit [n].
+Next count the cursor decrements and increments in the listing to derive its array
+read and write counts. [RuleGen analysis](thesis/girc/girc.tex#L1030-L1086)
 In a separate dependency cleanup, move the enumeration branch and stop lemmas
 from `Thesis.RecGen` to `Thesis.IRC`, retain compatible names for existing clients, and
 verify the affected current-source baselines and pinned historical replays.

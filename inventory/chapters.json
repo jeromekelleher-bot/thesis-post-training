@@ -961,15 +961,17 @@
         "Thesis.RuleGen.advance",
         "Thesis.RuleGen.advance_refines",
         "Thesis.RuleGen.advance_minimum",
-        "Thesis.LexSucc.advance_successor"
+        "Thesis.LexSucc.advance_successor",
+        "Thesis.RuleGen.seed",
+        "Thesis.RuleGen.trace",
+        "Thesis.RuleGen.visits"
       ],
-      "status": "partial",
+      "status": "formalized",
       "statement_review": "partially approved",
       "inspected_source_dependencies": [
         "the-lexsucc",
         "alg-lexmin"
-      ],
-      "coverage": "single iteration and fixed-buffer suffix writes"
+      ]
     },
     {
       "id": "the-alg-rule-gen-correctness",
@@ -991,8 +993,21 @@
         "the-alg-lexmin-correctness",
         "the-lexsucc"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.RuleGen.seed_first",
+        "Thesis.RuleGen.advance_next",
+        "Thesis.RuleGen.trace_suffix",
+        "Thesis.RuleGen.visits_exact",
+        "Thesis.RuleGen.correct"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rule-gen",
+        "def-generate",
+        "the-alg-lexmin-correctness",
+        "the-lexsucc"
+      ],
       "through_proof": 1006
     },
     {

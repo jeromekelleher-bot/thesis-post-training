@@ -1,4 +1,4 @@
-import Thesis.Algorithms.RuleGen
+import Thesis.Algorithms.RuleGenCorrect
 import Lean.Data.Json
 
 open Thesis.RuleGen
@@ -29,6 +29,7 @@ def main : IO Unit := do
     for n in [1:limit+1] do
       for m in [1:n+1] do
         let mut b : Buffer := ⟨2, #[m-1, n-m+1] ++ Array.replicate (n-2) (n+1)⟩
+        let mut seen : List (List Nat) := []
         -- Test timeout independent of the enumerator, allowing up to 2048 visits per input.
         for visits in [:2049] do
           let some next := advance σ n b | do
@@ -37,4 +38,7 @@ def main : IO Unit := do
           if visits == 2048 then throw (IO.userError "visit budget exhausted before halting")
           IO.println (Lean.Json.arr #[Lean.toJson name, Lean.toJson n, Lean.toJson m,
             Lean.toJson next.live, Lean.toJson next.cells]).compress
+          seen := next.parts :: seen
           b := next
+        unless visits σ n m == some seen.reverse do
+          throw (IO.userError s!"full RuleGen trace mismatch for {name}, n={n}, m={m}")

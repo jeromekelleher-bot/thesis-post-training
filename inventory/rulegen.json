@@ -1,0 +1,85 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "pre_edit_revision": "b0325e3e80f3c2c63c2222a3a2f5e776a52e2c19",
+  "formal_revision": "27c5d7367b66109229b403fc597db9f4294689b6",
+  "split": "counting-development",
+  "statement_review": "pending author review",
+  "human_active_minutes": null,
+  "files": {
+    "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
+    "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
+    "lean/Thesis/IRC/Enumeration.lean": "fdd401e7e70bdbcf4cf4a5970dc6ba68dc66b124323e5909bd928b642e3e813f",
+    "lean/Thesis/Algorithms/RecGen.lean": "f4d946ac726f9a3481ec71a1683a5382ed5184bbdd44eaca5a67c2d22363a28c",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "thesis/girc/girc.tex": "94dd67696b643185586fc3dfdce5a77e5622d02e56a50e668dd9a9c14c3de85b",
+    "lean/Thesis/Algorithms/LexMin.lean": "8fa7e4b894a02982a3d36ae890f06c046d75d8c6c352092933eb5a81ac25ffbc",
+    "lean/Thesis/Algorithms/RuleGen.lean": "0da1e53697ce15aac5ab4018cb3b1adc7ec67df746db42bd5720cc2fbdba277b",
+    "lean/Thesis/Generation/LexSucc.lean": "124d64a067c25cdbbb59039696ff82d80854bb66b2d86f4df14d6e7e6dc4341b",
+    "lean/Thesis/Algorithms/RuleGenCorrect.lean": "a469e7a81035802f3db6753a52b4ce148ec6d2c989bdd65f1bb012626e78b28f"
+  },
+  "completed_targets": [
+    "alg-rule-gen"
+  ],
+  "targets": {
+    "alg-rule-gen": {
+      "file": "Thesis/Algorithms/RuleGenCorrect.lean",
+      "declarations": [],
+      "reading": "Initialize both cells of the seed in an array of max(2,n) cells. Execute the existing buffer step before the first visit, then visit and repeat until the live length is one.",
+      "current_evidence": [
+        "Thesis.RuleGen.seed",
+        "Thesis.RuleGen.trace",
+        "Thesis.RuleGen.visits"
+      ]
+    },
+    "the-alg-rule-gen-correctness": {
+      "file": "Thesis/Algorithms/RuleGenCorrect.lean",
+      "declarations": [
+        "seed_first",
+        "advance_next",
+        "trace_suffix",
+        "visits_exact",
+        "correct"
+      ],
+      "reading": "For 1 ≤ m ≤ n and a positive restriction nondecreasing on positive parts, RuleGen terminates after visiting exactly the bounded admissible compositions, once each in lexicographic order. The first visit is the minimum and the final visit is [n].",
+      "source_lines": {
+        "seed_first": [
+          961,
+          977
+        ],
+        "advance_next": [
+          991,
+          999
+        ],
+        "trace_suffix": [
+          979,
+          1000
+        ]
+      },
+      "current_evidence": [
+        "Thesis.RuleGen.Represents"
+      ]
+    }
+  },
+  "task_roles": {
+    "initialization and capacity": [
+      "seed_first"
+    ],
+    "buffer refinement at the immediate successor": [
+      "advance_next"
+    ],
+    "induction on the remaining visits": [
+      "trace_suffix"
+    ],
+    "lemma assembly": [
+      "visits_exact",
+      "correct"
+    ]
+  },
+  "fresh_attempt": null,
+  "author_review": {
+    "approved_targets": [],
+    "module_sha256": "a469e7a81035802f3db6753a52b4ce148ec6d2c989bdd65f1bb012626e78b28f"
+  }
+}

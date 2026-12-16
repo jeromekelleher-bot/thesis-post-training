@@ -46,7 +46,10 @@ FORMAL = {
                     "Thesis.LexSucc.greedy_successor", "Thesis.LexSucc.successor?", "Thesis.LexSucc.successor_correct"],
     "alg-rule-gen": ["Thesis.RuleGen.fill", "Thesis.RuleGen.fill_refines", "Thesis.RuleGen.fill_eq_lexMin",
                      "Thesis.RuleGen.advance", "Thesis.RuleGen.advance_refines", "Thesis.RuleGen.advance_minimum",
-                     "Thesis.LexSucc.advance_successor"],
+                     "Thesis.LexSucc.advance_successor", "Thesis.RuleGen.seed", "Thesis.RuleGen.trace",
+                     "Thesis.RuleGen.visits"],
+    "the-alg-rule-gen-correctness": ["Thesis.RuleGen.seed_first", "Thesis.RuleGen.advance_next",
+                                     "Thesis.RuleGen.trace_suffix", "Thesis.RuleGen.visits_exact", "Thesis.RuleGen.correct"],
     "def-lexmin": ["Thesis.LexMin.IsMinimum", "Thesis.LexMin.minimum_exists", "Thesis.LexMin.isMinimum_unique"],
     "the-lexmin": ["Thesis.LexMin.greedy", "Thesis.LexMin.greedy_minimum", "Thesis.LexMin.greedy_unique"],
     "alg-lexmin": ["Thesis.LexMin.loop", "Thesis.LexMin.run"],
@@ -80,6 +83,7 @@ DEPENDENCIES = {
     "lem-a_k-1-can-be-increased": ["def-sirc"],
     "the-lexsucc": ["def-lexsucc", "def-lexmin", "lem-a_k-1-can-be-increased", "the-lexmin"],
     "alg-rule-gen": ["the-lexsucc", "alg-lexmin"],
+    "the-alg-rule-gen-correctness": ["alg-rule-gen", "def-generate", "the-alg-lexmin-correctness", "the-lexsucc"],
     "def-lexmin": ["def-sirc", "def-lexicographic-order"],
     "the-lexmin": ["def-lexmin", "the-sirc-bijection", "cor-nondecreasing-n-feasible", "lem-n-feasible"],
     "the-alg-lexmin-correctness": ["alg-lexmin", "the-lexmin"],
@@ -119,6 +123,10 @@ def index(outliner):
     coverage = {key: target["coverage"] for manifest in manifests
                 for key, target in manifest["targets"].items() if "coverage" in target}
     coverage.update({row["id"]: row["coverage"] for row in pilot["results"] if "coverage" in row})
+    # A later batch can finish a listing whose original batch covered a single step.
+    for manifest in manifests:
+        for key in manifest.get("completed_targets", []):
+            coverage.pop(key, None)
     items = []
     for chapter, stem in enumerate(("irc", "girc", "gap"), 3):
         path = Path(f"thesis/{stem}/{stem}.tex")

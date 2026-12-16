@@ -253,3 +253,18 @@ across four restrictions and all positive first-part bounds up to n. The greedy 
 disagreed on 429 of the 2,525 successors for this restriction and agreed on every
 successor for the three nondecreasing restrictions. The nine historical proof records
 cover four source items. No separate tool-free attempt was measured.
+
+## RuleGen correctness
+
+Theorem 4.7 proves termination by following the ranks of the compositions.
+In Lean, induction on the list of remaining visits gives the same argument.
+The first iteration writes the greedy minimum. At each later iteration the
+head of the remaining list is the unique immediate successor. When the list
+is empty, the current composition must be [n], since every other admissible
+composition has a successor. Its live length is one, so the listing exits.
+
+The executable loop calls the fixed-buffer step and accumulates the live
+prefix at each visit. The ordered reference enumeration appears only in the
+proof. Positivity bounds the length of each output by n, while the seed needs
+two writes even at n=1. With the approved capacity of `max(2,n)`, the complete
+traces matched 17,253 independently enumerated visits on 705 inputs.
