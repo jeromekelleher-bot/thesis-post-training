@@ -15,7 +15,8 @@ def seed (n m : Nat) : Buffer :=
   ⟨2, cells.set 1 (n - m + 1) (by simp [cells, blank])⟩
 
 /-- Record the live parts at the visit line. A live length of one exits the
-outer loop. A failed array operation propagates through the trace. -/
+outer loop. In the partial fixpoint's `Option` model, both a failed step and
+a diverging loop denote `none`. -/
 def trace (σ : Nat → Nat) (n : Nat) (b : Buffer) (visitedRev : List (List Nat)) :
     Option (List (List Nat)) := do
   let outputs := b.parts :: visitedRev
@@ -143,8 +144,9 @@ theorem visits_exact (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
       (fun eq => (List.lt_irrefl _) (eq ▸ lt)))
   simpa [visits, step] using run
 
-/-- Theorem 4.7: every admissible composition is visited exactly once, in
-strict lexicographic order. -/
+/-- Theorem 4.7. The result `some output` certifies that the loop terminates.
+Its output contains every admissible composition exactly once, in strict
+lexicographic order. -/
 theorem correct (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
     (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b) {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) :
     ∃ output, visits σ n m = some output ∧

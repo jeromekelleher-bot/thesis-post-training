@@ -144,7 +144,9 @@ Run `uv run tools/replay_algorithm.py lexsucc --check-current` to replay and aud
 
 `rulegen/tasks.jsonl` contains five proof completions for Theorem 4.7. The
 initialization, single-step and termination records point to the corresponding
-parts of the printed proof. The manifest also links the executable entry point
+parts of the printed proof. The span for `trace_suffix` includes both branches
+of the rank induction. Its successor branch is also the source for the
+`advance_next` record. The manifest also links the executable entry point
 to Algorithm 4.3. The compiler ledger records the initial recursive trace and
 the subsequent accumulator implementation with two explicit seed writes. This
 development batch has no separate tool-free first-attempt measurement.
