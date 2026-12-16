@@ -91,8 +91,9 @@ proved in `alg-tabulate`. [Thesis, lines 1078–1081](thesis/irc/irc.tex#L1078-L
 existing buffer. The two reads select the last live pair and the inner loop overwrites it
 with the greedy suffix. Room for the resulting live prefix suffices, including in the
 three-cell example for RuleGen(7,1). Under monotonicity, `advance_minimum` proves
-that the suffix is the lexicographic minimum. `Thesis.LexSucc.successor_correct`
-proves the abstract succession rule for every positive restriction, and
+that the suffix is the lexicographic minimum. Theorem 4.4, equation (4.1), p. 83,
+quantifies over every σ from positive integers to positive integers (Definition 3.2,
+p. 46). `Thesis.LexSucc.successor_correct` proves that abstract succession rule, and
 `advance_successor` proves that the fixed-buffer step realizes it under monotonicity.
 Next prove that the seed emits the first composition and that repeated steps halt at
 [n] after visiting the ordered enumeration exactly once.
@@ -122,7 +123,9 @@ counterexample record. A bad cross-reference or a gap in a proof needs a differe
    of 3. LexMin uses this reading through Lean's `List.Lex (<)`. Positive parts prevent
    a proper-prefix tie at equal total. `Thesis.LexSucc.lt_iff_first_difference` proves
    equivalence with the corrected indexed definition for compositions of the same total.
-5. lem-a_k-1-can-be-increased: `a_{k−1} + a_{k+1}` should be `a_{k−1} + a_k`.
+5. Lemma 4.1, proof, p. 82. The witness prints `a_{k−1} + a_{k+1}` for an input
+   ending at `a_k`. The same proof later uses `a_{k−1} + a_k`, which preserves the
+   total when merging the last two parts. [Thesis proof](thesis/girc/girc.tex#L604-L616)
 6. lem-nonterminal-lexmin-two-parts: `M(m,m)` should be `M(n,m)`.
 7. cor-alg-rec-desc-cat: `1 + p(n)/p(n−1)` should be `1 + p(n−1)/p(n)`.
 8. lem-mx-leq-n…: the inequality `n/m ≤ ⌊n/m⌋` is the wrong way round.

@@ -96,6 +96,7 @@
   },
   "fresh_attempt": null,
   "author_review": {
+    "first_attempt_measurement": "The author chose to keep this development batch unmeasured.",
     "approved_targets": [],
     "module_sha256": "124d64a067c25cdbbb59039696ff82d80854bb66b2d86f4df14d6e7e6dc4341b"
   }
