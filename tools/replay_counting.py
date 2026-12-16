@@ -18,11 +18,12 @@ def tasks(inv, items, frozen):
     roles = {name: role for role, names in inv["task_roles"].items() for name in names}
     for family, target in inv["targets"].items():
         origin = items[family]
-        lo, hi = origin["lines"]
         text = frozen[origin["file"]].splitlines()
         files = dict.fromkeys(target["declarations"], target["file"])
         files.update(target.get("supporting_tasks", {}))
         for name, file in files.items():
+            lo, hi = target.get("source_lines", {}).get(name, origin["lines"])
+            check(1 <= lo <= hi <= len(text), f"invalid source span for {name}")
             path = LEAN / file
             src = frozen[str(path.relative_to(ROOT))]
             namespace = re.search(r"^namespace ([\w.]+)$", src, re.M)[1]

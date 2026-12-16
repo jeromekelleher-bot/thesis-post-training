@@ -63,7 +63,7 @@ def check_proof(code, *declarations, warnings_as_errors=True):
                                 stderr=subprocess.STDOUT, timeout=120)
         check(result.returncode == 0, result.stdout)
         for name in declarations:
-            check(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_'.]*", name) is not None, "invalid declaration")
+            check(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_'.]*\??", name) is not None, "invalid declaration")
         names = ", ".join("`" + name for name in declarations)
         allow = ", ".join("`" + name for name in ALLOWED_AXIOMS)
         audit = f"""import Lean

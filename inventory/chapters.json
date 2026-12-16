@@ -640,8 +640,11 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.LexSucc.lt_iff_first_difference"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "def-lexmin",
@@ -677,8 +680,17 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.LexSucc.IsSuccessor",
+        "Thesis.LexSucc.isSuccessor_unique",
+        "Thesis.LexSucc.singleton_last"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "def-sirc",
+        "def-lexicographic-order"
+      ]
     },
     {
       "id": "def-generate",
@@ -813,8 +825,15 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.LexSucc.replace_pair",
+        "Thesis.LexSucc.penultimate_increase"
+      ],
+      "status": "formalized",
+      "statement_review": "author approved",
+      "inspected_source_dependencies": [
+        "def-sirc"
+      ],
       "through_proof": 617
     },
     {
@@ -830,8 +849,22 @@
       "candidate_refs": [
         "lem-a_k-1-can-be-increased"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.LexSucc.least_above",
+        "Thesis.LexSucc.successor_of_minimum",
+        "Thesis.LexSucc.successor_exists",
+        "Thesis.LexSucc.greedy_successor",
+        "Thesis.LexSucc.successor?",
+        "Thesis.LexSucc.successor_correct"
+      ],
+      "status": "formalized",
+      "statement_review": "author approved",
+      "inspected_source_dependencies": [
+        "def-lexsucc",
+        "def-lexmin",
+        "lem-a_k-1-can-be-increased",
+        "the-lexmin"
+      ],
       "through_proof": 665
     },
     {
@@ -927,10 +960,15 @@
         "Thesis.RuleGen.fill_eq_lexMin",
         "Thesis.RuleGen.advance",
         "Thesis.RuleGen.advance_refines",
-        "Thesis.RuleGen.advance_minimum"
+        "Thesis.RuleGen.advance_minimum",
+        "Thesis.LexSucc.advance_successor"
       ],
       "status": "partial",
-      "statement_review": "author approved",
+      "statement_review": "partially approved",
+      "inspected_source_dependencies": [
+        "the-lexsucc",
+        "alg-lexmin"
+      ],
       "coverage": "single iteration and fixed-buffer suffix writes"
     },
     {

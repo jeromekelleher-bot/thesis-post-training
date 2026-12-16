@@ -91,10 +91,12 @@ proved in `alg-tabulate`. [Thesis, lines 1078–1081](thesis/irc/irc.tex#L1078-L
 existing buffer. The two reads select the last live pair and the inner loop overwrites it
 with the greedy suffix. Room for the resulting live prefix suffices, including in the
 three-cell example for RuleGen(7,1). Under monotonicity, `advance_minimum` proves
-that the suffix is the lexicographic minimum. The next
-mathematical dependency is the lexicographic successor theorem (`the-lexsucc`), including
-the penultimate-part lemma and its candidate index correction (erratum 5). Use that theorem
-to prove repeated iterations visit every admissible composition once and halt at [n].
+that the suffix is the lexicographic minimum. Theorem 4.4, equation (4.1), p. 83,
+quantifies over every σ from positive integers to positive integers (Definition 3.2,
+p. 46). `Thesis.LexSucc.successor_correct` proves that abstract succession rule, and
+`advance_successor` proves that the fixed-buffer step realizes it under monotonicity.
+Next prove that the seed emits the first composition and that repeated steps halt at
+[n] after visiting the ordered enumeration exactly once.
 The author chose `max(2,n)` physical cells for that full theorem. At n=1 both
 initialization writes still need a cell.
 In a separate dependency cleanup, move the enumeration branch and stop lemmas
@@ -119,9 +121,11 @@ counterexample record. A bad cross-reference or a gap in a proof needs a differe
    common position, so the bound should be `t ≤ min(k,l)`. Recursion on the tails also
    requires equal heads. For example, [1,2] precedes [3] among unrestricted compositions
    of 3. LexMin uses this reading through Lean's `List.Lex (<)`. Positive parts prevent
-   a proper-prefix tie at equal total. A formal equivalence with the indexed definition
-   belongs with `def-lexicographic-order`.
-5. lem-a_k-1-can-be-increased: `a_{k−1} + a_{k+1}` should be `a_{k−1} + a_k`.
+   a proper-prefix tie at equal total. `Thesis.LexSucc.lt_iff_first_difference` proves
+   equivalence with the corrected indexed definition for compositions of the same total.
+5. Lemma 4.1, proof, p. 82. The author approved correcting the printed witness
+   from `a_{k−1} + a_{k+1}` to `a_{k−1} + a_k`. The input ends at `a_k`, and the
+   corrected sum merges the last two parts as used later in the proof. [Thesis proof](thesis/girc/girc.tex#L604-L616)
 6. lem-nonterminal-lexmin-two-parts: `M(m,m)` should be `M(n,m)`.
 7. cor-alg-rec-desc-cat: `1 + p(n)/p(n−1)` should be `1 + p(n−1)/p(n)`.
 8. lem-mx-leq-n…: the inequality `n/m ≤ ⌊n/m⌋` is the wrong way round.

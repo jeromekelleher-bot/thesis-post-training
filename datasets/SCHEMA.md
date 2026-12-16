@@ -124,3 +124,18 @@ has `fresh_attempt: null` because it has no separate tool-free prover submission
 `uv run tools/replay_algorithm.py rulegen-buffer --check-current` to rebuild the
 pinned imports, replay the completions and audit the current module. The full
 generator correctness theorem has its own inventory entry.
+
+## Lexicographic successor records
+
+`lexsucc/tasks.jsonl` contains nine proof completions for the successor definition,
+the penultimate-part lemma, the succession theorem and the RuleGen listing.
+The singleton record cites the remark following the definition. The reference
+function uses the mathematical minimum. The greedy specialization belongs to
+the succession theorem and the buffer step belongs to the listing. The
+`proof_role` field identifies the two prefix inductions and the five proofs
+that assemble earlier lemmas. The uniqueness and corrected order proofs are
+included in the current-module audit. The first two compiler submissions used the LexMin import
+at `initial_context_revision`. The final two submissions import the RuleGen module
+from the merged PR #8 at `pre_edit_revision`. All four snapshots are reconstructible
+from the compiler ledger. This batch has no independent tool-free attempt.
+Run `uv run tools/replay_algorithm.py lexsucc --check-current` to replay and audit it.
