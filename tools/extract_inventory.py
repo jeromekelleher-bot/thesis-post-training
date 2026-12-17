@@ -39,6 +39,18 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
+    "example/unrestricted-compositions": ["Thesis.Examples.unrestricted_iff", "Thesis.Examples.unrestrictedEquiv_blocks", "Thesis.Examples.unrestricted_count", "Thesis.Examples.unrestrictedEquiv", "Thesis.Examples.unrestricted_feasible"],
+    "example/unrestricted-partitions": ["Thesis.Examples.partitions_iff", "Thesis.Examples.partitions_five", "Thesis.Examples.partitionsEquiv", "Thesis.Examples.partitions_feasible"],
+    "example/distinct-parts": ["Thesis.Examples.distinct_iff", "Thesis.Examples.distinct_eight", "Thesis.Examples.distinctEquiv", "Thesis.Examples.distinct_feasible"],
+    "example/rogers-ramanujan": ["Thesis.Examples.rogersRamanujan_iff", "Thesis.Examples.rogersRamanujan_twelve", "Thesis.Examples.rogersRamanujanEquiv", "Thesis.Examples.rogersRamanujan_feasible_twelve"],
+    "example/gollnitz-gordon": ["Thesis.Examples.gollnitzGordon_iff", "Thesis.Examples.gollnitzGordon_printed_feasibility", "Thesis.Examples.gollnitzGordon_thirteen", "Thesis.Examples.gollnitzGordonEquiv", "Thesis.Examples.gollnitzGordon_feasible"],
+    "example/schur": ["Thesis.Examples.schur_iff", "Thesis.Examples.schur_feasible", "Thesis.Examples.schurEquiv", "Thesis.Examples.schur_nondecreasing"],
+    "example/gollnitz": ["Thesis.Examples.gollnitz_iff", "Thesis.Examples.gollnitz_twelve", "Thesis.Examples.gollnitzEquiv", "Thesis.Examples.gollnitz_feasible"],
+    "example/multiplicative": ["Thesis.Examples.strictRatio_iff", "Thesis.Examples.printedRatio_represents_iff", "Thesis.Examples.three_halves_witness", "Thesis.Examples.golden_sixteen", "Thesis.Examples.multiple_iff", "Thesis.Examples.strictRatioEquiv", "Thesis.Examples.multipleEquiv", "Thesis.Examples.printedRatio_eriksson", "Thesis.Examples.golden_feasible_sixteen"],
+    "tab-enumerative-dualities/distinct": ["Thesis.Examples.distinct_row"],
+    "tab-enumerative-dualities/rogers-ramanujan-1": ["Thesis.Examples.rogersRamanujan_first_at", "Thesis.Examples.rogersRamanujan_first_row_iff"],
+    "tab-enumerative-dualities/rogers-ramanujan-2": ["Thesis.Examples.rogersRamanujan_second_at", "Thesis.Examples.rogersRamanujan_second_row_iff"],
+    "tab-enumerative-dualities/gollnitz-big": ["Thesis.Examples.gollnitz_lhs", "Thesis.Examples.gollnitz_row_iff"],
     "alg-rec-asc": ["Thesis.RecAsc.correct", "Thesis.RecAsc.agrees_with_recGen"],
     "the-ti-alg-rec-asc": ["Thesis.RecAsc.total_invocations"],
     "cor-ai-alg-rec-asc": ["Thesis.RecAsc.average_invocations"],
@@ -154,6 +166,18 @@ FORMAL = {
 # Source-level proof dependencies inspected for this batch. These need not be the
 # same as either the citation graph or Lean's transitive declaration dependencies.
 DEPENDENCIES = {
+    "example/unrestricted-compositions": ["the-feasible-initial-parts", "def-sirc"],
+    "example/unrestricted-partitions": ["the-feasible-initial-parts", "def-sirc"],
+    "example/distinct-parts": ["the-feasible-initial-parts", "def-sirc"],
+    "example/rogers-ramanujan": ["the-feasible-initial-parts", "def-sirc"],
+    "example/gollnitz-gordon": ["the-feasible-initial-parts", "def-sirc"],
+    "example/schur": ["the-feasible-initial-parts", "def-sirc"],
+    "example/gollnitz": ["the-feasible-initial-parts", "def-sirc"],
+    "example/multiplicative": ["the-feasible-initial-parts", "def-sirc"],
+    "tab-enumerative-dualities/distinct": ["example/distinct-parts", "def-nirc"],
+    "tab-enumerative-dualities/rogers-ramanujan-1": ["example/rogers-ramanujan", "def-nirc"],
+    "tab-enumerative-dualities/rogers-ramanujan-2": ["example/rogers-ramanujan", "def-nirc"],
+    "tab-enumerative-dualities/gollnitz-big": ["example/gollnitz", "def-nirc"],
     "alg-rec-asc": ["alg-rec-gen"],
     "alg-rule-desc": ["def-descending-composition-functions"],
     "alg-accel-asc": ["alg-accel-gen"],

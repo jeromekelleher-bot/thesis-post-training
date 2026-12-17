@@ -217,8 +217,19 @@
         "eqn-inequalities",
         "the-feasible-initial-parts"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Examples.unrestricted_iff",
+        "Thesis.Examples.unrestrictedEquiv_blocks",
+        "Thesis.Examples.unrestricted_count",
+        "Thesis.Examples.unrestrictedEquiv",
+        "Thesis.Examples.unrestricted_feasible"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts",
+        "def-sirc"
+      ]
     },
     {
       "id": "example/unrestricted-partitions",
@@ -235,8 +246,18 @@
         "eqn-inequalities",
         "the-feasible-initial-parts"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Examples.partitions_iff",
+        "Thesis.Examples.partitions_five",
+        "Thesis.Examples.partitionsEquiv",
+        "Thesis.Examples.partitions_feasible"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts",
+        "def-sirc"
+      ]
     },
     {
       "id": "example/distinct-parts",
@@ -252,8 +273,18 @@
         "eqn-inequalities",
         "the-feasible-initial-parts"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Examples.distinct_iff",
+        "Thesis.Examples.distinct_eight",
+        "Thesis.Examples.distinctEquiv",
+        "Thesis.Examples.distinct_feasible"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts",
+        "def-sirc"
+      ]
     },
     {
       "id": "example/rogers-ramanujan",
@@ -268,8 +299,18 @@
       "candidate_refs": [
         "the-feasible-initial-parts"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Examples.rogersRamanujan_iff",
+        "Thesis.Examples.rogersRamanujan_twelve",
+        "Thesis.Examples.rogersRamanujanEquiv",
+        "Thesis.Examples.rogersRamanujan_feasible_twelve"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts",
+        "def-sirc"
+      ]
     },
     {
       "id": "example/gollnitz-gordon",
@@ -284,8 +325,19 @@
       "candidate_refs": [
         "the-feasible-initial-parts"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Examples.gollnitzGordon_iff",
+        "Thesis.Examples.gollnitzGordon_printed_feasibility",
+        "Thesis.Examples.gollnitzGordon_thirteen",
+        "Thesis.Examples.gollnitzGordonEquiv",
+        "Thesis.Examples.gollnitzGordon_feasible"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts",
+        "def-sirc"
+      ]
     },
     {
       "id": "example/schur",
@@ -298,8 +350,18 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Examples.schur_iff",
+        "Thesis.Examples.schur_feasible",
+        "Thesis.Examples.schurEquiv",
+        "Thesis.Examples.schur_nondecreasing"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts",
+        "def-sirc"
+      ]
     },
     {
       "id": "example/gollnitz",
@@ -312,8 +374,18 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Examples.gollnitz_iff",
+        "Thesis.Examples.gollnitz_twelve",
+        "Thesis.Examples.gollnitzEquiv",
+        "Thesis.Examples.gollnitz_feasible"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts",
+        "def-sirc"
+      ]
     },
     {
       "id": "lem-conditional-restriction-functions-nondecreasing",
@@ -350,8 +422,23 @@
         "eqn-minimum-real-quotient",
         "the-feasible-initial-parts"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Examples.strictRatio_iff",
+        "Thesis.Examples.printedRatio_represents_iff",
+        "Thesis.Examples.three_halves_witness",
+        "Thesis.Examples.golden_sixteen",
+        "Thesis.Examples.multiple_iff",
+        "Thesis.Examples.strictRatioEquiv",
+        "Thesis.Examples.multipleEquiv",
+        "Thesis.Examples.printedRatio_eriksson",
+        "Thesis.Examples.golden_feasible_sixteen"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts",
+        "def-sirc"
+      ]
     },
     {
       "id": "the-nirc-sum",
@@ -466,8 +553,15 @@
       ],
       "tier": "stretch",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "finite check",
+      "declarations": [
+        "Thesis.Examples.distinct_row"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "example/distinct-parts",
+        "def-nirc"
+      ],
       "bounded_evaluation": {
         "first_n": 1,
         "last_n": 25,
@@ -485,8 +579,17 @@
       ],
       "tier": "stretch",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "finite check",
+      "declarations": [
+        "Thesis.Examples.rogersRamanujan_first_at",
+        "Thesis.Examples.rogersRamanujan_first_row_iff"
+      ],
+      "status": "partial",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "example/rogers-ramanujan",
+        "def-nirc"
+      ],
+      "coverage": "Both finite classes have been identified at every positive total. The unconditional Rogers–Ramanujan congruence identity is separate.",
       "bounded_evaluation": {
         "first_n": 1,
         "last_n": 25,
@@ -504,9 +607,18 @@
       ],
       "tier": "stretch",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "finite check",
+      "declarations": [
+        "Thesis.Examples.rogersRamanujan_second_at",
+        "Thesis.Examples.rogersRamanujan_second_row_iff"
+      ],
+      "status": "partial",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "example/rogers-ramanujan",
+        "def-nirc"
+      ],
       "restriction_from": "tab-enumerative-dualities/rogers-ramanujan-1",
+      "coverage": "Both finite classes have been identified at every positive total. The unconditional Rogers–Ramanujan congruence identity is separate.",
       "bounded_evaluation": {
         "first_n": 1,
         "last_n": 25,
@@ -702,8 +814,17 @@
       ],
       "tier": "stretch",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "finite check",
+      "declarations": [
+        "Thesis.Examples.gollnitz_lhs",
+        "Thesis.Examples.gollnitz_row_iff"
+      ],
+      "status": "partial",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "example/gollnitz",
+        "def-nirc"
+      ],
+      "coverage": "The signed exclusion count and reduction to the published identity are proved. The universal congruence equality is a stretch target.",
       "bounded_evaluation": {
         "first_n": 1,
         "last_n": 45,
