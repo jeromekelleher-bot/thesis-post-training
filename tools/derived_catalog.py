@@ -68,10 +68,10 @@ CRITICS = [
                    "    ¬ ∀ σ : Nat → Nat, (∀ x, 0 < x → 0 < σ x) → ∀ n m, 0 < m → m ≤ n →\n"
                    "      Thesis.LexMin.IsMinimum σ n m (Thesis.LexMin.greedy σ n m)",
          proof="by\n  intro h\n"
-               "  have least := (h (fun x => if x = 2 then 10 else 1) (by intro x _; dsimp only; split <;> omega)\n"
+               "  have least := (h (fun x => if x = 2 then 10 else 1) (by intro x _; split <;> omega)\n"
                "    4 2 (by decide) (by decide)).2 [3, 1]\n"
                "    (by simp [Thesis.IRC.Bounded, Thesis.IsIRC, Thesis.Adjacent])\n"
-               "  simp [Thesis.LexMin.greedy] at least",
+               "  simp [Thesis.LexMin.greedy] at least\n  exact absurd least (by decide)",
          repair="Thesis.LexMin.greedy_minimum"),
     dict(id="two-part-minimum-index", family="lem-nonterminal-lexmin-two-parts", lines=[1337, 1342], flaw="index",
          claim="Under the hypotheses of the lemma, M(m,m) = ⟨m, n−m⟩.",

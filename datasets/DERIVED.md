@@ -59,7 +59,9 @@ or the reads and charged writes of RuleGen and AccelGen.
 Python finds each answer by listing the compositions and running a transcription of the algorithm.
 Lean then evaluates `verifier.evaluate`, which is the verified counter or the logged run, and
 checks `verifier.claim` as a theorem with the standard axioms. The claim concerns the mathematical
-count or the actual run. `numeric_items.reward(item, response)` scores a bare decimal integer.
+count or the actual run. `verifier.proof` is not complete alone. `numeric_items.lean_source` supplies
+the facts it uses about σ and a step-bounded enumeration which the kernel can evaluate, proved equal
+to the one in the library. `numeric_items.reward(item, response)` scores a bare decimal integer.
 
 Give a solver only the `prompt` field. The answer and the verifier belong to the scorer.
 

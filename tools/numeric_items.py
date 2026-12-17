@@ -24,8 +24,27 @@ MAX_RESPONSE = 100  # characters, far beyond any answer and below Python's limit
 TABLE = ROOT / "datasets/identity-table/evaluations.jsonl"
 TABLE_LIMIT = 25
 
-POSITIVE = "(by intro x hx; dsimp only; first | omega | (split <;> omega))"
-MONOTONE = "(by intro a b ha hab; dsimp only; first | omega | gcongr | (split <;> split <;> omega))"
+# The library enumerates by well-founded recursion on a pair, which the kernel does not unfold. The
+# proofs evaluate the same recursion on a step bound instead, after showing that the two agree.
+LISTED = """\
+def listed (σ : Nat → Nat) : Nat → Nat → Nat → List (List Nat)
+  | 0, _, _ => []
+  | steps + 1, n, m =>
+    if 0 < m ∧ m < n then
+      (listed σ steps (n - m) (σ m)).map (m :: ·) ++ listed σ steps n (m + 1)
+    else if 0 < m ∧ m = n then [[n]]
+    else []
+
+theorem listed_eq (σ : Nat → Nat) :
+    ∀ steps n m, n + (n - m) < steps → listed σ steps n m = IRC.ircs σ n m
+  | 0, _, _, h => absurd h (Nat.not_lt_zero _)
+  | steps + 1, n, m, h => by
+    rw [listed, IRC.ircs]
+    by_cases c : 0 < m ∧ m < n
+    · rw [ite_eq_left c, dite_eq_left c, listed_eq σ steps (n - m) (σ m) (by omega),
+        listed_eq σ steps n (m + 1) (by omega)]
+    · rw [ite_eq_right c, dite_eq_right c]
+"""
 
 
 def offset(d):
@@ -152,9 +171,12 @@ WRITES = ("Each assignment to an array entry makes one write. How many writes oc
           "assignments to a_1 and a_2 before the main loop?")
 
 # quantity: (source items, question, evaluator, claim, proof). The proofs may use the local facts
-# pos and mono. Evaluators return an option so that a fault is never mistaken for a number.
-COUNT = "by rw [← IRC.counter_eq_C _ pos _ _ (by decide)]; decide +kernel"
-TERMINAL = "by rw [Terminal.T_eq_length _ pos _ _ (by decide)]; decide +kernel"
+# pos and mono, and the enumeration in LISTED. Evaluators return an option so that a fault is never
+# mistaken for a number.
+EVALUATE = "← listed_eq {s} (2 * {n}) {n} {m} (by decide)]; decide +kernel"
+COUNT = "by rw [← IRC.counter_eq_C {s} pos {n} {m} (by decide), ← IRC.length_ircs, " + EVALUATE
+TERMINAL = "by rw [Terminal.T_eq_length {s} pos {n} {m} (by decide), Terminal.terminals, " + EVALUATE
+HYPOTHESES = "(n := {n}) (m := {m}) {s} pos mono (by decide) (by decide)"
 ACCEL = "AccelGen.run {s} {n} {m} (Array.replicate {n} 0)"
 QUANTITIES = {
     "compositions": (
@@ -169,30 +191,31 @@ QUANTITIES = {
         SET + " How many parts does the lexicographically least sequence in S have?",
         "(LexMin.run {s} {n} {m}).map List.length",
         "∃ l, LexMin.IsMinimum {s} {n} {m} l ∧ l.length = {v}",
-        "⟨_, LexMin.greedy_minimum _ pos mono _ _ (by decide) (by decide), by decide +kernel⟩"),
+        "⟨_, LexMin.greedy_minimum {s} pos mono {n} {m} (by decide) (by decide), by decide +kernel⟩"),
     "rulegen_reads": (
         ["alg-rule-gen", "the-trs-alg-rule-gen"], (LISTING, READS),
         "RuleGen.measured {s} {n} {m} {f} (·.count .read)",
         "RuleGen.measured {s} {n} {m} (IRC.C {s} {n} {m} - 1) (·.count .read) = some {v}",
-        "by rw [RuleGen.reads_exact _ pos mono (by decide) (by decide), show IRC.C {s} {n} {m} = {c} from "
+        "by rw [RuleGen.reads_exact " + HYPOTHESES + ", show IRC.C {s} {n} {m} = {c} from "
         + COUNT + "]"),
     "rulegen_writes": (
         ["alg-rule-gen", "the-tws-alg-rule-gen"], (LISTING, WRITES),
         "RuleGen.measured {s} {n} {m} {f} RuleGen.loopWrites",
         "RuleGen.measured {s} {n} {m} (IRC.C {s} {n} {m} - 1) RuleGen.loopWrites = some {v}",
-        "by rw [RuleGen.writes_exact _ pos mono (by decide) (by decide), show IRC.C {s} {n} {m} = {c} from "
+        "by rw [RuleGen.writes_exact " + HYPOTHESES + ", show IRC.C {s} {n} {m} = {c} from "
         + COUNT + "]"),
     "accelgen_reads": (
         ["alg-accel-gen", "the-trs-alg-accel-gen"], (LISTING, READS),
         "(" + ACCEL + ").map (Listing.reads ·.log)",
         "∃ final, " + ACCEL + " = some final ∧ Listing.reads final.log = {v}",
-        "by simpa only [show Terminal.T {s} {n} {m} = {t} from " + TERMINAL + "] using "
-        "AccelGen.total_reads _ pos mono (by decide) (by decide) (Array.replicate {n} 0) (by simp)"),
+        "by\n  obtain ⟨final, run, reads⟩ := AccelGen.total_reads " + HYPOTHESES + "\n"
+        "    (Array.replicate {n} 0) (by simp)\n"
+        "  rw [show Terminal.T {s} {n} {m} = {t} from " + TERMINAL + "] at reads\n  exact ⟨final, run, reads⟩"),
     "accelgen_writes": (
         ["alg-accel-gen", "the-tws-alg-accel-gen"], (LISTING, WRITES),
         "(" + ACCEL + ").map (Listing.chargedWrites ·.log)",
         "∃ final, " + ACCEL + " = some final ∧ Listing.chargedWrites final.log = {v}",
-        "by\n  obtain ⟨final, run, charged, _⟩ := AccelGen.total_writes _ pos mono (by decide) (by decide)\n"
+        "by\n  obtain ⟨final, run, charged, _⟩ := AccelGen.total_writes " + HYPOTHESES + "\n"
         "    (Array.replicate {n} 0) (by simp)\n"
         "  rw [show IRC.C {s} {n} {m} = {c} from " + COUNT + "] at charged\n  exact ⟨final, run, charged⟩"),
 }
@@ -255,14 +278,22 @@ def build(pins):
     return rows
 
 
+def local_facts(verifier):
+    """The facts about the restriction which the proof uses. Lean reports unused ones and unused tactics."""
+    s, cases = verifier["restriction"], "split <;> split <;> " if "if " in verifier["restriction"] else ""
+    facts = [("pos", f"∀ x, 0 < x → 0 < {s} x", "intro x hx; dsimp only; omega"),
+             ("mono", f"∀ a b, 0 < a → a ≤ b → {s} a ≤ {s} b", f"intro a b ha hab; dsimp only; {cases}omega")]
+    return [f"  have {name} : {claim} := (by {proof})" for name, claim, proof in facts
+            if re.search(rf"\b{name}\b", verifier["proof"]) is not None]
+
+
 def lean_source(rows):
     """One module with a closed theorem and an evaluation per item."""
-    lines = [*(f"import {module}" for module in MODULES), "", "open Thesis", ""]
+    lines = [*(f"import {module}" for module in MODULES), "", "open Thesis", "", LISTED]
     for index, row in enumerate(rows):
         v = row["verifier"]
         lines += [f"theorem item_{index} : {v['claim']} :=",
-                  f"  have pos : ∀ x, 0 < x → 0 < {v['restriction']} x := {POSITIVE}",
-                  f"  have mono : ∀ a b, 0 < a → a ≤ b → {v['restriction']} a ≤ {v['restriction']} b := {MONOTONE}",
+                  *local_facts(v),
                   "  " + v["proof"].replace("\n", "\n  "),
                   f"#eval IO.println (reprStr ({index}, ({v['evaluate']} : Option Nat)))", ""]
     return "\n".join(lines)
