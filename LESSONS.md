@@ -334,3 +334,11 @@ detects a stale cell in the printed run at n = 6. A transcription of the
 printed listing and a transcription with the leaf restoration share control
 flow, so the invocation theorem applies to both. A correct count alone cannot
 certify that the values handed to the visitor are partitions.
+
+For Chapter 5 the differential checker compared 55,769 visits across the
+printed and repaired recursive descending runs, RecAsc, RuleDesc, AccelAsc
+and AccelDesc, for positive totals through 25. A coin-change calculation
+supplied partition numbers, and the independent partition lists determined
+visit order, terminality and cursor frequencies. The checker compared charged
+and setup-inclusive writes separately. AccelDesc's singleton fault was also
+exercised on three buffer sizes.
