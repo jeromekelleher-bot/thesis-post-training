@@ -93,6 +93,8 @@ and these theorems only show that they exist.
 
 ## Layout
 
+- `note.tex`, `note.pdf`: how the model fits the classical theory of partitions, with short proofs
+  and a table of the Lean names. It also covers results that are not formalised, and says which.
 - `Extensions/SuccessorBijection.lean`: the bijection and the general identities
 - `Extensions/SuccessorSums.lean`: the closed forms for each class
 - `Extensions/SuccessorTree.lean`: the tree
@@ -117,3 +119,5 @@ lake env lean CheckExtensions.lean
 ```
 
 The last command checks that only Lean's standard axioms are used.
+
+To rebuild the note, run `latexmk -pdf note.tex`.
