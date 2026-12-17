@@ -2,6 +2,7 @@ module
 
 public import Thesis.Algorithms.AccelGenCost
 public import Thesis.PartitionAlgorithms.Enumeration
+public import Thesis.PartitionAlgorithms.LogCosts
 
 @[expose] public section
 
@@ -19,6 +20,8 @@ Source: `thesis/gap/gap.tex`. All counts are read off the log of an actual run.
 | `lem-freq-alg-accel-asc-k=k+1` | 2428–2439 | `freq_increment` |
 | `the-trs-alg-accel-asc` | 2449–2458 | `total_reads` |
 | `the-tws-alg-accel-asc` | 2460–2474 | `total_writes` |
+| the last two totals without subtraction | 2449–2474 | `cost_equations` |
+| the two visit statements | 2324–2333, 2390–2413 | `visits_by_line` |
 | derivation from AccelGen | 2275–2278 | `comparison` |
 
 Listing line numbers: 1 `k ← 2`, 2 `a_1 ← 0`, 3 `y ← n - 1`, 4 while `k ≠ 1`, 5 `k ← k - 1`,
@@ -32,6 +35,18 @@ and writes `n - m + 1` to `a_2` first, while this listing carries `y` over in a 
 Hence its run is analysed directly, and `comparison` relates the two.
 
 The thesis states the totals for every n ≥ 1 with p(-1) = 0, and they hold there.
+
+Conventions and errata.
+
+* The write total excludes initialisation, as the theorem environment `totalWritesTheorem` in
+  `thesis/definitions.tex` states. The proof on lines 2462–2464 accordingly lists only listing
+  lines 8, 14, 15 and 21. Line 2 also writes a cell, so the physical total is 2p(n).
+  `total_writes` gives both counts.
+* Lines 2390–2402 argue that every composition visited on listing line 22 is terminal, by
+  adding the last two parts of the composition visited before and comparing the sum with
+  `a_{k-2}`. For the final visit, of the single part n, there is no `a_{k-2}`, and for n = 1
+  there is no earlier visit either. That composition is terminal by the clause k = 1 of the
+  definition. The invariant `block_run` covers this case.
 -/
 
 namespace Thesis.AccelAsc
@@ -387,13 +402,25 @@ theorem BlockCounts.frequencies {t nt : Nat} {ops : List Op} (c : BlockCounts op
   obtain ⟨c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12⟩ := c
   constructor <;> simp [prologue, Op.line, Op.isRead, Op.isWrite] <;> omega
 
+/-- `chargedWrites` leaves out the writes on lines 2 and 3. Line 3 of this listing assigns the
+local variable y and writes no cell, so only the write on line 2 is left out. -/
+theorem charged_eq_outside {ops : List Op} (h : freq ops 3 = 0) :
+    writesOutside [2] (prologue ++ ops ++ [Op.test 4 false]) =
+      chargedWrites (prologue ++ ops ++ [Op.test 4 false]) := by
+  have block : writesOutside [2] ops = chargedWrites ops := by
+    refine List.countP_congr fun op hop => ?_
+    have line : op.line ≠ 3 := by
+      simpa using (List.countP_eq_zero.mp h) op hop
+    simp [line]
+  simp [prologue, block, Op.line, Op.isWrite]
+
 /-- AccelAsc halts on any array with at least n cells. It visits exactly the ordered
 enumeration, line 16 visits the nonterminal compositions and line 22 the terminal ones, and the
 log has the stated frequencies. -/
 theorem run_exact {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : n ≤ cells.size) :
     ∃ final, run n cells = some final ∧ outputs final.log = ircs id n 1 ∧
       outputsAt 16 final.log = nonterminals id n 1 ∧ outputsAt 22 final.log = terminals id n 1 ∧
-      final.cells.size = cells.size ∧
+      final.cells.size = cells.size ∧ writesOutside [2] final.log = chargedWrites final.log ∧
       Frequencies final.log (T id n 1) (N id n 1) := by
   obtain ⟨l⟩ := cells
   obtain ⟨c, rest, rfl⟩ : ∃ c rest, l = c :: rest :=
@@ -419,11 +446,13 @@ theorem run_exact {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : n ≤ cell
   have v22 := vis.terminal
   simp only [outputs, outputsAt] at all v16 v22
   refine ⟨⟨(n :: spare).toArray, (prologue ++ ops ++ [Op.test 4 false]).reverse⟩, ?_, ?_, ?_, ?_,
-    by simp [len], ?_⟩
+    by simp [len], ?_, ?_⟩
   · simp [run, listing, prologue, minus_run (show 1 ≤ n by omega), w, enter, eq, mainLoop_halt]
   · simp [Memory.log, prologue, outputs, all]
   · simp [Memory.log, prologue, outputsAt, v16, nonterminals]
   · simp [Memory.log, prologue, outputsAt, v22, terminals]
+  · rw [Memory.log, List.reverse_reverse]
+    exact charged_eq_outside cnt.initialise.2.2
   · rw [Memory.log, List.reverse_reverse]
     exact cnt.frequencies hT hN
 
@@ -447,57 +476,91 @@ theorem correct :
 /-- `lem-freq-alg-accel-asc-visit-v`, lines 2379–2413. -/
 theorem freq_visit_nonterminal :
     ∃ final, run n cells = some final ∧ freq final.log 16 = partitionCount ((n : Int) - 2) := by
-  obtain ⟨final, eq, _, _, _, _, f⟩ := run_exact hn cells hsize
+  obtain ⟨final, eq, _, _, _, _, _, f⟩ := run_exact hn cells hsize
   exact ⟨final, eq, f.visitNonterminal.trans (N_id hn)⟩
 
 /-- `lem-freq-alg-accel-asc-k=k-1`, lines 2415–2426. -/
 theorem freq_decrement :
     ∃ final, run n cells = some final ∧
       freq final.log 5 = partitionCount n - partitionCount ((n : Int) - 2) := by
-  obtain ⟨final, eq, _, _, _, _, f⟩ := run_exact hn cells hsize
+  obtain ⟨final, eq, _, _, _, _, _, f⟩ := run_exact hn cells hsize
   exact ⟨final, eq, f.decrement.trans (T_id hn)⟩
 
 /-- `lem-freq-alg-accel-asc-k=k+1`, lines 2428–2439. -/
 theorem freq_increment :
     ∃ final, run n cells = some final ∧
       freq final.log 10 = partitionCount n - partitionCount ((n : Int) - 2) - 1 := by
-  obtain ⟨final, eq, _, _, _, _, f⟩ := run_exact hn cells hsize
+  obtain ⟨final, eq, _, _, _, _, _, f⟩ := run_exact hn cells hsize
   exact ⟨final, eq, by have := f.increment; have := T_id hn; omega⟩
 
 /-- `the-trs-alg-accel-asc`, lines 2449–2458. -/
 theorem total_reads :
     ∃ final, run n cells = some final ∧
       reads final.log = partitionCount n - partitionCount ((n : Int) - 2) := by
-  obtain ⟨final, eq, _, _, _, _, f⟩ := run_exact hn cells hsize
+  obtain ⟨final, eq, _, _, _, _, _, f⟩ := run_exact hn cells hsize
   exact ⟨final, eq, f.reads.trans (T_id hn)⟩
 
-/-- `the-tws-alg-accel-asc`, lines 2460–2474, excluding initialisation. The second count
-includes the write on line 2. -/
+/-- `the-tws-alg-accel-asc`, lines 2460–2474, excluding the initialisation on line 2. The second
+count includes it. -/
 theorem total_writes :
-    ∃ final, run n cells = some final ∧ chargedWrites final.log = 2 * partitionCount n - 1 ∧
+    ∃ final, run n cells = some final ∧ writesOutside [2] final.log = 2 * partitionCount n - 1 ∧
       writes final.log = 2 * partitionCount n := by
-  obtain ⟨final, eq, _, _, _, _, f⟩ := run_exact hn cells hsize
+  obtain ⟨final, eq, _, _, _, _, outside, f⟩ := run_exact hn cells hsize
   have := T_add_N hn
   exact ⟨final, eq, by have := f.chargedWrites; omega, by have := f.writes; omega⟩
+
+/-- The read and write totals as equations without subtraction. They show that the natural
+number subtractions in `total_reads` and `total_writes` are never truncated. -/
+theorem cost_equations :
+    ∃ final, run n cells = some final ∧
+      reads final.log + partitionCount ((n : Int) - 2) = partitionCount n ∧
+      writesOutside [2] final.log + 1 = 2 * partitionCount n ∧
+      writes final.log = 2 * partitionCount n := by
+  obtain ⟨final, eq, _, _, _, _, outside, f⟩ := run_exact hn cells hsize
+  have total := T_add_N hn
+  have nonterminal := N_id hn
+  exact ⟨final, eq, by have := f.reads; omega, by have := f.chargedWrites; omega,
+    by have := f.writes; omega⟩
+
+/-- Lines 2324–2333 and 2390–2413. Line 16 visits the p(n - 2) nonterminal compositions, and
+line 22 visits the terminal ones, each in lexicographic order. -/
+theorem visits_by_line :
+    ∃ final, run n cells = some final ∧
+      outputsAt 16 final.log = (ircs id n 1).filter (IsNonterminal id ·) ∧
+      outputsAt 22 final.log = (ircs id n 1).filter (IsTerminal id ·) ∧
+      (outputsAt 16 final.log).length = partitionCount ((n : Int) - 2) ∧
+      (outputsAt 22 final.log).length + partitionCount ((n : Int) - 2) = partitionCount n := by
+  obtain ⟨final, eq, _, v16, v22, _⟩ := run_exact hn cells hsize
+  have total := T_add_N hn
+  have nonterminal := N_id hn
+  have l16 : (outputsAt 16 final.log).length = N id n 1 := by
+    rw [v16, N_eq_length id id_pos n 1 (by omega)]
+  have l22 : (outputsAt 22 final.log).length = T id n 1 := by
+    rw [v22, T_eq_length id id_pos n 1 (by omega)]
+  exact ⟨final, eq, v16, v22, by omega, by omega⟩
 
 end
 
 /-- Lines 2275–2278 and 2350–2361. Started on the same array, AccelAsc and AccelGen with
 σ(x) = x visit the same sequence, with the same compositions at the corresponding visit
-statements and the same number of charged writes. AccelAsc makes half of the reads. -/
+statements and the same number of charged writes. AccelAsc makes half of the reads. AccelGen
+also writes `a_2` before its main loop, so it makes one more write in all. That write needs a
+second cell even for n = 1, hence the bound on the size of the array. -/
 theorem comparison {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : max 2 n ≤ cells.size) :
     ∃ asc gen, run n cells = some asc ∧ AccelGen.run id n 1 cells = some gen ∧
       outputs asc.log = outputs gen.log ∧ outputsAt 16 asc.log = outputsAt 18 gen.log ∧
       outputsAt 22 asc.log = outputsAt 23 gen.log ∧
-      chargedWrites asc.log = chargedWrites gen.log ∧ reads gen.log = 2 * reads asc.log := by
-  obtain ⟨asc, e1, v1, n1, t1, _, f1⟩ := run_exact hn cells (by omega)
+      chargedWrites asc.log = chargedWrites gen.log ∧ writes gen.log = writes asc.log + 1 ∧
+      reads gen.log = 2 * reads asc.log := by
+  obtain ⟨asc, e1, v1, n1, t1, _, _, f1⟩ := run_exact hn cells (by omega)
   obtain ⟨gen, e2, v2, f2⟩ :=
     AccelGen.run_frequencies id id_pos id_mono (n := n) (m := 1) (by omega) hn cells hsize
   obtain ⟨gen', e3, _, n2, t2, _⟩ :=
     AccelGen.run_exact id id_pos id_mono (n := n) (m := 1) (by omega) hn cells hsize
   obtain rfl : gen = gen' := Option.some.inj (e2.symm.trans e3)
-  refine ⟨asc, gen, e1, e2, v1.trans v2.symm, n1.trans n2.symm, t1.trans t2.symm, ?_, ?_⟩
+  refine ⟨asc, gen, e1, e2, v1.trans v2.symm, n1.trans n2.symm, t1.trans t2.symm, ?_, ?_, ?_⟩
   · have := f1.chargedWrites; have := f2.chargedWrites; omega
+  · rw [f1.writes, f2.writes]
   · rw [f1.reads, f2.reads]
 
 end Thesis.AccelAsc

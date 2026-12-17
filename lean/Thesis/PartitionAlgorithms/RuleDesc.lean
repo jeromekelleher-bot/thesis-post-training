@@ -18,6 +18,8 @@ Source: `thesis/gap/gap.tex`. All counts are read off the log of an actual run.
 | `lem-freq-alg-rule-desc-k=k+1` | 1561–1573 | `freq_increment` |
 | `the-trs-alg-rule-desc` | 1580–1591 | `total_reads` |
 | `the-tws-alg-rule-desc` | 1593–1609 | `total_writes` |
+| the last two totals without subtraction | 1580–1609 | `cost_equations` |
+| the two visit statements | 1453, 1469 | `visits_by_line` |
 
 Listing line numbers: 1 `d_1 ← n`, 2 `k ← 1`, 3 visit `d_1`, 4 while `k ≠ n`, 5 `ℓ ← k`,
 6 `m ← d_k`, 7 while `m = 1`, 8 `k ← k - 1`, 9 `m ← d_k`, 10 end while, 11 `n' ← m + ℓ - k`,
@@ -26,12 +28,28 @@ Listing line numbers: 1 `d_1 ← n`, 2 `k ← 1`, 3 visit `d_1`, 4 while `k ≠ 
 
 Errata and gaps.
 
-* Lines 1456 and 1459 print `m ← d_q`, but the listing has no variable q. In the succession
-  rule on lines 1426–1428, q is the index found by the scan, which this listing holds in k.
-  The encoding reads `d_k`.
-* The frequency lemmas, the surrounding prose and line 1489 refer to the listing with line
-  numbers that are off by one or two. The claims are matched here by the labels, such as
-  `k ← k - 1`.
+* Lines 1456 and 1459 (listing lines 6 and 9) print `m ← d_q`, but the listing has no variable
+  q. The encoding reads `d_k`. Taking q from the succession rule on lines 1426–1428, as the
+  index of the rightmost part different from 1, does not repair the printed text. For n = 3
+  the visits start 3, 21. At 21 we have q = 1, so m = 2, the scan does not run and k stays 2.
+  Then n' = 2 on line 11, and the next visit is 211, which has sum 4. With `d_k` the scan
+  moves k to 1, n' = 3, and the next visit is 111.
+* Line 1488 says that the copies of m are written "from index d_q onwards". The index is q. For
+  the composition 5, q = 1 but d_q = 5. In the examples on lines 1432–1443, 32 and 5531111,
+  the two happen to agree.
+* Some printed references to listing lines are wrong. `k ← k - 1` is line 8, not line 7 (source
+  lines 1538, 1544 and 1549). `k ← k + 1` is line 16, not line 14 (source line 1571). The last
+  part is appended on line 18, not line 16 (source line 1488). The inner loop is on lines 13–17,
+  not lines 11–15 (source line 1629). Other references, such as "line 5" on source line 1541
+  and "lines 13–17" on source line 1487, are right. The claims are matched here by the labels.
+* The write total excludes initialisation, as the theorem environment `totalWritesTheorem` in
+  `thesis/definitions.tex` states. The sentence on lines 1595–1597, that d is written only on
+  listing lines 14 and 18, has to be read in the same way, because line 1 also writes `d_1`.
+  With that write the total is p(1) + … + p(n).
+* `correct` proves the sequence of visits. The explicit form of the succession rule
+  (`eqn-lexsuccD`, lines 1421–1428), the remark on lines 1483–1486 that the listing has the
+  same effect, and the identity `eqn-sum-pn-m-n'` (lines 1634–1641) are separate statements
+  which this module does not prove.
 -/
 
 namespace Thesis.RuleDesc
@@ -137,6 +155,11 @@ theorem outputs_scanOps (i v r : Nat) : outputs (scanOps i v r) = [] := by
   | zero => rfl
   | succ r ih => simpa [scanOps, outputs] using ih
 
+theorem outputsAt_scanOps (i v r line : Nat) : outputsAt line (scanOps i v r) = [] := by
+  induction r with
+  | zero => rfl
+  | succ r ih => simpa [scanOps, outputsAt] using ih
+
 theorem cell_at (front tail : List Nat) (v r j : Nat) (h : j ≤ r) :
     (front ++ v :: (List.replicate r 1 ++ tail))[front.length + j]? =
       some (if j = 0 then v else 1) := by
@@ -209,6 +232,48 @@ structure BlockCounts (t one : Nat) (ops : List Op) : Prop where
   initialise : freq ops 1 = 0 ∧ freq ops 2 = 0 ∧ freq ops 3 = 0
   reads : reads ops = freq ops 6 + freq ops 9
   writes : writesOutside [1] ops = freq ops 14 + freq ops 18 ∧ writes ops = writesOutside [1] ops
+  lines : outputsAt 19 ops = outputs ops ∧ outputsAt 3 ops = []
+
+/-- A part 1 written on line 14 adds one 1 to the single composition of the block. -/
+theorem BlockCounts.push_one {t one : Nat} {ops : List Op} (c : BlockCounts t one ops) (i : Nat) :
+    BlockCounts (t + 1) (one + 1)
+      (.test 13 true :: .write 14 i 1 :: .assign 15 :: .assign 16 :: ops) := by
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15⟩ := c
+  simp only [outputs, outputsAt] at a10 a14 a15
+  constructor
+  case lines => simp [outputs, outputsAt, a14, a15]
+  all_goals simp [Op.line, Op.isRead, Op.isWrite, outputs]
+  all_goals omega
+
+/-- The block for a part m written on line 14, then the head of an iteration, which scans over
+r trailing 1s, and then the block with smaller parts. -/
+theorem BlockCounts.push {r t one one' : Nat} {o1 o2 : List Op} (a : BlockCounts r one o1)
+    (b : BlockCounts t one' o2) (i m : Nat) :
+    BlockCounts t (one + one') (.test 13 true :: .write 14 i m :: .assign 15 :: .assign 16 ::
+      (o1 ++ enterOps i m r ++ o2)) := by
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15⟩ := a
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15⟩ := b
+  have e0 := outputs_scanOps i m r
+  have e1 := outputsAt_scanOps i m r
+  simp only [outputs, outputsAt] at a10 a14 a15 b10 b14 b15 e0 e1
+  constructor
+  case lines => simp [enterOps, outputs, outputsAt, a14, a15, b14, b15, e0, e1]
+  all_goals simp [enterOps, freq_scanOps, reads_scanOps, writes_scanOps,
+    writesOutside_scanOps, Op.line, Op.isRead, Op.isWrite, outputs, e0]
+  all_goals omega
+
+/-- The whole remainder t written on line 18, the head of the next iteration, and the block
+with smaller parts. -/
+theorem BlockCounts.whole {t one : Nat} {ops : List Op} (b : BlockCounts t one ops) (i : Nat)
+    (parts : List Nat) :
+    BlockCounts t one (.test 13 false :: .write 18 i t :: .output 19 parts ::
+      (enterOps i t 0 ++ ops)) := by
+  obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15⟩ := b
+  simp only [outputs, outputsAt] at b10 b14 b15
+  constructor
+  case lines => simp [enterOps, scanOps, outputs, outputsAt, b14, b15]
+  all_goals simp [enterOps, scanOps, Op.line, Op.isRead, Op.isWrite, outputs]
+  all_goals omega
 
 /-- Let `front` be the parts before the cursor and t the remaining total. From line 13,
 execution visits `front` followed by each descending composition of t with parts at most m, in
@@ -250,9 +315,7 @@ theorem block_run (n t m : Nat) (front spare : List Nat) (log : List Op) (ht : 0
       · rw [d, List.map_map, e, ← v1]; simp [outputs]
       · have o : ones (descs (t + 1) 1) = ones (descs t 1) + 1 := by simp [ones, descs_one]
         rw [o]
-        obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13⟩ := c1
-        simp only [outputs] at a10
-        constructor <;> simp [Op.line, Op.isRead, Op.isWrite, outputs] <;> omega
+        exact c1.push_one _
     · have enter := mainLoop_enter n front s1 m (t - m) (by omega) (by omega)
         (o1.reverse ++ .assign 16 :: .assign 15 :: .write 14 (front.length + 1) m ::
           .test 13 true :: log)
@@ -272,12 +335,7 @@ theorem block_run (n t m : Nat) (front spare : List Nat) (log : List Op) (ht : 0
         simp only [outputs] at this
         simp [outputs, enterOps, this]
       · rw [descs_step hm (by omega), ones_append, ones_map_cons h1]
-        obtain ⟨a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13⟩ := c1
-        obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13⟩ := c2
-        have e0 := outputs_scanOps (front.length + 1) m (t - m)
-        simp only [outputs] at a10 b10 e0
-        constructor <;> simp [enterOps, freq_scanOps, reads_scanOps, writes_scanOps,
-          writesOutside_scanOps, Op.line, Op.isRead, Op.isWrite, outputs, e0] <;> omega
+        exact c1.push c2 _ _
   · -- line 18 writes the whole remainder
     have out := output_at 19 (front ++ [t]) spare
     simp at out
@@ -294,7 +352,7 @@ theorem block_run (n t m : Nat) (front spare : List Nat) (log : List Op) (ht : 0
       · rw [first]; simp
       · simp [descs_bound_zero, outputs]
       · constructor <;>
-          simp [descs_bound_zero, ones, outputs, Op.line, Op.isRead, Op.isWrite]
+          simp [descs_bound_zero, ones, outputs, outputsAt, Op.line, Op.isRead, Op.isWrite]
     · have enter := mainLoop_enter n front spare t 0 (by omega) (by omega)
         (.output 19 (front ++ [t]) :: .write 18 (front.length + 1) t :: .test 13 false :: log)
       obtain ⟨s2, o2, r2, l2, v2, c2⟩ := block_run n t (t - 1) front (t :: spare)
@@ -311,9 +369,7 @@ theorem block_run (n t m : Nat) (front spare : List Nat) (log : List Op) (ht : 0
       · have o : ones ([t] :: descs t (t - 1)) = ones (descs t (t - 1)) := by
           simp [ones, h1]
         rw [o]
-        obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13⟩ := c2
-        simp only [outputs] at b10
-        constructor <;> simp [enterOps, scanOps, Op.line, Op.isRead, Op.isWrite, outputs] <;> omega
+        exact c2.whole _ _
 termination_by (t, m)
 decreasing_by all_goals first | (apply Prod.Lex.left; omega) | (apply Prod.Lex.right; omega)
 
@@ -341,11 +397,10 @@ structure Frequencies (n c s : Nat) (log : List Op) : Prop where
   mainWrites : writesOutside [1] log + 2 = s + n + c
   writes : writes log + 1 = s + n + c
 
-/-- RuleDesc halts on any array with at least n cells. It visits the descending compositions of
-n in reverse lexicographic order, and its log has the stated frequencies, where s is the number
-of 1s in all the compositions except the last. -/
-theorem run_exact {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : n ≤ cells.size) :
+/-- The full statement about a run, from which `run_exact` and `visits_by_line` are read off. -/
+theorem run_visits {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : n ≤ cells.size) :
     ∃ final s, run n cells = some final ∧ outputs final.log = descs n n ∧
+      outputsAt 3 final.log = [[n]] ∧ outputsAt 19 final.log = descs n (n - 1) ∧
       s + n = ones (descs n n) ∧ final.cells.size = cells.size ∧
       Frequencies n (partitionCount n) s final.log := by
   obtain ⟨l⟩ := cells
@@ -359,9 +414,11 @@ theorem run_exact {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : n ≤ cell
   · subst h1
     have p : partitionCount ((1 : Nat) : Int) = 1 := by rw [← P_self 1, P_one]
     refine ⟨⟨(1 :: rest).toArray, [.test 4 false, .output 3 [1], .assign 2, .write 1 1 1]⟩, 0,
-      ?_, ?_, ?_, by simp, ?_⟩
+      ?_, ?_, ?_, ?_, ?_, by simp, ?_⟩
     · simp [run, listing, w, out, mainLoop_halt]
     · simp [Memory.log, outputs, descs_one]
+    · simp [Memory.log, outputsAt]
+    · simp [Memory.log, outputsAt, descs_bound_zero]
     · simp [ones, descs_one]
     · rw [p]
       constructor <;> simp [Memory.log, Op.line, Op.isRead, Op.isWrite]
@@ -376,14 +433,28 @@ theorem run_exact {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : n ≤ cell
       rw [vis, ← P_self, P, descs_self hn]; rfl
     have o : ones (descs n n) = ones (descs n (n - 1)) := by
       rw [descs_self hn]; simp [ones, h1]
-    obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13⟩ := cnt
+    obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15⟩ := cnt
+    have b14 := b14.trans vis
+    simp only [outputsAt] at b14 b15
     refine ⟨⟨(List.replicate n 1 ++ spare).toArray, (.write 1 1 n :: .assign 2 ::
       .output 3 [n] :: (enterOps 1 n 0 ++ ops ++ [Op.test 4 false])).reverse⟩, freq ops 8,
-      ?_, ?_, by rw [o, b5], by simp; omega, ?_⟩
+      ?_, ?_, ?_, ?_, by rw [o, b5], by simp; omega, ?_⟩
     · simp [run, listing, w, out, enter, eq, mainLoop_halt]
     · rw [descs_self hn, ← vis]; simp [Memory.log, outputs, enterOps, scanOps]
+    · simp [Memory.log, outputsAt, enterOps, scanOps, b15]
+    · simp [Memory.log, outputsAt, enterOps, scanOps, b14]
     · rw [Memory.log, List.reverse_reverse]
       constructor <;> simp [enterOps, scanOps, Op.line, Op.isRead, Op.isWrite] <;> omega
+
+/-- RuleDesc halts on any array with at least n cells. It visits the descending compositions of
+n in reverse lexicographic order, and its log has the stated frequencies, where s is the number
+of 1s in all the compositions except the last. -/
+theorem run_exact {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : n ≤ cells.size) :
+    ∃ final s, run n cells = some final ∧ outputs final.log = descs n n ∧
+      s + n = ones (descs n n) ∧ final.cells.size = cells.size ∧
+      Frequencies n (partitionCount n) s final.log := by
+  obtain ⟨final, s, eq, vis, _, _, rest⟩ := run_visits hn cells hsize
+  exact ⟨final, s, eq, vis, rest⟩
 
 /-- The frequencies in terms of the partition function. -/
 theorem run_frequencies {n : Nat} (hn : 0 < n) (cells : Array Nat) (hsize : n ≤ cells.size) :
@@ -435,6 +506,24 @@ theorem total_writes :
   obtain ⟨final, s, eq, o, f⟩ := run_frequencies hn cells hsize
   have := partitionSum_pred hn
   exact ⟨final, eq, by have := f.mainWrites; omega, by have := f.writes; omega⟩
+
+/-- The read and write totals as equations without subtraction. They show that the natural
+number subtractions in `total_reads` and `total_writes` are never truncated. -/
+theorem cost_equations :
+    ∃ final, run n cells = some final ∧ reads final.log + n = partitionSum n ∧
+      writesOutside [1] final.log + 1 = partitionSum n ∧ writes final.log = partitionSum n := by
+  obtain ⟨final, s, eq, o, f⟩ := run_frequencies hn cells hsize
+  have := partitionSum_pred hn
+  exact ⟨final, eq, by have := f.reads; omega, by have := f.mainWrites; omega,
+    by have := f.writes; omega⟩
+
+/-- Lines 1476–1479 and 1602–1605. Line 3 visits only the composition n, and line 19 visits all
+the other descending compositions, in order. -/
+theorem visits_by_line :
+    ∃ final, run n cells = some final ∧ outputsAt 3 final.log = [[n]] ∧
+      outputsAt 19 final.log = descs n (n - 1) := by
+  obtain ⟨final, s, eq, _, three, nineteen, _⟩ := run_visits hn cells hsize
+  exact ⟨final, eq, three, nineteen⟩
 
 end
 
