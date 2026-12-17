@@ -21,6 +21,23 @@ lake env lean -DwarningAsError=true CheckThesis.lean
 lake env lean -DwarningAsError=true CheckRogersRamanujan.lean
 ~~~
 
+## Evidence and replay
+
+The [blueprint coverage report](blueprint/COVERAGE.md) distinguishes author review from proof
+coverage. The [draft errata](errata/ERRATA.md) link the source passages, counterexamples,
+repairs and decisions. The [dataset guide](datasets/DERIVED.md) describes the proof tasks,
+numeric questions, program records and public review traces.
+
+From the repository root, run the complete corpus validator after building the library.
+It replays the records against their pinned contexts. To rebuild the HTML and PDF, use the
+rendering dependencies in the [blueprint guide](blueprint/README.md).
+
+~~~sh
+python3 tools/validate_datasets.py
+python3 tools/build_blueprint.py --build --pdf
+python3 tools/build_blueprint.py --check
+~~~
+
 ## Reproduce the pilot
 
 Use uv, Python 3.10+ and elan with `lean` and `lake` on PATH. From the repository root:

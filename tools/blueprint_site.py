@@ -1,17 +1,16 @@
 """Build the blueprint site and PDF, compare the pages with the inventory, and record the result."""
 import ast
-import io
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
-import tarfile
 import tempfile
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.request import Request, urlopen
 
 from blueprint_lean import Problem, require, sha
 from build_blueprint import NAMES, PROVED, REPOSITORY, STATES, anchor, lean_url, slug, split_candidates
@@ -21,7 +20,7 @@ MANIFEST, VERIFICATION = "blueprint/manifest.json", "blueprint/VERIFICATION.md"
 LOCK = "blueprint/requirements.txt"
 PYTHON = "3.12"
 # The build reads these files, besides everything in blueprint/src.
-TOOLS = ["lean/lakefile.toml", LOCK, "tools/audit_blueprint.py", "tools/blueprint_lean.py", "tools/blueprint_site.py", "tools/build_blueprint.py"]
+TOOLS = ["lean/lakefile.toml", LOCK, "tools/audit_blueprint.py", "tools/blueprint_lean.py", "tools/blueprint_site.py", "tools/build_blueprint.py", "tools/package_extension.py"]
 MATHJAX = {"equation*", "multline*", "cases"}  # environments that the pages use and MathJax supports
 FETCH_SECONDS, BUILD_SECONDS = 600, 600
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
@@ -151,18 +150,25 @@ def check_destinations(root, project):
     if library:
         expected[library] = {p: d for p, d in audit["inputs"].items() if p == "lean/Thesis.lean" or p.startswith("lean/Thesis/")}
     for revision, files in expected.items():
-        archive = subprocess.run(["git", "archive", revision, *files], cwd=root, capture_output=True, timeout=120)
-        require(archive.returncode == 0, f"{revision[:10]} lacks a reviewed file: {archive.stderr.decode().strip()}")
-        with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as held:
-            for path, digest in files.items():
-                require(sha(held.extractfile(path).read()) == digest, f"{path} at {revision[:10]} is not the reviewed file")
+        require(re.fullmatch(r"[0-9a-f]{40}", revision), f"expected a full commit ID, got {revision}")
+        require(files, f"{revision} has no linked or audited files")
+        for path, digest in files.items():
+            blob = subprocess.run(["git", "--no-replace-objects", "cat-file", "blob", f"{revision}:{path}"],
+                                  cwd=root, capture_output=True, timeout=120)
+            require(blob.returncode == 0, f"{revision[:10]} lacks a reviewed file: {path}")
+            require(sha(blob.stdout) == digest, f"{path} at {revision[:10]} is not the reviewed file")
     names = {n for r in project["items"].values() for n in r["declarations"]}
-    for name in names:
-        url = lean_url(project, name)
-        place = project["declarations"][name]["file"], audit["declarations"][name]["line"]
-        require(url is None or url == f"{REPOSITORY}/{library}/{place[0]}#L{place[1]}", f"{name} links to {url}, not line {place[1]}")
-    return [f"ok: {revision[:10]} holds its {len(files)} linked or audited files" for revision, files in expected.items()] + (
-        [f"ok: {len(names)} linked declarations are at the lines that Lean reported"] if library else
+    if library:
+        for name in names:
+            file = project["declarations"][name]["file"]
+            line = audit["declarations"][name]["line"]
+            require(file in expected[library], f"{name} links outside the audited Thesis files")
+            url = lean_url(project, name)
+            require(url == f"{REPOSITORY}/{library}/{file}#L{line}", f"{name} links to {url}, not line {line}")
+    return [f"ok: the local commit {revision[:10]} holds {len(files)} "
+            + ("audited Thesis Lean files" if revision == library else "pinned thesis source files")
+            for revision, files in expected.items()] + (
+        [f"ok: {len(names)} declaration links use the line numbers reported by Lean"] if library else
         ["not checked: the audited Lean sources are not all committed, so declarations carry no links"])
 
 
@@ -400,17 +406,20 @@ def check_manifest(root):
 
 
 def check_release(root, project):
-    """Check that the revisions in the links hold the linked files and are on a branch at GitHub."""
-    def git(*args):
-        return subprocess.run(["git", *args], cwd=root, capture_output=True, timeout=120)
-
-    library, repository = project["audit"]["library_revision"], REPOSITORY.removesuffix("/blob")
+    """Check the linked files locally, then resolve their exact commits in the public repository."""
+    library = project["audit"]["library_revision"]
     require(library, "the audited Lean sources are not committed, so the pages have no Lean links")
-    check_destinations(root, project)
-    heads = git("ls-remote", "--heads", repository)
-    require(heads.returncode == 0, f"cannot read the branches of {repository}")
-    tips = [line.split()[0] for line in heads.stdout.decode().splitlines()]
-    for revision in (SOURCE_REVISION, library):
-        require(any(git("merge-base", "--is-ancestor", revision, tip).returncode == 0 for tip in tips),
-                f"no branch of {repository} known to this clone contains {revision}. Push or fetch it first")
-    return [f"ok: {revision[:10]} is on a branch of {repository}" for revision in (SOURCE_REVISION, library)]
+    lines = check_destinations(root, project)
+    repo = REPOSITORY.removeprefix("https://github.com/").removesuffix("/blob")
+    for revision in dict.fromkeys((SOURCE_REVISION, library)):
+        url = f"https://api.github.com/repos/{repo}/git/commits/{revision}"
+        request = Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "thesis-blueprint"})
+        try:
+            with urlopen(request, timeout=30) as response:
+                commit = json.load(response)
+        except (OSError, ValueError) as exc:
+            raise Problem(f"cannot resolve {revision} in {repo}: {exc}") from exc
+        require(isinstance(commit, dict) and commit.get("sha") == revision,
+                f"GitHub did not return the linked commit {revision} from {repo}")
+        lines.append(f"ok: {repo} serves the linked commit {revision}")
+    return lines

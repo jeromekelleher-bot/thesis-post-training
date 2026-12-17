@@ -70,6 +70,10 @@ statement has to be approved or rejected by a cited author decision. The pages s
 from the Lean audit, and confirms that the linked commits hold the audited files with each
 declaration at the line that Lean reported.
 
+The online release check asks GitHub whether the repository URL currently resolves both full
+commit IDs. A commit from a public fork can resolve there while its pull request is open.
+The report records availability at the time of verification.
+
 The generator derives the review fields of chapters.json again from the ledgers and the tables in
 `tools/extract_inventory.py`, and stops if they differ.
 

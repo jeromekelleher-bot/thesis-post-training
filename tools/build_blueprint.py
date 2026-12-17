@@ -1220,6 +1220,9 @@ def generate(root):
         REVIEWS: reviews_json(project),
     }
     for path, text in files.items():
+        if path.endswith((".md", ".tex")):
+            # Quoted source bytes stay in the pinned ledger. Omit invisible padding in the display.
+            files[path] = re.sub(r"[ \t]+(?=\n|\Z)", "", text)
         if path.endswith(".md"):
             check_markdown_links(root, path, text)
     return project, files
@@ -1247,11 +1250,10 @@ def main():
                     "run tools/audit_blueprint.py: " + "; ".join(project["audit_problems"][:3]))
             unpinned = check_pins(list(project["pins"].values()), project["audit"])
             require(not unpinned, "run tools/pin_approvals.py --add: no pin for " + ", ".join(" ".join(a[:2]) for a in unpinned))
+            destinations = site.check_release if args.release else site.check_destinations
             lines = [f"ok: {len(project['pins'])} approval pins agree with git history and the Lean audit",
-                     *site.check_destinations(ROOT, project), *site.check_manifest(ROOT)]
+                     *destinations(ROOT, project), *site.check_manifest(ROOT)]
             print(f"ok: {len(files)} generated files match {len(project['items'])} source items", *lines, sep="\n")
-            if args.release:
-                print(*site.check_release(ROOT, project), sep="\n")
             return
         for path in stale:
             (ROOT / path).parent.mkdir(parents=True, exist_ok=True)

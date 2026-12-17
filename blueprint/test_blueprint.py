@@ -1125,7 +1125,7 @@ class Destinations(Case):
         if revision is None:
             self.skipTest("the Lean sources are not committed")
         project = {**self.project, "audit": {**audit, "library_revision": revision}}
-        self.assertRegex(bs.check_destinations(ROOT, project)[-1], r"ok: \d+ linked declarations are at the lines")
+        self.assertRegex(bs.check_destinations(ROOT, project)[-1], r"ok: \d+ declaration links use the line numbers")
         name = "Thesis.LexMin.greedy_minimum"
         moved = {**audit["declarations"], name: {**audit["declarations"][name], "line": 1}}
         for change, problem in ((dict(declarations=moved), f"{name} links to .*, not line 1"),

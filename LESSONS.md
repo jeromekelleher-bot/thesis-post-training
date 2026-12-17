@@ -381,3 +381,9 @@ only `propext`, `Classical.choice` and `Quot.sound`. The Alladi and Göllnitz si
 still leave the universal residue-class equalities open. The third partial item is RecDesc's
 average invocation count. Its exact ratio and strict bound are formalized, while its asymptotic
 error estimate is outside the plan.
+
+The normal Lake package built the Rogers–Ramanujan dependency with its upstream warning
+settings. The full library audit covered 3,941 thesis declarations. A separate optional run
+of the standalone `leanchecker` program terminated with a segmentation fault before producing
+a result. The retained evidence records the successful Lean builds and axiom checks and the
+failed standalone run separately.
