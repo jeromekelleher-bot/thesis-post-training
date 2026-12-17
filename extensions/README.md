@@ -49,12 +49,32 @@ after Theorem 4.11 of how T relates to C.
 | T(n) counts the compositions with y ≤ σ(x+1) | `T_eq_card_last_two` |
 | T(n, m) = C(n, m) - C(n-r-1, m) for σ(x) = rx + d | `T_affine` |
 
+### Generating functions
+
+F_m(z) = ∑ z^(number of parts) q^(sum), over the compositions in the class with first part at
+least m, including the empty one. Write F for F_1. The thesis leaves the generating function of a
+general class open.
+
+| Result | Declaration |
+|---|---|
+| F_m = F_{m+1} + z q^m F_{σ(m)}, and the coefficients of F_m(1) are C(n, m) | `gf_step`, `C_eq_sum_count` |
+| det(1 - zT) F = det(1 + zU) modulo q^(M+1), with T, U the M × M matrices of steps that keep and break the rule | `det_mul_gf` |
+| F_σ(z) F_σ*(-z) = 1 for nondecreasing σ, where σ*(y) is the least x with σ(x) > y | `gf_mul_dual` |
+| σ** = σ | `dual_dual` |
+| The closed form for σ(x) = rx + d | `affine_coeff` |
+| The continued fraction for F_m / F_{m+1} | `ratio_mul_prod` |
+
+The duality exchanges σ(x) = x with σ(x) = x + 1, which is Euler's pair of products for
+partitions and distinct partitions. It exchanges all compositions (σ = 1) with single parts (σ = ∞).
+
 ## Layout
 
 - `Extensions/SuccessorBijection.lean`: the bijection and the general identities
 - `Extensions/SuccessorSums.lean`: the closed forms for each class
 - `Extensions/SuccessorTree.lean`: the tree
 - `Extensions/TerminalCount.lean`: terminal compositions and leaves
+- `Extensions/WeightedWords.lean`: determinant form and duality on a finite alphabet, for any weights
+- `Extensions/GeneratingFunction.lean`: the generating function as a formal power series
 - `Extensions/Background/`: definitions and lemmas copied from `../lean` at commit c2d415c on
   the branch `batch/thesis-continuation`, with the root namespace renamed. Each section names its
   source file. Later changes in `../lean` are not picked up.
