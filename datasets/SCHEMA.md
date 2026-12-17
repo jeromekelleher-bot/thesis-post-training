@@ -113,6 +113,15 @@ The standalone LexMin listing is a fourth inventory target. Its `loop` and `run`
 and the two uniqueness theorems are included in the current-module audit. Seven historical
 completions still map to the other three source items.
 
+## Source migrations
+
+`inventory/migrations/enumeration-steps.json` records one compatibility change to the current
+sources. `files` maps each path to its SHA-256 before and after, with a null `before` for the
+new module. `before_revision` is the commit holding the earlier sources. `renamed` pairs each
+old theorem with the new one of the same type, and `reproved` lists every theorem whose proof
+term changed. The record approves nothing on the author's behalf. Historical replays ignore it
+and use the digests and revisions in their own manifests.
+
 ## RuleGen buffer records
 
 `rulegen-buffer/tasks.jsonl` contains four supporting proofs for a single iteration

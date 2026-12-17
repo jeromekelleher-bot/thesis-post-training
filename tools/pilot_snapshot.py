@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import zipfile
@@ -50,8 +51,10 @@ def historical_build(inv):
 
 
 @contextmanager
-def build_package(sources, targets=()):
-    """Share locked third-party packages and build project oleans from the selected sources."""
+def build_package(sources, targets=(), seed=None):
+    """Share locked third-party packages and build project oleans from the selected sources.
+    Lake reuses a seeded artifact if its trace agrees with its inputs. The trace does not cover the
+    artifact's own contents, so seed only from a build that can be trusted."""
     with tempfile.TemporaryDirectory(prefix="thesis-replay-") as directory:
         work = Path(directory)
         for name, text in sources.items():
@@ -68,6 +71,8 @@ def build_package(sources, targets=()):
         ):
             (work / ".lake").mkdir()
             (work / ".lake/packages").symlink_to(packages, target_is_directory=True)
+        if seed is not None and seed.is_dir():
+            shutil.copytree(seed, work / ".lake/build", symlinks=True)
         env = os.environ.copy()
         env.pop("LEAN_PATH", None)
         subprocess.run(["lake", "build", *targets], cwd=work, env=env, check=True, stdout=subprocess.PIPE)

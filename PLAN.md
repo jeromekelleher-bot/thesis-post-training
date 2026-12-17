@@ -100,9 +100,9 @@ author's `max(2,n)` physical cells and produces the minimum on its first iterati
 The loop then follows the ordered enumeration through the final visit [n].
 Next count the cursor decrements and increments in the listing to derive its array
 read and write counts. [RuleGen analysis](thesis/girc/girc.tex#L1030-L1086)
-In a separate dependency cleanup, move the enumeration branch and stop lemmas
-from `Thesis.RecGen` to `Thesis.IRC`, retain compatible names for existing clients, and
-verify the affected current-source baselines and pinned historical replays.
+The enumeration branch, empty and stop lemmas are in `Thesis.IRC.EnumerationSteps`.
+LexMin and the listing machine import them without a generator, and `Thesis.RecGen` keeps
+its earlier names. [Migration record](inventory/migrations/enumeration-steps.json)
 
 ### Candidate errata and review evidence
 

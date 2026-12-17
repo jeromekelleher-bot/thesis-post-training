@@ -24,7 +24,7 @@ def pinned_environment(build):
         LEAN = work
         os.environ["LEAN_PATH"] = path
         try:
-            yield
+            yield work
         finally:
             LEAN = previous_dir
             if previous_path is None:

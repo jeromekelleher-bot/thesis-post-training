@@ -119,3 +119,18 @@ proofs against their pinned source contexts.
 uv run tools/check_lexmin.py
 uv run tools/replay_algorithm.py lexmin --check-current
 ```
+
+## Shared enumeration lemmas
+
+The enumeration branch, empty and stop lemmas moved from RecGen to
+[Thesis.IRC.EnumerationSteps](lean/Thesis/IRC/EnumerationSteps.lean). The
+[migration record](inventory/migrations/enumeration-steps.json) pins the digests of each
+changed file before and after the move. Batch manifests keep their historical digests.
+`--check-current` accepts a changed file only as one of those pairs, audits the current
+module against its current imports, and compares the compiled declarations with the
+earlier ones. To compare the whole library, run
+
+```sh
+uv run tools/test_source_migration.py
+uv run tools/source_migration.py
+```
