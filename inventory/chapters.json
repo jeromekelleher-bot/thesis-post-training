@@ -1666,8 +1666,15 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RecAsc.correct",
+        "Thesis.RecAsc.agrees_with_recGen"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rec-gen"
+      ]
     },
     {
       "id": "the-ti-alg-rec-asc",
@@ -1683,8 +1690,14 @@
         "alg-rec-asc",
         "the-rec-gen-correctness"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.RecAsc.total_invocations"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rec-asc"
+      ],
       "through_proof": 346
     },
     {
@@ -1700,8 +1713,14 @@
       "candidate_refs": [
         "the-ti-alg-rec-asc"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.RecAsc.average_invocations"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rec-asc"
+      ],
       "through_proof": 368
     },
     {
@@ -1718,8 +1737,14 @@
         "alg-rec-asc",
         "cor-ai-alg-rec-asc"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.RecAsc.constant_amortised"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rec-asc"
+      ],
       "through_proof": 387
     },
     {
@@ -1733,8 +1758,16 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RecDesc.repaired_exact",
+        "Thesis.RecDesc.repaired_correct",
+        "Thesis.RecDesc.printed_visits_wrong"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "def-descending-composition-functions"
+      ]
     },
     {
       "id": "lem-ti-alg-rec-desc-ndcf",
@@ -1753,8 +1786,16 @@
         "eqn-shitfuck-donkey-cunt",
         "eqn-tip-alg-rec-desc"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.RecDesc.invocations_eq_ndcf",
+        "Thesis.RecDesc.run_invocations"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rec-desc",
+        "def-descending-composition-functions"
+      ],
       "through_proof": 678
     },
     {
@@ -1770,8 +1811,15 @@
       "candidate_refs": [
         "lem-ti-alg-rec-desc-ndcf"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.RecDesc.total_invocations",
+        "Thesis.RecDesc.total_invocations_one"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-ti-alg-rec-desc-ndcf"
+      ],
       "through_proof": 709
     },
     {
@@ -1788,8 +1836,15 @@
         "alg-rec-desc",
         "the-ti-alg-rec-desc"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.RecDesc.constant_amortised"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-ti-alg-rec-desc",
+        "partition-count-increasing"
+      ],
       "through_proof": 758
     },
     {
@@ -1823,9 +1878,16 @@
         "cor-alg-rec-desc-cat",
         "the-ti-alg-rec-desc"
       ],
-      "declarations": [],
-      "status": "indexed",
-      "through_proof": 785
+      "declarations": [
+        "Thesis.RecDesc.average_invocations"
+      ],
+      "status": "partial",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-ti-alg-rec-desc"
+      ],
+      "through_proof": 785,
+      "coverage": "The exact ratio and strict bound are proved. The asymptotic error term is outside the scope in PLAN.md."
     },
     {
       "id": "def-lexminA",
@@ -2057,8 +2119,14 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleDesc.correct"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "def-descending-composition-functions"
+      ]
     },
     {
       "id": "lem-freq-alg-rule-desc-k=k-1",
@@ -2074,8 +2142,14 @@
         "alg-rule-desc",
         "alg-rule-desc-k=k-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleDesc.freq_decrement"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rule-desc"
+      ]
     },
     {
       "id": "total-ones",
@@ -2110,8 +2184,14 @@
         "alg-rule-desc-k=k-1",
         "lem-freq-alg-rule-desc-k=k-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleDesc.freq_increment"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rule-desc"
+      ]
     },
     {
       "id": "the-trs-alg-rule-desc",
@@ -2130,8 +2210,14 @@
         "alg-rule-desc-m=dq-o",
         "lem-freq-alg-rule-desc-k=k-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleDesc.total_reads"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rule-desc"
+      ]
     },
     {
       "id": "the-tws-alg-rule-desc",
@@ -2150,8 +2236,14 @@
         "alg-rule-desc-k=k+1",
         "lem-freq-alg-rule-desc-k=k+1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleDesc.total_writes"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rule-desc"
+      ]
     },
     {
       "id": "eqn-sum-pn-m-n'",
@@ -2164,8 +2256,18 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleDescSum.sum_pn_m_n_rightmost",
+        "Thesis.RuleDescSum.transition",
+        "Thesis.RuleDescSum.run_inner_loop"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rule-desc",
+        "total-ones",
+        "lem-freq-alg-rule-desc-k=k+1"
+      ]
     },
     {
       "id": "def-terminal-ascending-compositions",
@@ -2404,8 +2506,15 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelAsc.correct",
+        "Thesis.AccelAsc.comparison"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-gen"
+      ]
     },
     {
       "id": "lem-freq-alg-accel-asc-visit-v",
@@ -2426,8 +2535,14 @@
         "cor-nnac",
         "sec-girc-accelerated-algorithm"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelAsc.freq_visit_nonterminal"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-asc"
+      ]
     },
     {
       "id": "lem-freq-alg-accel-asc-k=k-1",
@@ -2446,8 +2561,14 @@
         "alg-accel-asc-visit-v",
         "lem-freq-alg-accel-asc-visit-v"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelAsc.freq_decrement"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-asc"
+      ]
     },
     {
       "id": "lem-freq-alg-accel-asc-k=k+1",
@@ -2465,8 +2586,14 @@
         "alg-accel-asc-k=k-1",
         "lem-freq-alg-accel-asc-k=k-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelAsc.freq_increment"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-asc"
+      ]
     },
     {
       "id": "the-trs-alg-accel-asc",
@@ -2484,8 +2611,14 @@
         "alg-accel-asc-x=ak+1",
         "lem-freq-alg-accel-asc-k=k-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelAsc.total_reads"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-asc"
+      ]
     },
     {
       "id": "the-tws-alg-accel-asc",
@@ -2507,8 +2640,14 @@
         "lem-freq-alg-accel-asc-k=k-1",
         "lem-freq-alg-accel-asc-visit-v"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelAsc.total_writes"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-asc"
+      ]
     },
     {
       "id": "alg-accel-desc",
@@ -2521,8 +2660,15 @@
       ],
       "tier": "hard",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelDesc.correct",
+        "Thesis.AccelDesc.run_one"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-rule-desc"
+      ]
     },
     {
       "id": "lem-freq-alg-accel-desc-q=q-1",
@@ -2539,8 +2685,14 @@
         "alg-accel-desc-dq-eq-2",
         "alg-accel-desc-q=q-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelDesc.freq_decrement"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-desc"
+      ]
     },
     {
       "id": "lem-freq-alg-accel-desc-q=q+1-e+freq-alg-accel-desc-q=q+1-p",
@@ -2560,8 +2712,14 @@
         "alg-accel-desc-q=q-1",
         "lem-freq-alg-accel-desc-q=q-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelDesc.freq_increments"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-desc"
+      ]
     },
     {
       "id": "the-trs-alg-accel-desc",
@@ -2580,8 +2738,14 @@
         "alg-accel-desc-visit",
         "lem-freq-alg-accel-desc-q=q-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelDesc.total_reads"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-desc"
+      ]
     },
     {
       "id": "the-tws-alg-accel-desc",
@@ -2602,8 +2766,14 @@
         "lem-freq-alg-accel-desc-q=q+1-e+freq-alg-accel-desc-q=q+1-p",
         "lem-freq-alg-accel-desc-q=q-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.AccelDesc.total_writes"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-desc"
+      ]
     }
   ]
 }

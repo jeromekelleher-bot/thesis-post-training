@@ -1,0 +1,459 @@
+{
+  "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
+  "pre_edit_revision": "a132d939c35f7dd53c5bb3e94630e11816597a46",
+  "formal_revision": "ce4ccd22c4d3c4414459131a7715e30a5323050a",
+  "split": "counting-development",
+  "statement_review": "pending author review",
+  "human_active_minutes": null,
+  "capture": "git-snapshot",
+  "files": {
+    "lean/Thesis/Algorithms/AccelGen.lean": "7458f2e0986d85f06ec540bbb1ea71de667f1d400407108ca281fcc0b6a65c03",
+    "lean/Thesis/Algorithms/AccelGenCost.lean": "f3c87986f32be3251123c71778339ecb7326b0ff59336707015114a0d38617cb",
+    "lean/Thesis/Algorithms/LexMin.lean": "8fa7e4b894a02982a3d36ae890f06c046d75d8c6c352092933eb5a81ac25ffbc",
+    "lean/Thesis/Algorithms/ListingMachine.lean": "01de5769e805e435da423e586cebc082c74bff6344a5e8e8a356a22135e236bb",
+    "lean/Thesis/Algorithms/RecGen.lean": "f4d946ac726f9a3481ec71a1683a5382ed5184bbdd44eaca5a67c2d22363a28c",
+    "lean/Thesis/Algorithms/RecGenCost.lean": "9083eca733103fd330207b1a2e4819bef8905c11a387c7468e75baf4cf65fa11",
+    "lean/Thesis/Algorithms/RuleAsc.lean": "712b731aee705f964d5e5dae76fca1b041109a6c4eb4409665d94b70d3b6e5f0",
+    "lean/Thesis/Algorithms/RuleAscCount.lean": "f454862f586f5f2c07134dfd42770ca320cea6770d5a36d6dce24673116a721a",
+    "lean/Thesis/Algorithms/RuleGen.lean": "0da1e53697ce15aac5ab4018cb3b1adc7ec67df746db42bd5720cc2fbdba277b",
+    "lean/Thesis/Algorithms/RuleGenCorrect.lean": "b8fe4e61b06625f443f5516a1f4661465e6c507f53fff2d39c79c731cd795229",
+    "lean/Thesis/Algorithms/RuleGenCost.lean": "b2ce1d5a0e80a827bb39210ab29237e52b64b7b19b6795aa2d4bb540e3485b44",
+    "lean/Thesis/Generation/LexSucc.lean": "124d64a067c25cdbbb59039696ff82d80854bb66b2d86f4df14d6e7e6dc4341b",
+    "lean/Thesis/Generation/Terminal.lean": "e978281d8c78ce9b104777ac602ea8420705eb45d644a339078e110a6282651c",
+    "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
+    "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
+    "lean/Thesis/IRC/Counting.lean": "9407589189f1479f7313033a1e68e419a5d928f12a7fd654830c1b9201652924",
+    "lean/Thesis/IRC/Enumeration.lean": "fdd401e7e70bdbcf4cf4a5970dc6ba68dc66b124323e5909bd928b642e3e813f",
+    "lean/Thesis/IRC/Feasibility.lean": "490a2a1d43167a24c3f3060f7b41de3a76ffde359fab08f491fc6b298da9b8f9",
+    "lean/Thesis/PartitionAlgorithms/AccelAsc.lean": "12750e7facd5082c1b6e592311245c737c8e5fac24aee5d0d26380432cda94cb",
+    "lean/Thesis/PartitionAlgorithms/AccelDesc.lean": "2d35dc3201fd684ecfbc85998fbe3405b19bde857d994478a09a121dc9ec19a0",
+    "lean/Thesis/PartitionAlgorithms/Enumeration.lean": "77ec3ed5251b168cf586c56dfa9202cfaf05e86527866dd1682c25bf7e4e536e",
+    "lean/Thesis/PartitionAlgorithms/LogCosts.lean": "9ebc0f44b1c15d741ca0171c74f250d2deb032f642fd516c3bc3c54d35841dce",
+    "lean/Thesis/PartitionAlgorithms/RecAsc.lean": "6d39937182e7fc987a2a8c0a0011fabc7b801db4f4af09fc534e562480e30344",
+    "lean/Thesis/PartitionAlgorithms/RecDesc.lean": "69ad9eab4a8a18d1597b2449c7f8e5b4a401a9352c46af1ceef9ac3ec34abda2",
+    "lean/Thesis/PartitionAlgorithms/RuleDesc.lean": "3f9bdd8866cafa1d90d4b5f08bea89c27879b75ba9ea16949ffec30a33b9f7d4",
+    "lean/Thesis/PartitionAlgorithms/RuleDescSum.lean": "bf7d9430efdfc393719033c674c17a29adc7f55b0794afc909106b146d3c7419",
+    "lean/Thesis/PartitionTheory/Basic.lean": "619cf273c3bd5274f6f188b573136427e360139a73f3d46fa501ba85fce507aa",
+    "lean/Thesis/PartitionTheory/Descending.lean": "748a5e4e4ba8477320735824ad3996964149b81f0cef3fd9dc2ebc8d40c51141",
+    "lean/Thesis/Partitions.lean": "1b033b7d56d0415c7a5978f39ed20faeba00c3588d714d43988c71d2735af382",
+    "lean/lake-manifest.json": "1f0d0ab2f2792ebe28739200d4beec7946772af96ef110d83416a71accc9d522",
+    "lean/lakefile.toml": "af3801a45f1b304334ea070e6d02012250f34d2987fe09bbd9611f057a43f258",
+    "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
+    "thesis/gap/gap.tex": "21058be116440e51114c2bfc06a3be1fb9f4ad13b03fcf2d102c86d2a22455e3"
+  },
+  "targets": {
+    "alg-rec-asc": {
+      "file": "Thesis/PartitionAlgorithms/RecAsc.lean",
+      "declarations": [
+        "Thesis.RecAsc.correct",
+        "Thesis.RecAsc.agrees_with_recGen"
+      ],
+      "reading": "RecAsc on a fixed array halts, visits the ascending partitions with the given first-part lower bound in order, and agrees with the general recursive generator.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          285,
+          299
+        ]
+      }
+    },
+    "the-ti-alg-rec-asc": {
+      "file": "Thesis/PartitionAlgorithms/RecAsc.lean",
+      "declarations": [
+        "Thesis.RecAsc.total_invocations"
+      ],
+      "reading": "The unrestricted root RecAsc(n,1,1) makes exactly p(n) invocations.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          336,
+          338
+        ]
+      }
+    },
+    "cor-ai-alg-rec-asc": {
+      "file": "Thesis/PartitionAlgorithms/RecAsc.lean",
+      "declarations": [
+        "Thesis.RecAsc.average_invocations"
+      ],
+      "reading": "Every positive n has one invocation per generated partition on average.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          361,
+          363
+        ]
+      }
+    },
+    "cor-alg-rec-asc-cat": {
+      "file": "Thesis/PartitionAlgorithms/RecAsc.lean",
+      "declarations": [
+        "Thesis.RecAsc.constant_amortised"
+      ],
+      "reading": "Charge each successful loop iteration to its child. The whole-run operation count is bounded by a constant times p(n).",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          378,
+          380
+        ]
+      }
+    },
+    "alg-rec-desc": {
+      "file": "Thesis/PartitionAlgorithms/RecDesc.lean",
+      "declarations": [
+        "Thesis.RecDesc.repaired_exact",
+        "Thesis.RecDesc.repaired_correct",
+        "Thesis.RecDesc.printed_visits_wrong"
+      ],
+      "reading": "The printed line 8 leaves stale cells after a leaf. At n=6 one output is [3,1,2,1]. Moving the restoration outside the conditional yields lexicographic visits to all descending partitions.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          454,
+          471
+        ]
+      }
+    },
+    "lem-ti-alg-rec-desc-ndcf": {
+      "file": "Thesis/PartitionAlgorithms/RecDesc.lean",
+      "declarations": [
+        "Thesis.RecDesc.invocations_eq_ndcf",
+        "Thesis.RecDesc.run_invocations"
+      ],
+      "reading": "For 1 < m ≤ n, the number of calls is D(n,m)+D(n−1,m), with D counting partitions whose first part equals m. This count holds for both restoration conventions.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          583,
+          589
+        ]
+      }
+    },
+    "the-ti-alg-rec-desc": {
+      "file": "Thesis/PartitionAlgorithms/RecDesc.lean",
+      "declarations": [
+        "Thesis.RecDesc.total_invocations",
+        "Thesis.RecDesc.total_invocations_one"
+      ],
+      "reading": "For n>1 the root with sentinel makes p(n)+p(n−1) invocations. At n=1 there is exactly one.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          691,
+          693
+        ]
+      }
+    },
+    "cor-alg-rec-desc-cat": {
+      "file": "Thesis/PartitionAlgorithms/RecDesc.lean",
+      "declarations": [
+        "Thesis.RecDesc.constant_amortised"
+      ],
+      "reading": "The number of primitive listing operations is less than 10p(n) for n>1.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          747,
+          749
+        ]
+      }
+    },
+    "cor-ai-alg-rec-desc": {
+      "file": "Thesis/PartitionAlgorithms/RecDesc.lean",
+      "declarations": [
+        "Thesis.RecDesc.average_invocations"
+      ],
+      "reading": "The exact mean is 1+p(n−1)/p(n), strictly below 2 for n>1. The analytic estimate involving exp and a big-O remainder is outside the agreed scope.",
+      "coverage": "The exact ratio and strict bound are proved. The asymptotic error term is outside the scope in PLAN.md.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          767,
+          773
+        ]
+      }
+    },
+    "alg-rule-desc": {
+      "file": "Thesis/PartitionAlgorithms/RuleDesc.lean",
+      "declarations": [
+        "Thesis.RuleDesc.correct"
+      ],
+      "reading": "Use the scan cursor k on listing lines 6 and 9. The program halts and visits each descending partition exactly once in reverse lexicographic order.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1446,
+          1472
+        ]
+      }
+    },
+    "lem-freq-alg-rule-desc-k=k-1": {
+      "file": "Thesis/PartitionAlgorithms/RuleDesc.lean",
+      "declarations": [
+        "Thesis.RuleDesc.freq_decrement"
+      ],
+      "reading": "The line 8 scan decrements total 1−n+Σ_{1≤x<n}p(x), as an integer equality.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1532,
+          1551
+        ]
+      }
+    },
+    "lem-freq-alg-rule-desc-k=k+1": {
+      "file": "Thesis/PartitionAlgorithms/RuleDesc.lean",
+      "declarations": [
+        "Thesis.RuleDesc.freq_increment"
+      ],
+      "reading": "The line 16 increments total Σ_{1≤x<n}p(x).",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1561,
+          1573
+        ]
+      }
+    },
+    "the-trs-alg-rule-desc": {
+      "file": "Thesis/PartitionAlgorithms/RuleDesc.lean",
+      "declarations": [
+        "Thesis.RuleDesc.total_reads"
+      ],
+      "reading": "There are Σ_{1≤x≤n}p(x)−n indexed reads.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1582,
+          1591
+        ]
+      }
+    },
+    "the-tws-alg-rule-desc": {
+      "file": "Thesis/PartitionAlgorithms/RuleDesc.lean",
+      "declarations": [
+        "Thesis.RuleDesc.total_writes"
+      ],
+      "reading": "There are Σ_{1≤x≤n}p(x)−1 charged writes, plus one physical setup write.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1594,
+          1609
+        ]
+      }
+    },
+    "eqn-sum-pn-m-n'": {
+      "file": "Thesis/PartitionAlgorithms/RuleDescSum.lean",
+      "declarations": [
+        "Thesis.RuleDescSum.sum_pn_m_n_rightmost",
+        "Thesis.RuleDescSum.transition",
+        "Thesis.RuleDescSum.run_inner_loop"
+      ],
+      "reading": "For positive n, sum the integer floor n′/m minus the divisibility indicator over descending partitions except the all-ones partition. The sum is Σ_{1≤x<n}p(x), the count of RuleDesc inner iterations.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1635,
+          1645
+        ]
+      }
+    },
+    "alg-accel-asc": {
+      "file": "Thesis/PartitionAlgorithms/AccelAsc.lean",
+      "declarations": [
+        "Thesis.AccelAsc.correct",
+        "Thesis.AccelAsc.comparison"
+      ],
+      "reading": "The listing caches y and uses one setup write. It generates every ascending partition in lexicographic order, with the same ordered visits as AccelGen specialized to the identity restriction.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2292,
+          2321
+        ]
+      }
+    },
+    "lem-freq-alg-accel-asc-visit-v": {
+      "file": "Thesis/PartitionAlgorithms/AccelAsc.lean",
+      "declarations": [
+        "Thesis.AccelAsc.freq_visit_nonterminal"
+      ],
+      "reading": "The nonterminal visit executes p(n−2) times.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2379,
+          2413
+        ]
+      }
+    },
+    "lem-freq-alg-accel-asc-k=k-1": {
+      "file": "Thesis/PartitionAlgorithms/AccelAsc.lean",
+      "declarations": [
+        "Thesis.AccelAsc.freq_decrement"
+      ],
+      "reading": "The outer decrement executes p(n)−p(n−2) times.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2415,
+          2426
+        ]
+      }
+    },
+    "lem-freq-alg-accel-asc-k=k+1": {
+      "file": "Thesis/PartitionAlgorithms/AccelAsc.lean",
+      "declarations": [
+        "Thesis.AccelAsc.freq_increment"
+      ],
+      "reading": "The inner increment executes p(n)−p(n−2)−1 times.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2428,
+          2439
+        ]
+      }
+    },
+    "the-trs-alg-accel-asc": {
+      "file": "Thesis/PartitionAlgorithms/AccelAsc.lean",
+      "declarations": [
+        "Thesis.AccelAsc.total_reads"
+      ],
+      "reading": "The read total is p(n)−p(n−2).",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2450,
+          2458
+        ]
+      }
+    },
+    "the-tws-alg-accel-asc": {
+      "file": "Thesis/PartitionAlgorithms/AccelAsc.lean",
+      "declarations": [
+        "Thesis.AccelAsc.total_writes"
+      ],
+      "reading": "There are 2p(n)−1 charged writes, or 2p(n) physical writes including the initializer.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2461,
+          2474
+        ]
+      }
+    },
+    "alg-accel-desc": {
+      "file": "Thesis/PartitionAlgorithms/AccelDesc.lean",
+      "declarations": [
+        "Thesis.AccelDesc.correct",
+        "Thesis.AccelDesc.run_one"
+      ],
+      "reading": "For n≥2 the listing visits every descending partition in reverse lexicographic order. Its printed n=1 input faults on any finite array.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2583,
+          2622
+        ]
+      }
+    },
+    "lem-freq-alg-accel-desc-q=q-1": {
+      "file": "Thesis/PartitionAlgorithms/AccelDesc.lean",
+      "declarations": [
+        "Thesis.AccelDesc.freq_decrement"
+      ],
+      "reading": "For n≥2 the number of cursor decrements is p(n−2).",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2666,
+          2675
+        ]
+      }
+    },
+    "lem-freq-alg-accel-desc-q=q+1-e+freq-alg-accel-desc-q=q+1-p": {
+      "file": "Thesis/PartitionAlgorithms/AccelDesc.lean",
+      "declarations": [
+        "Thesis.AccelDesc.freq_increments"
+      ],
+      "reading": "For n≥2 the two cursor-increment lines together execute p(n−2)−1 times.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2677,
+          2690
+        ]
+      }
+    },
+    "the-trs-alg-accel-desc": {
+      "file": "Thesis/PartitionAlgorithms/AccelDesc.lean",
+      "declarations": [
+        "Thesis.AccelDesc.total_reads"
+      ],
+      "reading": "For n≥2 the read total is 2p(n)−p(n−2)−2.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2700,
+          2710
+        ]
+      }
+    },
+    "the-tws-alg-accel-desc": {
+      "file": "Thesis/PartitionAlgorithms/AccelDesc.lean",
+      "declarations": [
+        "Thesis.AccelDesc.total_writes"
+      ],
+      "reading": "For n≥2 the charged write total is p(n)+p(n−2)−2, plus n setup writes.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2713,
+          2727
+        ]
+      }
+    }
+  },
+  "task_roles": {
+    "source result": [
+      "Thesis.RecAsc.correct",
+      "Thesis.RecAsc.agrees_with_recGen",
+      "Thesis.RecAsc.total_invocations",
+      "Thesis.RecAsc.average_invocations",
+      "Thesis.RecAsc.constant_amortised",
+      "Thesis.RecDesc.repaired_exact",
+      "Thesis.RecDesc.repaired_correct",
+      "Thesis.RecDesc.printed_visits_wrong",
+      "Thesis.RecDesc.invocations_eq_ndcf",
+      "Thesis.RecDesc.run_invocations",
+      "Thesis.RecDesc.total_invocations",
+      "Thesis.RecDesc.total_invocations_one",
+      "Thesis.RecDesc.constant_amortised",
+      "Thesis.RecDesc.average_invocations",
+      "Thesis.RuleDesc.correct",
+      "Thesis.RuleDesc.freq_decrement",
+      "Thesis.RuleDesc.freq_increment",
+      "Thesis.RuleDesc.total_reads",
+      "Thesis.RuleDesc.total_writes",
+      "Thesis.RuleDescSum.sum_pn_m_n_rightmost",
+      "Thesis.RuleDescSum.transition",
+      "Thesis.RuleDescSum.run_inner_loop",
+      "Thesis.AccelAsc.correct",
+      "Thesis.AccelAsc.comparison",
+      "Thesis.AccelAsc.freq_visit_nonterminal",
+      "Thesis.AccelAsc.freq_decrement",
+      "Thesis.AccelAsc.freq_increment",
+      "Thesis.AccelAsc.total_reads",
+      "Thesis.AccelAsc.total_writes",
+      "Thesis.AccelDesc.correct",
+      "Thesis.AccelDesc.run_one",
+      "Thesis.AccelDesc.freq_decrement",
+      "Thesis.AccelDesc.freq_increments",
+      "Thesis.AccelDesc.total_reads",
+      "Thesis.AccelDesc.total_writes"
+    ]
+  }
+}

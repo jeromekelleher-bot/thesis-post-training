@@ -31,86 +31,156 @@
     "alg-lexmin'": {
       "file": "Thesis/Algorithms/LexMinPrime.lean",
       "declarations": [
-        "run_exact"
+        "Thesis.LexMinPrime.run_exact"
       ],
-      "reading": "Execute the two return paths of the fixed-buffer LexMin′ listing and count actual writes."
+      "reading": "Execute the two return paths of the fixed-buffer LexMin′ listing and count actual writes.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1552,
+          1575
+        ]
+      }
     },
     "the-alg-lexmin'-correctness": {
       "file": "Thesis/Algorithms/LexMinPrime.lean",
       "declarations": [
-        "correct"
+        "Thesis.LexMinPrime.correct"
       ],
-      "reading": "LexMin′ returns the lexicographically least admissible composition for every positive nondecreasing restriction and 1 ≤ m ≤ n."
+      "reading": "LexMin′ returns the lexicographically least admissible composition for every positive nondecreasing restriction and 1 ≤ m ≤ n.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1577,
+          1580
+        ]
+      }
     },
     "lem-lexmin-terminal-nonterminal": {
       "file": "Thesis/Algorithms/LexMinPrime.lean",
       "declarations": [
-        "return_line"
+        "Thesis.LexMinPrime.return_line"
       ],
-      "reading": "The two return lines distinguish nonterminal and terminal minima."
+      "reading": "The two return lines distinguish nonterminal and terminal minima.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1656,
+          1662
+        ]
+      }
     },
     "alg-accel-gen": {
       "file": "Thesis/Algorithms/AccelGen.lean",
       "declarations": [
-        "run_exact"
+        "Thesis.AccelGen.run_exact"
       ],
-      "reading": "Classify each visit of the actual accelerated generator by source line and retain its sorted sequence."
+      "reading": "Classify each visit of the actual accelerated generator by source line and retain its sorted sequence.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1704,
+          1735
+        ]
+      }
     },
     "the-alg-accel-gen-correctness": {
       "file": "Thesis/Algorithms/AccelGen.lean",
       "declarations": [
-        "correct"
+        "Thesis.AccelGen.correct"
       ],
-      "reading": "The accelerated generator terminates and visits the bounded admissible compositions exactly once in lexicographic order."
+      "reading": "The accelerated generator terminates and visits the bounded admissible compositions exactly once in lexicographic order.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1737,
+          1741
+        ]
+      }
     },
     "lem-freq-alg-accel-gen-visit-v": {
       "file": "Thesis/Algorithms/AccelGenCost.lean",
       "declarations": [
-        "freq_visit_nonterminal"
+        "Thesis.AccelGen.freq_visit_nonterminal"
       ],
-      "reading": "Line 18 visits each nonterminal composition once."
+      "reading": "Line 18 visits each nonterminal composition once.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1830,
+          1847
+        ]
+      }
     },
     "lem-freq-alg-accel-gen-k=k-1": {
       "file": "Thesis/Algorithms/AccelGenCost.lean",
       "declarations": [
-        "freq_decrement"
+        "Thesis.AccelGen.freq_decrement"
       ],
-      "reading": "Line 6 occurs once per terminal composition."
+      "reading": "Line 6 occurs once per terminal composition.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1861,
+          1873
+        ]
+      }
     },
     "lem-freq-alg-accel-gen-k=k+1": {
       "file": "Thesis/Algorithms/AccelGenCost.lean",
       "declarations": [
-        "freq_increment"
+        "Thesis.AccelGen.freq_increment"
       ],
-      "reading": "Line 12 occurs T−1 times by cursor balance."
+      "reading": "Line 12 occurs T−1 times by cursor balance.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1875,
+          1883
+        ]
+      }
     },
     "the-trs-alg-accel-gen": {
       "file": "Thesis/Algorithms/AccelGenCost.lean",
       "declarations": [
-        "total_reads"
+        "Thesis.AccelGen.total_reads"
       ],
-      "reading": "Each of the T outer iterations performs two indexed reads."
+      "reading": "Each of the T outer iterations performs two indexed reads.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1894,
+          1900
+        ]
+      }
     },
     "the-tws-alg-accel-gen": {
       "file": "Thesis/Algorithms/AccelGenCost.lean",
       "declarations": [
-        "total_writes"
+        "Thesis.AccelGen.total_writes"
       ],
-      "reading": "The loop performs 2C−1 writes. Its two setup assignments give 2C+1 writes over the whole listing."
+      "reading": "The loop performs 2C−1 writes. Its two setup assignments give 2C+1 writes over the whole listing.",
+      "source": {
+        "path": "thesis/girc/girc.tex",
+        "lines": [
+          1902,
+          1916
+        ]
+      }
     }
   },
   "task_roles": {
     "source result": [
-      "run_exact",
-      "correct",
-      "return_line",
-      "run_exact",
-      "correct",
-      "freq_visit_nonterminal",
-      "freq_decrement",
-      "freq_increment",
-      "total_reads",
-      "total_writes"
+      "Thesis.LexMinPrime.run_exact",
+      "Thesis.LexMinPrime.correct",
+      "Thesis.LexMinPrime.return_line",
+      "Thesis.AccelGen.run_exact",
+      "Thesis.AccelGen.correct",
+      "Thesis.AccelGen.freq_visit_nonterminal",
+      "Thesis.AccelGen.freq_decrement",
+      "Thesis.AccelGen.freq_increment",
+      "Thesis.AccelGen.total_reads",
+      "Thesis.AccelGen.total_writes"
     ]
   }
 }

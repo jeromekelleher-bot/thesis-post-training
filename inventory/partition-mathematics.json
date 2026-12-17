@@ -35,180 +35,327 @@
     "def-ascending-composition": {
       "file": "Thesis/PartitionTheory/Basic.lean",
       "declarations": [
-        "isAscending_iff_isIRC"
+        "Thesis.PartitionTheory.isAscending_iff_isIRC"
       ],
-      "reading": "Positive ascending compositions are exactly the compositions interpart restricted by the identity function."
+      "reading": "Positive ascending compositions are exactly the compositions interpart restricted by the identity function.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          99,
+          104
+        ]
+      }
     },
     "def-ascending-composition-functions": {
       "file": "Thesis/PartitionTheory/Basic.lean",
       "declarations": [
-        "AFrom_eq_C",
-        "A_eq_partitionCount"
+        "Thesis.PartitionTheory.AFrom_eq_C",
+        "Thesis.PartitionTheory.A_eq_partitionCount"
       ],
-      "reading": "The lower first-part bound gives the bounded IRC count. Without that bound the cardinality equals the partition function for positive totals."
+      "reading": "The lower first-part bound gives the bounded IRC count. Without that bound the cardinality equals the partition function for positive totals.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          108,
+          115
+        ]
+      }
     },
     "def-descending-composition": {
       "file": "Thesis/PartitionTheory/Basic.lean",
       "declarations": [
-        "isDescending_reverse"
+        "Thesis.PartitionTheory.isDescending_reverse"
       ],
-      "reading": "Reversal identifies descending and ascending compositions of the same total."
+      "reading": "Reversal identifies descending and ascending compositions of the same total.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          136,
+          142
+        ]
+      }
     },
     "def-descending-composition-functions": {
       "file": "Thesis/PartitionTheory/Descending.lean",
       "declarations": [
-        "DFirst_eq_card",
-        "D_eq_sum"
+        "Thesis.PartitionTheory.DFirst_eq_card",
+        "Thesis.PartitionTheory.D_eq_sum"
       ],
-      "reading": "Group descending compositions by the exact value of the first part and take their cardinalities."
+      "reading": "Group descending compositions by the exact value of the first part and take their cardinalities.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          147,
+          154
+        ]
+      }
     },
     "def-lexminA": {
       "file": "Thesis/PartitionTheory/LexOrder.lean",
       "declarations": [
-        "isMinimum_iff"
+        "Thesis.PartitionTheory.isMinimum_iff"
       ],
-      "reading": "The ascending minimum is the unique least bounded ascending composition under the reviewed lexicographic order."
+      "reading": "The ascending minimum is the unique least bounded ascending composition under the reviewed lexicographic order.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          974,
+          977
+        ]
+      }
     },
     "def-lexsuccA": {
       "file": "Thesis/PartitionTheory/LexOrder.lean",
       "declarations": [
-        "isSuccessor_iff"
+        "Thesis.PartitionTheory.isSuccessor_iff"
       ],
-      "reading": "The next ascending composition is strictly greater and is below every other strictly greater admissible composition."
+      "reading": "The next ascending composition is strictly greater and is below every other strictly greater admissible composition.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          995,
+          999
+        ]
+      }
     },
     "lem-lexminA": {
       "file": "Thesis/PartitionTheory/LexOrder.lean",
       "declarations": [
-        "minimum_eq_lexMinA"
+        "Thesis.PartitionTheory.minimum_eq_lexMinA"
       ],
-      "reading": "For positive m ≤ n the least ascending composition repeats the minimum part and then appends the remainder."
+      "reading": "For positive m ≤ n the least ascending composition repeats the minimum part and then appends the remainder.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1018,
+          1026
+        ]
+      }
     },
     "the-lexsuccA": {
       "file": "Thesis/PartitionTheory/LexOrder.lean",
       "declarations": [
-        "lexsuccA"
+        "Thesis.PartitionTheory.lexsuccA"
       ],
-      "reading": "Keep the prefix before the last pair and replace that pair by the minimum ascending suffix with increased lower bound."
+      "reading": "Keep the prefix before the last pair and replace that pair by the minimum ascending suffix with increased lower bound.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1074,
+          1084
+        ]
+      }
     },
     "the-ak-pn": {
       "file": "Thesis/PartitionTheory/PeripheralSum.lean",
       "declarations": [
-        "ak_pn",
-        "ak_pn_odd"
+        "Thesis.PartitionTheory.ak_pn",
+        "Thesis.PartitionTheory.ak_pn_odd"
       ],
-      "reading": "Sum the floored ratios of the last two parts, using zero as the penultimate part of a singleton; the normalized sum gives p(n) and the simplified sum is odd."
+      "reading": "Sum the floored ratios of the last two parts, using zero as the penultimate part of a singleton; the normalized sum gives p(n) and the simplified sum is odd.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1266,
+          1276
+        ]
+      }
     },
     "partition-count-increasing": {
       "file": "Thesis/PartitionTheory/Growth.lean",
       "declarations": [
-        "partitionCount_lt"
+        "Thesis.PartitionTheory.partitionCount_lt"
       ],
-      "reading": "The partition count strictly exceeds its predecessor at positive n greater than one."
+      "reading": "The partition count strictly exceeds its predecessor at positive n greater than one.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          754,
+          755
+        ]
+      }
     },
     "total-ones": {
       "file": "Thesis/PartitionTheory/Growth.lean",
       "declarations": [
-        "total_ones_printed"
+        "Thesis.PartitionTheory.total_ones_printed"
       ],
-      "reading": "Count all occurrences of part one across partitions of a positive n, including the p(0) term."
+      "reading": "Count all occurrences of part one across partitions of a positive n, including the p(0) term.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1545,
+          1550
+        ]
+      }
     },
     "def-terminal-ascending-compositions": {
       "file": "Thesis/PartitionTheory/Terminal.lean",
       "declarations": [
-        "isTerminal_iff"
+        "Thesis.PartitionTheory.isTerminal_iff"
       ],
-      "reading": "A singleton is terminal, and a longer ascending composition is terminal when its last part is at least twice its penultimate part."
+      "reading": "A singleton is terminal, and a longer ascending composition is terminal when its last part is at least twice its penultimate part.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1895,
+          1903
+        ]
+      }
     },
     "def-nonterminal-ascending-compositions": {
       "file": "Thesis/PartitionTheory/Terminal.lean",
       "declarations": [
-        "isNonterminal_iff"
+        "Thesis.PartitionTheory.isNonterminal_iff"
       ],
-      "reading": "A nonsingleton ascending composition is nonterminal when twice its penultimate part exceeds its last part."
+      "reading": "A nonsingleton ascending composition is nonterminal when twice its penultimate part exceeds its last part.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1905,
+          1912
+        ]
+      }
     },
     "lem-mx-leq-n-implies-x-leq-n-over-m": {
       "file": "Thesis/PartitionTheory/Floor.lean",
       "declarations": [
-        "mul_le_iff_le_div"
+        "Thesis.PartitionTheory.mul_le_iff_le_div"
       ],
-      "reading": "For positive divisor m, multiplication and floor division give equivalent upper bounds."
+      "reading": "For positive divisor m, multiplication and floor division give equivalent upper bounds.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          1985,
+          1988
+        ]
+      }
     },
     "the-nac-iter": {
       "file": "Thesis/PartitionTheory/Terminal.lean",
       "declarations": [
-        "nac_iter"
+        "Thesis.PartitionTheory.nac_iter"
       ],
-      "reading": "Separate the singleton and sum over all admissible initial parts up to floor(n/2)."
+      "reading": "Separate the singleton and sum over all admissible initial parts up to floor(n/2).",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2009,
+          2014
+        ]
+      }
     },
     "the-ntac-iter": {
       "file": "Thesis/PartitionTheory/Terminal.lean",
       "declarations": [
-        "ntac_iter"
+        "Thesis.PartitionTheory.ntac_iter"
       ],
-      "reading": "The terminal recurrence sums up to floor(n/3), with the singleton as the base."
+      "reading": "The terminal recurrence sums up to floor(n/3), with the singleton as the base.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2040,
+          2045
+        ]
+      }
     },
     "lem-x-leq-floor-n--x-m": {
       "file": "Thesis/PartitionTheory/Floor.lean",
       "declarations": [
-        "le_floor_sub_iff"
+        "Thesis.PartitionTheory.le_floor_sub_iff"
       ],
-      "reading": "Transport the bound through floor division and subtraction using the positive divisor."
+      "reading": "Transport the bound through floor division and subtraction using the positive divisor.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2080,
+          2083
+        ]
+      }
     },
     "lem-ascending-tail-ones": {
       "file": "Thesis/PartitionTheory/Terminal.lean",
       "declarations": [
-        "ascending_tail_ones"
+        "Thesis.PartitionTheory.ascending_tail_ones"
       ],
-      "reading": "Both sums in the specified ranges are sums of ones and have equal lengths."
+      "reading": "Both sums in the specified ranges are sums of ones and have equal lengths.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2115,
+          2121
+        ]
+      }
     },
     "the-ntac": {
       "file": "Thesis/PartitionTheory/Terminal.lean",
       "declarations": [
-        "ntac_sub"
+        "Thesis.PartitionTheory.ntac_sub"
       ],
-      "reading": "Count terminal ascending compositions by subtracting the bounded count of total n−2 on the source domain."
+      "reading": "Count terminal ascending compositions by subtracting the bounded count of total n−2 on the source domain.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2163,
+          2166
+        ]
+      }
     },
     "cor-ntac": {
       "file": "Thesis/PartitionTheory/Terminal.lean",
       "declarations": [
-        "cor_ntac"
+        "Thesis.PartitionTheory.cor_ntac"
       ],
-      "reading": "T(n) = p(n) − p(n−2) for positive n; use integer partition-count indices at n = 1 and n = 2."
+      "reading": "T(n) = p(n) − p(n−2) for positive n; use integer partition-count indices at n = 1 and n = 2.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2219,
+          2221
+        ]
+      }
     },
     "cor-nnac": {
       "file": "Thesis/PartitionTheory/Terminal.lean",
       "declarations": [
-        "cor_nnac"
+        "Thesis.PartitionTheory.cor_nnac"
       ],
-      "reading": "The nonterminal count is p(n−2) for all positive n, including n = 1."
+      "reading": "The nonterminal count is p(n−2) for all positive n, including n = 1.",
+      "source": {
+        "path": "thesis/gap/gap.tex",
+        "lines": [
+          2229,
+          2231
+        ]
+      }
     }
   },
   "task_roles": {
     "source result": [
-      "isAscending_iff_isIRC",
-      "AFrom_eq_C",
-      "A_eq_partitionCount",
-      "isDescending_reverse",
-      "DFirst_eq_card",
-      "D_eq_sum",
-      "isMinimum_iff",
-      "isSuccessor_iff",
-      "minimum_eq_lexMinA",
-      "lexsuccA",
-      "ak_pn",
-      "ak_pn_odd",
-      "partitionCount_lt",
-      "total_ones_printed",
-      "isTerminal_iff",
-      "isNonterminal_iff",
-      "mul_le_iff_le_div",
-      "nac_iter",
-      "ntac_iter",
-      "le_floor_sub_iff",
-      "ascending_tail_ones",
-      "ntac_sub",
-      "cor_ntac",
-      "cor_nnac"
+      "Thesis.PartitionTheory.isAscending_iff_isIRC",
+      "Thesis.PartitionTheory.AFrom_eq_C",
+      "Thesis.PartitionTheory.A_eq_partitionCount",
+      "Thesis.PartitionTheory.isDescending_reverse",
+      "Thesis.PartitionTheory.DFirst_eq_card",
+      "Thesis.PartitionTheory.D_eq_sum",
+      "Thesis.PartitionTheory.isMinimum_iff",
+      "Thesis.PartitionTheory.isSuccessor_iff",
+      "Thesis.PartitionTheory.minimum_eq_lexMinA",
+      "Thesis.PartitionTheory.lexsuccA",
+      "Thesis.PartitionTheory.ak_pn",
+      "Thesis.PartitionTheory.ak_pn_odd",
+      "Thesis.PartitionTheory.partitionCount_lt",
+      "Thesis.PartitionTheory.total_ones_printed",
+      "Thesis.PartitionTheory.isTerminal_iff",
+      "Thesis.PartitionTheory.isNonterminal_iff",
+      "Thesis.PartitionTheory.mul_le_iff_le_div",
+      "Thesis.PartitionTheory.nac_iter",
+      "Thesis.PartitionTheory.ntac_iter",
+      "Thesis.PartitionTheory.le_floor_sub_iff",
+      "Thesis.PartitionTheory.ascending_tail_ones",
+      "Thesis.PartitionTheory.ntac_sub",
+      "Thesis.PartitionTheory.cor_ntac",
+      "Thesis.PartitionTheory.cor_nnac"
     ]
   }
 }

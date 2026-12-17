@@ -22,16 +22,23 @@
     "tabulate-complexity": {
       "file": "Thesis/Algorithms/TabulateCost.lean",
       "declarations": [
-        "exact_cost",
-        "quadratic_bound"
+        "Thesis.Tabulate.exact_cost",
+        "Thesis.Tabulate.quadratic_bound"
       ],
-      "reading": "Count successful row appends and stored count cells. Uniform per-row and per-iteration budgets, including restriction evaluation and arithmetic, give a quadratic unit-cost bound."
+      "reading": "Count successful row appends and stored count cells. Uniform per-row and per-iteration budgets, including restriction evaluation and arithmetic, give a quadratic unit-cost bound.",
+      "source": {
+        "path": "thesis/irc/irc.tex",
+        "lines": [
+          1078,
+          1081
+        ]
+      }
     }
   },
   "task_roles": {
     "source result": [
-      "exact_cost",
-      "quadratic_bound"
+      "Thesis.Tabulate.exact_cost",
+      "Thesis.Tabulate.quadratic_bound"
     ]
   }
 }
