@@ -28,8 +28,11 @@
       ],
       "tier": "easy",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.IRC.isIRC_iff_composition"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "def-interpart-restriction",
@@ -129,8 +132,11 @@
       ],
       "tier": "easy",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.IRC.feasible_forward"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 305
     },
     {
@@ -144,8 +150,11 @@
       ],
       "tier": "easy",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.IRC.feasible_backward"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 323
     },
     {
@@ -320,8 +329,11 @@
         "eqn-conditional-restrictions-one-case",
         "eqn-conditional-restrictions-three-cases"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.IRC.conditional_nondecreasing"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 720
     },
     {
@@ -703,8 +715,11 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.IRC.generates_iff_counts"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "the-contiguity-of-feasible-initial-parts",
@@ -717,8 +732,11 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.IRC.contiguity"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 215
     },
     {
@@ -735,8 +753,11 @@
         "the-contiguity-of-feasible-initial-parts",
         "the-feasible-initial-parts"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.IRC.only_singleton"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 230
     },
     {
@@ -1123,8 +1144,11 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Terminal.mem_terminals_iff"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "def-nonterminal-compositions",
@@ -1137,8 +1161,11 @@
       ],
       "tier": "medium",
       "candidate_refs": [],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.Terminal.mem_nonterminals_iff"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed"
     },
     {
       "id": "lem-nonterminal-lexmin-two-parts",
@@ -1153,8 +1180,11 @@
       "candidate_refs": [
         "the-lexmin"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.Terminal.lexmin_two_parts"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 1354
     },
     {
@@ -1172,8 +1202,11 @@
         "the-lexmin",
         "the-lexsucc"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.Terminal.nonterminal_lexsucc"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 1407
     },
     {
@@ -1189,8 +1222,11 @@
       "candidate_refs": [
         "eqn-nirc"
       ],
-      "declarations": [],
-      "status": "indexed",
+      "declarations": [
+        "Thesis.Terminal.T_recurrence"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
       "through_proof": 1464
     },
     {

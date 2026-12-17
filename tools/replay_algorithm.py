@@ -64,7 +64,7 @@ def main(default_batch=None):
     frozen = {file: module}
     for path, digest in inv["files"].items():
         if args.check_current:
-            reviewed = inv["author_review"]["module_sha256"] if path == file else digest
+            reviewed = inv.get("author_review", {}).get("module_sha256", digest) if path == file else digest
             check(sha((ROOT / path).read_text()) == reviewed, f"current source mismatch: {path}")
         if path not in frozen:
             current = ROOT / path

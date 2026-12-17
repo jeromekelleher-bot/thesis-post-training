@@ -282,3 +282,19 @@ review found no further issue in the code it received. Four isolated source
 completions passed the axiom audit, and strict replay reproduced three rejected
 compiler submissions. The recorded compiler timings measure replay of the
 saved authoring snapshots.
+
+## Terminal and nonterminal compositions
+
+The recurrence proof handles compositions of length at least three by bounding
+the sum of the first three parts. The thesis explicitly considers only the
+two-part case. Applying the displayed recurrence at a base case would give
+two terminal compositions for unrestricted (n,m) = (2,1), where there is
+only one. The finite-set definitions also recover the 5 terminal and 10
+nonterminal distinct partitions in the thesis figure for n = 12.
+
+The terminal batch contributes five isolated source completions, and the
+feasibility and generation definitions contribute seven. Their reviews remain
+pending with the author. The terminal authoring trace stores public tool
+actions, edits and compiler outcomes. Its proof records retain the attempted
+kernel decision on the partitions of 12 and the explicit enumeration that
+replaced it.

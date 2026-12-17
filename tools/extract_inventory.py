@@ -39,6 +39,18 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
+    "def-composition": ["Thesis.IRC.isIRC_iff_composition"],
+    "lem-x-feasible-forward": ["Thesis.IRC.feasible_forward"],
+    "lem-x-feasible-backward": ["Thesis.IRC.feasible_backward"],
+    "lem-conditional-restriction-functions-nondecreasing": ["Thesis.IRC.conditional_nondecreasing"],
+    "the-contiguity-of-feasible-initial-parts": ["Thesis.IRC.contiguity"],
+    "cor-nondecreasing-n-feasible": ["Thesis.IRC.only_singleton"],
+    "def-generate": ["Thesis.IRC.generates_iff_counts"],
+    "def-terminal-compositions": ["Thesis.Terminal.mem_terminals_iff"],
+    "def-nonterminal-compositions": ["Thesis.Terminal.mem_nonterminals_iff"],
+    "lem-nonterminal-lexmin-two-parts": ["Thesis.Terminal.lexmin_two_parts"],
+    "the-nonterminal-lexsucc": ["Thesis.Terminal.nonterminal_lexsucc"],
+    "the-ntirc": ["Thesis.Terminal.T_recurrence"],
     "lem-freq-alg-rule-gen-k=k-1": ["Thesis.RuleGen.decrements_exact"],
     "lem-freq-alg-rule-gen-k=k+1": ["Thesis.RuleGen.increments_exact"],
     "the-trs-alg-rule-gen": ["Thesis.RuleGen.reads_exact"],
