@@ -35,10 +35,26 @@ for the restrictions in all thirteen rows of the Chapter 3 identity table.
 The total 2C - 1 is particular to interpart restrictions. The ten partitions of 10 into odd
 parts need 25 writes, not 19, because merging two odd parts leaves the class.
 
+### The tree and terminal compositions
+
+Call l the parent of every composition it gives. This makes the class a rooted tree with root
+[n], in which l has μ(l) children, so ∑ μ(l) = C(n, m) - 1 counts its edges. The leaves are as
+numerous as the terminal compositions of Definition 4.5, which answers the question left open
+after Theorem 4.11 of how T relates to C.
+
+| Result | Declaration |
+|---|---|
+| The class is a tree, and l has μ(l) children | `graph_isTree`, `card_children` |
+| T(n, m) is the number of leaves | `T_eq_leaves` |
+| T(n) counts the compositions with y ≤ σ(x+1) | `T_eq_card_last_two` |
+| T(n, m) = C(n, m) - C(n-r-1, m) for σ(x) = rx + d | `T_affine` |
+
 ## Layout
 
 - `Extensions/SuccessorBijection.lean`: the bijection and the general identities
 - `Extensions/SuccessorSums.lean`: the closed forms for each class
+- `Extensions/SuccessorTree.lean`: the tree
+- `Extensions/TerminalCount.lean`: terminal compositions and leaves
 - `Extensions/Background/`: definitions and lemmas copied from `../lean` at commit c2d415c on
   the branch `batch/thesis-continuation`, with the root namespace renamed. Each section names its
   source file. Later changes in `../lean` are not picked up.

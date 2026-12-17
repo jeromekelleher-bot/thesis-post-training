@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.List.Lex
 public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Set.Card
 public import Mathlib.Tactic.Common
 
 @[expose] public section
@@ -277,6 +278,29 @@ theorem exists_last_pair {l : List Nat} (h : 2 ≤ l.length) :
       simp at this
       omega
     | cons a r => exact ⟨r.reverse, a, z, by simpa using congrArg List.reverse e⟩
+
+/-- `def-terminal-compositions`, lines 1300–1308. With k the length of l, the thesis parts
+a_{k-1} and a_k are the zero-based entries k-2 and k-1. -/
+def IsTerminal (σ : Nat → Nat) (l : List Nat) : Prop :=
+  l.length = 1 ∨ ∃ _ : 2 ≤ l.length,
+    σ l[l.length - 2] + σ (σ l[l.length - 2]) ≤ l[l.length - 1]
+
+/-- The terminal compositions in S(n, m), lines 1305–1306. -/
+def terminalSet (σ : Nat → Nat) (n m : Nat) : Set (List Nat) :=
+  {l | Bounded σ n m l ∧ IsTerminal σ l}
+
+/-- The number of terminal compositions, lines 1306–1307. -/
+noncomputable def T (σ : Nat → Nat) (n m : Nat) : Nat := (terminalSet σ n m).ncard
+
+theorem isTerminal_append_pair (σ : Nat → Nat) (front : List Nat) (a z : Nat) :
+    IsTerminal σ (front ++ [a, z]) ↔ σ a + σ (σ a) ≤ z := by
+  simp [IsTerminal]
+
+/-- A new first part does not affect terminality when at least two parts follow it. -/
+theorem isTerminal_cons (σ : Nat → Nat) (x : Nat) {t : List Nat} (h : 2 ≤ t.length) :
+    IsTerminal σ (x :: t) ↔ IsTerminal σ t := by
+  obtain ⟨front, a, z, rfl⟩ := exists_last_pair h
+  rw [← List.cons_append, isTerminal_append_pair, isTerminal_append_pair]
 
 end Extensions.Terminal
 
