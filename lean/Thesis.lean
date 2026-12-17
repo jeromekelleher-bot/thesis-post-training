@@ -17,3 +17,5 @@ public import Thesis.Algorithms.RuleGenCost
 public import Thesis.Generation.Terminal
 public import Thesis.IRC.Feasibility
 public import Thesis.IRC.IdentityTable
+public import Thesis.Algorithms.LexMinPrime
+public import Thesis.Algorithms.AccelGenCost
