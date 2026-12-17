@@ -9,7 +9,7 @@ from batch_manifests import batch_manifests
 from counting_attempt import snapshots
 from pilot_snapshot import LEAN, ROOT, build_package, check, sha
 from replay_counting import replay, tasks
-from source_migration import audited_imports, current_matches, verify
+from source_migration import audited_imports, current_matches, verify, verify_extension
 from validate_datasets import check_proof, classify, pinned_environment, records, rejection_reason
 
 
@@ -52,6 +52,9 @@ def check_current(batch, inv, file, pairs, reviewed, migrated, seed):
     print(f"Current {batch} theorems audited.", flush=True)
     if migrated:
         verify(reviewed, seed)
+    elif any(current_matches(p, reviewed[p], recorded=reviewed) == "extended"
+             for p in ("lean/lake-manifest.json", "lean/lakefile.toml") if p in reviewed):
+        verify_extension(reviewed, seed)
 
 
 def main(default_batch=None):
@@ -82,7 +85,7 @@ def main(default_batch=None):
             # A pending review can be recorded as null.
             review = inv.get("author_review") or {}
             reviewed[path] = review.get("module_sha256", digest) if path == file else digest
-            match = current_matches(path, reviewed[path])
+            match = current_matches(path, reviewed[path], recorded=inv["files"])
             check(match, f"current source mismatch: {path}")
             migrated |= match == "migrated"
         if path not in frozen:

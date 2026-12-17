@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 import batch_manifests
-from pilot_snapshot import LEAN, ROOT, check, sha
+from pilot_snapshot import LEAN, ROOT, check, lock_is_current, package_directory, sha
 from split_checks import (check_recorded_contexts, documented_exposures, recorded_tasks, source_overlaps,
                           split_exposures)
 from validate_datasets import check_proof, pinned_environment
@@ -164,7 +164,7 @@ def lake(work, *args, required=True):
 def package_problem(directory, packages):
     """Explain why installed packages differ from the locked ones, or return None."""
     for package in packages:
-        path = directory / package["name"]
+        path = directory / package_directory(package)
         if not (path / ".git").exists() or git("rev-parse", "HEAD", cwd=path).strip() != package["rev"]:
             return f"package is not installed at its locked revision: {package['name']}"
         if git("status", "--porcelain", "--untracked-files=no", cwd=path):
@@ -177,10 +177,38 @@ def package_cache():
     return Path(base) if base else Path.home() / ".cache/thesis-post-training/packages"
 
 
+def build_external(work, external, packages):
+    """Fetch the Mathlib prerequisites and compile external modules outside its cache."""
+    if not external or lake(work, "build", "--no-build", *external, required=False):
+        return
+    if any(p["name"] == "mathlib" for p in packages):
+        # The upstream cache follows imports within Mathlib. Cross the two packages in
+        # the Rogers–Ramanujan proof first, so a fresh installation needs only its closure.
+        sources = {"PaperLib": "FormalPapers", "TauCeti": "TauCeti"}
+        seen, pending, mathlib = set(), set(external), set()
+        while pending:
+            headers = {}
+            for module in pending - seen:
+                root = module.split(".")[0]
+                if root == "Mathlib":
+                    mathlib.add(module)
+                elif root in sources:
+                    path = work / ".lake/packages" / sources[root] / (module.replace(".", "/") + ".lean")
+                    headers[module] = path.read_text()
+            seen.update(pending)
+            if not headers:
+                break
+            imports = extract({"headers": headers}, work, (work / "lean-toolchain").read_text())
+            pending = {name for names in imports.values() for name in names} - seen
+        if mathlib:
+            lake(work, "exe", "cache", "get", *sorted(mathlib))
+    lake(work, "build", *external)
+
+
 def provide_packages(work, external):
     """Link compiled packages at exactly the pinned revisions.
 
-    The working tree's packages are used, read-only, while they match the pins. Otherwise Lake
+    The working tree's packages are used, read-only, while its lock includes every pinned entry. Otherwise Lake
     installs the pinned lock into a cache directory named by the toolchain and lock digests."""
     pins = [(work / name).read_text() for name in PACKAGE_PINS]
     packages = json.loads(pins[1])["packages"]
@@ -190,10 +218,9 @@ def provide_packages(work, external):
     link = work / ".lake/packages"
     link.parent.mkdir()
     shared = LEAN / ".lake/packages"
-    if pins == [(LEAN / name).read_text() for name in PACKAGE_PINS] and not package_problem(shared, packages):
+    if lock_is_current(work) and not package_problem(shared, packages):
         link.symlink_to(shared, target_is_directory=True)
-        if external:
-            lake(work, "build", "--no-build", *external)
+        build_external(work, external, packages)
         return
     store = package_cache().resolve() / sha(json.dumps(pins))[:24]
     (store / "packages").mkdir(parents=True, exist_ok=True)
@@ -205,13 +232,7 @@ def provide_packages(work, external):
         check((work / "lake-manifest.json").read_text() == pins[1], "Lake changed the pinned lock")
         problem = package_problem(store / "packages", packages)
         check(problem is None, f"{store}: {problem}")
-        if external and not lake(work, "build", "--no-build", *external, required=False):
-            if any(package["name"] == "mathlib" for package in packages):
-                # Download Mathlib's own build products. Compiling them here could take days.
-                lake(work, "exe", "cache", "get", *external)
-                lake(work, "build", "--no-build", *external)
-            else:
-                lake(work, "build", *external)
+        build_external(work, external, packages)
 
 
 def module_options(work, stem):

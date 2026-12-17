@@ -13,6 +13,7 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 
+from package_extension import FILES as PACKAGE_FILES, exact_extension
 from pilot_snapshot import ROOT, build_package, check, sha
 
 MIGRATION = ROOT / "inventory/migrations/enumeration-steps.json"
@@ -47,11 +48,14 @@ def digest_of(read, path):
         return None
 
 
-def current_matches(path, digest, migration=None):
-    """Return 'same' or 'migrated', or None when the current file is neither."""
+def current_matches(path, digest, migration=None, recorded=None):
+    """Identify an unchanged file, the recorded source migration, or the verified package extension."""
     actual = sha(current(path))
     if actual == digest:
         return "same"
+    if path in PACKAGE_FILES and recorded and recorded.get(path) == digest:
+        if exact_extension(recorded, {p: digest_of(current, p) for p in CONFIGURATION}):
+            return "extended"
     pair = (migration or load())["files"].get(path)
     if pair and pair["before"] is not None and (digest, actual) == (pair["before"], pair["after"]):
         return "migrated"
@@ -86,7 +90,7 @@ def audited_imports(path, recorded):
     check(path not in sources, "target imported by its own context")
     for name, text in sources.items():
         if name in recorded:
-            check(current_matches(name, recorded[name], migration), f"current source mismatch: {name}")
+            check(current_matches(name, recorded[name], migration, recorded), f"current source mismatch: {name}")
         else:
             pair = migration["files"].get(name, {"before": "absent", "after": None})
             check(pair["before"] is None and pair["after"] == sha(text), f"unrecorded import: {name}")
@@ -189,6 +193,35 @@ def compare(before, after, migration, modules):
     return changed
 
 
+def verify_extension(recorded, seed=None):
+    """Compile the same reviewed sources under the original and extended package locks."""
+    historical = at_revision(load()["before_revision"])
+    old = {p: historical(p) for p in CONFIGURATION}
+    new = {p: current(p) for p in CONFIGURATION}
+    check(all(recorded.get(p) == sha(text) for p, text in old.items()), "package baseline mismatch")
+    check(exact_extension(recorded, {p: sha(t) for p, t in new.items()}), "unrecognized package extension")
+    roots = [module_name(p) for p in recorded if p.endswith(".lean")]
+    sources = closure(roots, current)
+    for path, text in sources.items():
+        if path in recorded:
+            check(sha(text) == recorded[path], f"current source mismatch: {path}")
+        else:
+            pair = load()["files"].get(path, {})
+            check(pair.get("before") is None and pair.get("after") == sha(text), f"unrecorded import: {path}")
+    modules = sorted(module_name(path) for path in sources)
+
+    def package(config, seed):
+        files = {Path(p).relative_to("lean"): text for p, text in {**sources, **config}.items()}
+        return build_package(files, modules, seed=seed)
+
+    with package(old, seed) as (work, path):
+        before = dump(work, path, modules)
+        with package(new, work / ".lake/build") as (second, path):
+            after = dump(second, path, modules)
+    compare(before, after, {"files": {}, "renamed": {}, "reproved": {}}, modules)
+    print(f"Both package locks preserve all {len(before)} declarations in {len(modules)} modules.", flush=True)
+
+
 def verify(recorded=None, seed=None):
     """Compare the earlier library with and without the migration.
 
@@ -213,22 +246,26 @@ def verify(recorded=None, seed=None):
     new = closure(modules, migrated)
     all_modules = sorted(module_name(path) for path in new)
     changes = unrecorded_changes({*new, *closure(roots, current), *CONFIGURATION}, migration, historical)
+    old_config = {p: historical(p) for p in CONFIGURATION}
+    new_config = old_config
+    if recorded and exact_extension(recorded, {p: digest_of(current, p) for p in CONFIGURATION}):
+        new_config = {p: current(p) for p in CONFIGURATION}
+        changes = [p for p in changes if p not in PACKAGE_FILES]
     if recorded is None:
         check(set(migration["reproved"].values()) <= set(modules), "the library omits a recorded module")
     else:
         check(not changes, f"unrecorded source changes: {changes}")
 
-    config = {path: historical(path) for path in CONFIGURATION}
     audited = [*migration["renamed"].values(), *migration["reproved"]]
 
-    def package(sources, targets, seed):
+    def package(config, sources, targets, seed):
         sources = {Path(name).relative_to("lean"): text for name, text in {**config, **sources}.items()}
         return build_package(sources, targets, seed=seed)
 
-    with package(old, modules, seed) as (work, path):
+    with package(old_config, old, modules, seed) as (work, path):
         before = dump(work, path, modules)
         # The second build reuses only the unchanged modules that the first one has just provided.
-        with package(new, all_modules, work / ".lake/build") as (work, path):
+        with package(new_config, new, all_modules, work / ".lake/build") as (work, path):
             after = dump(work, path, all_modules, audited)
     changed = compare(before, after, migration, modules)
     kept = sum(not generated(row, changed) for row in before.values())
