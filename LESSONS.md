@@ -307,3 +307,17 @@ A separate coin-change calculation matched all 365 positive totals. Eleven
 rows run through 25. The two signed repairs run through 45 to include
 four-part cases. The first incorrect values are −1 at n = 1 for Alladi and
 n = 2 for the last Göllnitz row, where both congruence counts are 1.
+
+## Accelerated generation and the Chapter 5 identities
+
+LexMin′ records its actual return line. AccelGen separates the two visit lines
+and compares their ordered outputs with the terminal and nonterminal filters.
+The kernel proof gives 2T reads and 2C−1 charged writes. The 396 independent
+small runs exercised all positive first-part bounds through 11 and six
+restrictions, including a step function.
+
+The Chapter 5 floor-sum identity has a direct induction on the enumeration
+recurrence. The terminal-count proof also passes through the Chapter 4
+recurrence. At n = 4 the two tail sums each equal one; the printed intermediate
+expression gives zero for both. Preserving that witness distinguishes an
+incorrect intermediate calculation from the valid equality of the sums.
