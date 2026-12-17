@@ -250,7 +250,9 @@
         "Thesis.Examples.partitions_iff",
         "Thesis.Examples.partitions_five",
         "Thesis.Examples.partitionsEquiv",
-        "Thesis.Examples.partitions_feasible"
+        "Thesis.Examples.partitions_feasible",
+        "Thesis.Examples.partitionsEquiv_parts",
+        "Thesis.Examples.partitionsEquiv_symm_val"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -277,7 +279,8 @@
         "Thesis.Examples.distinct_iff",
         "Thesis.Examples.distinct_eight",
         "Thesis.Examples.distinctEquiv",
-        "Thesis.Examples.distinct_feasible"
+        "Thesis.Examples.distinct_feasible",
+        "Thesis.Examples.distinctEquiv_parts"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -303,7 +306,8 @@
         "Thesis.Examples.rogersRamanujan_iff",
         "Thesis.Examples.rogersRamanujan_twelve",
         "Thesis.Examples.rogersRamanujanEquiv",
-        "Thesis.Examples.rogersRamanujan_feasible_twelve"
+        "Thesis.Examples.rogersRamanujan_feasible_twelve",
+        "Thesis.Examples.rogersRamanujanEquiv_parts"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -330,7 +334,8 @@
         "Thesis.Examples.gollnitzGordon_printed_feasibility",
         "Thesis.Examples.gollnitzGordon_thirteen",
         "Thesis.Examples.gollnitzGordonEquiv",
-        "Thesis.Examples.gollnitzGordon_feasible"
+        "Thesis.Examples.gollnitzGordon_feasible",
+        "Thesis.Examples.gollnitzGordonEquiv_parts"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -354,7 +359,8 @@
         "Thesis.Examples.schur_iff",
         "Thesis.Examples.schur_feasible",
         "Thesis.Examples.schurEquiv",
-        "Thesis.Examples.schur_nondecreasing"
+        "Thesis.Examples.schur_nondecreasing",
+        "Thesis.Examples.schurEquiv_parts"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -378,7 +384,10 @@
         "Thesis.Examples.gollnitz_iff",
         "Thesis.Examples.gollnitz_twelve",
         "Thesis.Examples.gollnitzEquiv",
-        "Thesis.Examples.gollnitz_feasible"
+        "Thesis.Examples.gollnitz_feasible",
+        "Thesis.Examples.gollnitzEquiv_parts",
+        "Thesis.Examples.gollnitz_gap_only_partition",
+        "Thesis.Examples.gollnitz_no_initial_bound"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -431,7 +440,12 @@
         "Thesis.Examples.strictRatioEquiv",
         "Thesis.Examples.multipleEquiv",
         "Thesis.Examples.printedRatio_eriksson",
-        "Thesis.Examples.golden_feasible_sixteen"
+        "Thesis.Examples.golden_feasible_sixteen",
+        "Thesis.Examples.printedRatio_nondecreasing",
+        "Thesis.Examples.printedRatio_class_iff",
+        "Thesis.Examples.printed_golden_sixteen",
+        "Thesis.Examples.strictRatioEquiv_parts",
+        "Thesis.Examples.multipleEquiv_parts"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -818,7 +832,8 @@
       "candidate_refs": [],
       "declarations": [
         "Thesis.Examples.gollnitz_lhs",
-        "Thesis.Examples.gollnitz_row_iff"
+        "Thesis.Examples.gollnitz_row_iff",
+        "Thesis.Examples.gollnitz_twelve_counts"
       ],
       "status": "partial",
       "statement_review": "unreviewed",
@@ -1814,7 +1829,8 @@
         "the-rec-gen-correctness"
       ],
       "declarations": [
-        "Thesis.RecAsc.total_invocations"
+        "Thesis.RecAsc.total_invocations",
+        "Thesis.RecAsc.first_part_matters"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -1884,7 +1900,9 @@
       "declarations": [
         "Thesis.RecDesc.repaired_exact",
         "Thesis.RecDesc.repaired_correct",
-        "Thesis.RecDesc.printed_visits_wrong"
+        "Thesis.RecDesc.printed_visits_wrong",
+        "Thesis.RecDesc.repaired_singleton",
+        "Thesis.RecDesc.root_omission_writes"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -1936,7 +1954,8 @@
       ],
       "declarations": [
         "Thesis.RecDesc.total_invocations",
-        "Thesis.RecDesc.total_invocations_one"
+        "Thesis.RecDesc.total_invocations_one",
+        "Thesis.RecDesc.root_omission_calls"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -2243,7 +2262,8 @@
       "tier": "hard",
       "candidate_refs": [],
       "declarations": [
-        "Thesis.RuleDesc.correct"
+        "Thesis.RuleDesc.correct",
+        "Thesis.RuleDesc.visits_by_line"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -2360,7 +2380,8 @@
         "lem-freq-alg-rule-desc-k=k+1"
       ],
       "declarations": [
-        "Thesis.RuleDesc.total_writes"
+        "Thesis.RuleDesc.total_writes",
+        "Thesis.RuleDesc.cost_equations"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -2631,7 +2652,8 @@
       "candidate_refs": [],
       "declarations": [
         "Thesis.AccelAsc.correct",
-        "Thesis.AccelAsc.comparison"
+        "Thesis.AccelAsc.comparison",
+        "Thesis.AccelAsc.visits_by_line"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -2764,7 +2786,8 @@
         "lem-freq-alg-accel-asc-visit-v"
       ],
       "declarations": [
-        "Thesis.AccelAsc.total_writes"
+        "Thesis.AccelAsc.total_writes",
+        "Thesis.AccelAsc.cost_equations"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -2785,7 +2808,11 @@
       "candidate_refs": [],
       "declarations": [
         "Thesis.AccelDesc.correct",
-        "Thesis.AccelDesc.run_one"
+        "Thesis.AccelDesc.run_one",
+        "Thesis.AccelDesc.listing_head",
+        "Thesis.AccelDesc.iteration",
+        "Thesis.AccelDesc.one_execution",
+        "Thesis.AccelDesc.visits_by_line"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
@@ -2890,7 +2917,8 @@
         "lem-freq-alg-accel-desc-q=q-1"
       ],
       "declarations": [
-        "Thesis.AccelDesc.total_writes"
+        "Thesis.AccelDesc.total_writes",
+        "Thesis.AccelDesc.cost_equations"
       ],
       "status": "formalized",
       "statement_review": "unreviewed",

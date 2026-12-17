@@ -1,7 +1,7 @@
 {
   "source_revision": "702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
   "pre_edit_revision": "9a31e1f3fc7fa0e9accec481f61a68cdcf545164",
-  "formal_revision": "a94ad0c55599db6aeea41c294f4ff1b67583607e",
+  "formal_revision": "a319783c616f2b643f6122cf36409106edec2fbd",
   "split": "counting-development",
   "statement_review": "pending author review",
   "human_active_minutes": null,
@@ -11,6 +11,7 @@
     "lean/Thesis/Examples/Basic.lean": "4c28c82769ffd85f9308818538b1f7280023a0ea475e783dfd08939077193ea9",
     "lean/Thesis/Examples/Identities.lean": "771d810c426149bcfc2aa09799b99cf781f9817698f605873ee17828e14c7f1a",
     "lean/Thesis/Examples/Multiplicative.lean": "54270a1ad95c97e7042d2bd572d81f376fccde23020d429030aaca21266825de",
+    "lean/Thesis/Examples/Supplements.lean": "a77cf58e4b8043c6ca7f4bed8271fb24da3a9542dbf8c89816174f5e912c9fee",
     "lean/Thesis/IRC/Alladi.lean": "bef462f77e9ff3bb777bacf4b9548c670b3f4e56fa9eb212fd04924e887943ad",
     "lean/Thesis/IRC/Basic.lean": "afe98fbecedfe4e05bbf9b9b802505456c7398bd61a90e65d02b2a1f040f95b0",
     "lean/Thesis/IRC/Bijection.lean": "96c870f4a22f85f33582b1c65dd6db4393f247c20dbfe529f2d1e7657e717cd6",
@@ -55,6 +56,10 @@
           471,
           509
         ]
+      },
+      "supporting_tasks": {
+        "Thesis.Examples.partitionsEquiv_parts": "Thesis/Examples/Supplements.lean",
+        "Thesis.Examples.partitionsEquiv_symm_val": "Thesis/Examples/Supplements.lean"
       }
     },
     "example/distinct-parts": {
@@ -70,6 +75,9 @@
           510,
           551
         ]
+      },
+      "supporting_tasks": {
+        "Thesis.Examples.distinctEquiv_parts": "Thesis/Examples/Supplements.lean"
       }
     },
     "example/rogers-ramanujan": {
@@ -85,6 +93,9 @@
           552,
           617
         ]
+      },
+      "supporting_tasks": {
+        "Thesis.Examples.rogersRamanujanEquiv_parts": "Thesis/Examples/Supplements.lean"
       }
     },
     "example/gollnitz-gordon": {
@@ -101,6 +112,9 @@
           618,
           661
         ]
+      },
+      "supporting_tasks": {
+        "Thesis.Examples.gollnitzGordonEquiv_parts": "Thesis/Examples/Supplements.lean"
       }
     },
     "example/schur": {
@@ -116,6 +130,9 @@
           662,
           666
         ]
+      },
+      "supporting_tasks": {
+        "Thesis.Examples.schurEquiv_parts": "Thesis/Examples/Supplements.lean"
       }
     },
     "example/gollnitz": {
@@ -131,6 +148,11 @@
           667,
           672
         ]
+      },
+      "supporting_tasks": {
+        "Thesis.Examples.gollnitzEquiv_parts": "Thesis/Examples/Supplements.lean",
+        "Thesis.Examples.gollnitz_gap_only_partition": "Thesis/Examples/Supplements.lean",
+        "Thesis.Examples.gollnitz_no_initial_bound": "Thesis/Examples/Supplements.lean"
       }
     },
     "example/multiplicative": {
@@ -149,6 +171,13 @@
           730,
           795
         ]
+      },
+      "supporting_tasks": {
+        "Thesis.Examples.printedRatio_nondecreasing": "Thesis/Examples/Supplements.lean",
+        "Thesis.Examples.printedRatio_class_iff": "Thesis/Examples/Supplements.lean",
+        "Thesis.Examples.printed_golden_sixteen": "Thesis/Examples/Supplements.lean",
+        "Thesis.Examples.strictRatioEquiv_parts": "Thesis/Examples/Supplements.lean",
+        "Thesis.Examples.multipleEquiv_parts": "Thesis/Examples/Supplements.lean"
       }
     },
     "tab-enumerative-dualities/distinct": {
@@ -211,6 +240,9 @@
           1198,
           1201
         ]
+      },
+      "supporting_tasks": {
+        "Thesis.Examples.gollnitz_twelve_counts": "Thesis/Examples/Supplements.lean"
       }
     }
   },
@@ -244,6 +276,23 @@
       "Thesis.Examples.rogersRamanujan_second_row_iff",
       "Thesis.Examples.gollnitz_lhs",
       "Thesis.Examples.gollnitz_row_iff"
+    ],
+    "supporting lemma": [
+      "Thesis.Examples.partitionsEquiv_parts",
+      "Thesis.Examples.partitionsEquiv_symm_val",
+      "Thesis.Examples.distinctEquiv_parts",
+      "Thesis.Examples.rogersRamanujanEquiv_parts",
+      "Thesis.Examples.gollnitzGordonEquiv_parts",
+      "Thesis.Examples.schurEquiv_parts",
+      "Thesis.Examples.gollnitzEquiv_parts",
+      "Thesis.Examples.gollnitz_gap_only_partition",
+      "Thesis.Examples.gollnitz_no_initial_bound",
+      "Thesis.Examples.printedRatio_nondecreasing",
+      "Thesis.Examples.printedRatio_class_iff",
+      "Thesis.Examples.printed_golden_sixteen",
+      "Thesis.Examples.strictRatioEquiv_parts",
+      "Thesis.Examples.multipleEquiv_parts",
+      "Thesis.Examples.gollnitz_twelve_counts"
     ]
   }
 }
