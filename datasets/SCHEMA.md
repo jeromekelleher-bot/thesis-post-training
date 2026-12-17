@@ -156,3 +156,9 @@ audit the proofs. After `lake build` in `lean/`, run
 `uv run tools/check_rulegen_buffer.py` from the repository root to compare
 the complete visit sequences and the underlying array steps with an independent
 enumeration.
+
+The RuleGen cost batch keeps tool-free adversarial reviews in
+`datasets/rulegen-cost/evidence/reviews.jsonl`. The prompt and response are the
+public texts exchanged with the reviewer, with model, CLI version, duration
+and reported cost. These are development records for the RuleGen source family.
+The compiler ledger separately labels strict replay of saved authoring inputs.

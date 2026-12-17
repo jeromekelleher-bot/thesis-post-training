@@ -39,6 +39,11 @@ EXAMPLES = [
 ]
 # Links describe which part of each source item has a checked Lean counterpart.
 FORMAL = {
+    "lem-freq-alg-rule-gen-k=k-1": ["Thesis.RuleGen.decrements_exact"],
+    "lem-freq-alg-rule-gen-k=k+1": ["Thesis.RuleGen.increments_exact"],
+    "the-trs-alg-rule-gen": ["Thesis.RuleGen.reads_exact"],
+    "the-tws-alg-rule-gen": ["Thesis.RuleGen.writes_exact"],
+
     "def-lexicographic-order": ["Thesis.LexSucc.lt_iff_first_difference"],
     "def-lexsucc": ["Thesis.LexSucc.IsSuccessor", "Thesis.LexSucc.isSuccessor_unique", "Thesis.LexSucc.singleton_last"],
     "lem-a_k-1-can-be-increased": ["Thesis.LexSucc.replace_pair", "Thesis.LexSucc.penultimate_increase"],
@@ -79,6 +84,11 @@ FORMAL = {
 # Source-level proof dependencies inspected for this batch. These need not be the
 # same as either the citation graph or Lean's transitive declaration dependencies.
 DEPENDENCIES = {
+    "lem-freq-alg-rule-gen-k=k-1": ["the-alg-rule-gen-correctness"],
+    "lem-freq-alg-rule-gen-k=k+1": ["lem-freq-alg-rule-gen-k=k-1"],
+    "the-trs-alg-rule-gen": ["lem-freq-alg-rule-gen-k=k-1"],
+    "the-tws-alg-rule-gen": ["lem-freq-alg-rule-gen-k=k-1", "lem-freq-alg-rule-gen-k=k+1"],
+
     "def-lexsucc": ["def-sirc", "def-lexicographic-order"],
     "lem-a_k-1-can-be-increased": ["def-sirc"],
     "the-lexsucc": ["def-lexsucc", "def-lexmin", "lem-a_k-1-can-be-increased", "the-lexmin"],

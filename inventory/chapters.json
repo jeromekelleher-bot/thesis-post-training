@@ -1026,8 +1026,14 @@
         "alg-rule-gen-visit",
         "the-alg-rule-gen-correctness"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleGen.decrements_exact"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-alg-rule-gen-correctness"
+      ]
     },
     {
       "id": "lem-freq-alg-rule-gen-k=k+1",
@@ -1045,8 +1051,14 @@
         "alg-rule-gen-k=k-1",
         "lem-freq-alg-rule-gen-k=k-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleGen.increments_exact"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-freq-alg-rule-gen-k=k-1"
+      ]
     },
     {
       "id": "the-trs-alg-rule-gen",
@@ -1064,8 +1076,14 @@
         "alg-rule-gen-y=ak-1",
         "lem-freq-alg-rule-gen-k=k-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleGen.reads_exact"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-freq-alg-rule-gen-k=k-1"
+      ]
     },
     {
       "id": "the-tws-alg-rule-gen",
@@ -1084,8 +1102,15 @@
         "lem-freq-alg-rule-gen-k=k+1",
         "lem-freq-alg-rule-gen-k=k-1"
       ],
-      "declarations": [],
-      "status": "indexed"
+      "declarations": [
+        "Thesis.RuleGen.writes_exact"
+      ],
+      "status": "formalized",
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-freq-alg-rule-gen-k=k-1",
+        "lem-freq-alg-rule-gen-k=k+1"
+      ]
     },
     {
       "id": "def-terminal-compositions",

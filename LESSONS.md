@@ -268,3 +268,17 @@ prefix at each visit. The ordered reference enumeration appears only in the
 proof. Positivity bounds the length of each output by n, while the seed needs
 two writes even at n=1. With the approved capacity of `max(2,n)`, the complete
 traces matched 17,253 independently enumerated visits on 705 inputs.
+
+## RuleGen costs
+
+The counted loop records the index and value of each array operand. Replaying
+the writes reconstructs the output buffer, including unchanged-value writes.
+The last write's position is one past the inner writes, and the cursor balance
+gives one fewer increment than decrement across a complete run. An independent
+enumerator reconstructed every operand for 17,253 visits in 705 runs. Two
+tool-free reviews led to a public erasure proof, operand replay, an explicit
+setup-inclusive total, and a test where the restriction is nonmonotone. A third
+review found no further issue in the code it received. Four isolated source
+completions passed the axiom audit, and strict replay reproduced three rejected
+compiler submissions. The recorded compiler timings measure replay of the
+saved authoring snapshots.
