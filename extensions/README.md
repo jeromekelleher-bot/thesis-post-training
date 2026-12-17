@@ -67,6 +67,21 @@ general class open.
 The duality exchanges σ(x) = x with σ(x) = x + 1, which is Euler's pair of products for
 partitions and distinct partitions. It exchanges all compositions (σ = 1) with single parts (σ = ∞).
 
+### Euler products
+
+Fix 0 < q < 1 and a nondecreasing σ, with values in ℕ∞ (the value ∞ allows no next part). Let
+f_k be the sum of q^n over the compositions of n with k parts.
+
+| Result | Declaration |
+|---|---|
+| There are summable α, β ≥ 0 with (∑ f_k z^k) ∏ (1 - β_i z) = ∏ (1 + α_i z), where the sum converges absolutely | `euler_product_count` |
+| If x < σ(x) for all x, then ∑ f_k z^k = ∏ (1 + α_i z) for all z | `euler_product_of_lt` |
+| If σ(x) ≤ x for all x, then the right-hand side is 1 | `euler_product_of_le` |
+| With finitely many letters and x < σ(x), the zeros are real and negative | `aeval_poly_ne_zero` |
+
+For partitions and distinct partitions the α_i and β_i are the powers of q. In general they are not,
+and these theorems only show that they exist.
+
 ## Layout
 
 - `Extensions/SuccessorBijection.lean`: the bijection and the general identities
@@ -75,6 +90,8 @@ partitions and distinct partitions. It exchanges all compositions (σ = 1) with 
 - `Extensions/TerminalCount.lean`: terminal compositions and leaves
 - `Extensions/WeightedWords.lean`: determinant form and duality on a finite alphabet, for any weights
 - `Extensions/GeneratingFunction.lean`: the generating function as a formal power series
+- `Extensions/RealRooted.lean`: the generating polynomial of a strict class has only real zeros
+- `Extensions/EulerProduct.lean`: the infinite products
 - `Extensions/Background/`: definitions and lemmas copied from `../lean` at commit c2d415c on
   the branch `batch/thesis-continuation`, with the root namespace renamed. Each section names its
   source file. Later changes in `../lean` are not picked up.
