@@ -182,5 +182,25 @@
       "Thesis.AccelGen.total_reads",
       "Thesis.AccelGen.total_writes"
     ]
-  }
+  },
+  "source_overlaps": [],
+  "split_exposures": [
+    {
+      "exposes": "Thesis.feasible_initial_parts",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.LexMinPrime.run_exact",
+        "Thesis.LexMinPrime.correct",
+        "Thesis.LexMinPrime.return_line",
+        "Thesis.AccelGen.run_exact",
+        "Thesis.AccelGen.correct",
+        "Thesis.AccelGen.freq_visit_nonterminal",
+        "Thesis.AccelGen.freq_decrement",
+        "Thesis.AccelGen.freq_increment",
+        "Thesis.AccelGen.total_reads",
+        "Thesis.AccelGen.total_writes"
+      ]
+    }
+  ],
+  "tasks_sha256": "ac91b9e0b5b930a2b60dde16379d2144cbc7f6acd1825c4e2f57a35cb0deb86e"
 }
