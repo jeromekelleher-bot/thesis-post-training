@@ -806,6 +806,9 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-feasible-initial-parts"
+      ],
       "through_proof": 215
     },
     {
@@ -827,6 +830,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-contiguity-of-feasible-initial-parts",
+        "the-feasible-initial-parts"
+      ],
       "through_proof": 230
     },
     {
@@ -1276,6 +1283,11 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-lexsucc",
+        "lem-nonterminal-lexmin-two-parts",
+        "def-nonterminal-compositions"
+      ],
       "through_proof": 1407
     },
     {
@@ -1296,6 +1308,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "def-terminal-compositions",
+        "the-sirc-bijection"
+      ],
       "through_proof": 1464
     },
     {
@@ -1313,7 +1329,10 @@
         "Thesis.LexMinPrime.run_exact"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-lexmin"
+      ]
     },
     {
       "id": "the-alg-lexmin'-correctness",
@@ -1340,6 +1359,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-lexmin'",
+        "the-lexmin"
+      ],
       "through_proof": 1646
     },
     {
@@ -1363,6 +1386,11 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-lexmin'",
+        "def-terminal-compositions",
+        "def-nonterminal-compositions"
+      ],
       "through_proof": 1679
     },
     {
@@ -1380,7 +1408,11 @@
         "Thesis.AccelGen.run_exact"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-lexmin'",
+        "the-nonterminal-lexsucc"
+      ]
     },
     {
       "id": "the-alg-accel-gen-correctness",
@@ -1409,6 +1441,12 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "alg-accel-gen",
+        "the-nonterminal-lexsucc",
+        "the-lexsucc",
+        "lem-lexmin-terminal-nonterminal"
+      ],
       "through_proof": 1807
     },
     {
@@ -1432,7 +1470,11 @@
         "Thesis.AccelGen.freq_visit_nonterminal"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-alg-accel-gen-correctness",
+        "def-nonterminal-compositions"
+      ]
     },
     {
       "id": "lem-freq-alg-accel-gen-k=k-1",
@@ -1456,7 +1498,11 @@
         "Thesis.AccelGen.freq_decrement"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-freq-alg-accel-gen-visit-v",
+        "the-alg-accel-gen-correctness"
+      ]
     },
     {
       "id": "lem-freq-alg-accel-gen-k=k+1",
@@ -1478,7 +1524,10 @@
         "Thesis.AccelGen.freq_increment"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-freq-alg-accel-gen-k=k-1"
+      ]
     },
     {
       "id": "the-trs-alg-accel-gen",
@@ -1500,7 +1549,10 @@
         "Thesis.AccelGen.total_reads"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-freq-alg-accel-gen-k=k-1"
+      ]
     },
     {
       "id": "the-tws-alg-accel-gen",
@@ -1526,7 +1578,12 @@
         "Thesis.AccelGen.total_writes"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-freq-alg-accel-gen-visit-v",
+        "lem-freq-alg-accel-gen-k=k+1",
+        "lem-freq-alg-accel-gen-k=k-1"
+      ]
     },
     {
       "id": "def-ascending-composition",
@@ -1822,6 +1879,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-lexmin",
+        "def-lexminA"
+      ],
       "through_proof": 1065
     },
     {
@@ -1843,6 +1904,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-lexsucc",
+        "lem-lexminA"
+      ],
       "through_proof": 1087
     },
     {
@@ -1975,6 +2040,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "lem-freq-alg-rule-asc-k=k+1",
+        "the-lexsuccA"
+      ],
       "through_proof": 1316
     },
     {
@@ -2113,7 +2182,11 @@
         "Thesis.PartitionTheory.isTerminal_iff"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "def-terminal-compositions",
+        "def-ascending-composition"
+      ]
     },
     {
       "id": "def-nonterminal-ascending-compositions",
@@ -2130,7 +2203,11 @@
         "Thesis.PartitionTheory.isNonterminal_iff"
       ],
       "status": "formalized",
-      "statement_review": "unreviewed"
+      "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "def-nonterminal-compositions",
+        "def-ascending-composition"
+      ]
     },
     {
       "id": "lem-mx-leq-n-implies-x-leq-n-over-m",
@@ -2169,6 +2246,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-nirc",
+        "def-ascending-composition-functions"
+      ],
       "through_proof": 2026
     },
     {
@@ -2191,6 +2272,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-ntirc",
+        "def-terminal-ascending-compositions"
+      ],
       "through_proof": 2067
     },
     {
@@ -2255,6 +2340,11 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-ntac-iter",
+        "the-nac-iter",
+        "lem-ascending-tail-ones"
+      ],
       "through_proof": 2211
     },
     {
@@ -2275,6 +2365,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "the-ntac",
+        "def-ascending-composition-functions"
+      ],
       "through_proof": 2227
     },
     {
@@ -2293,6 +2387,10 @@
       ],
       "status": "formalized",
       "statement_review": "unreviewed",
+      "inspected_source_dependencies": [
+        "cor-ntac",
+        "def-nonterminal-ascending-compositions"
+      ],
       "through_proof": 2237
     },
     {

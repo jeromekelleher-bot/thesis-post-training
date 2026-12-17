@@ -162,3 +162,9 @@ The RuleGen cost batch keeps tool-free adversarial reviews in
 public texts exchanged with the reviewer, with model, CLI version, duration
 and reported cost. These are development records for the RuleGen source family.
 The compiler ledger separately labels strict replay of saved authoring inputs.
+
+The terminal, accelerated and partition-mathematics authoring streams retain
+public actions and source edits in execution order. Each tool result references
+its call by step number. Compiler output is filtered to diagnostics and build
+outcomes. The review JSONL records separately preserve the prompt and public
+response. An empty provider response is recorded as an unsuccessful review.

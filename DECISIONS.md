@@ -1,5 +1,7 @@
 # Decisions for the thesis author
 
+The new statements on this branch are pending author review. The chapter index tracks individual source IDs. The entries below group readings that require a judgment beyond checking the stated theorem.
+
 | Source | Reading used in the formalization | Input requested |
 |---|---|---|
 | Chapter 4, RuleGen array counts, pp. 91–92 | The two seed assignments are setup under the approved listing model. Count every subsequent indexed access, including reads of the seed and writes that repeat a cell value. Allocation and observing the live prefix at a visit are outside the source cost model. | Review the formal cost statements together with the setup-inclusive write total. |
