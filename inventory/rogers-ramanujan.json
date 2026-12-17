@@ -71,5 +71,59 @@
     "tab-enumerative-dualities/rogers-ramanujan-1",
     "tab-enumerative-dualities/rogers-ramanujan-2"
   ],
-  "evaluation_scope": "Library-assisted development proofs. The two imported identities are explicit premises of the formalization task and are available in its replay context. These are public worked examples."
+  "evaluation_scope": "Library-assisted development proofs. The two imported identities are explicit premises of the formalization task and are available in its replay context. These are public worked examples.",
+  "source_overlaps": [],
+  "split_exposures": [
+    {
+      "exposes": "Thesis.Alladi.printed_counterexample",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.Examples.rogersRamanujan_first",
+        "Thesis.Examples.rogersRamanujan_first_row",
+        "Thesis.Examples.rogersRamanujan_second",
+        "Thesis.Examples.rogersRamanujan_second_row"
+      ]
+    },
+    {
+      "exposes": "Thesis.Alladi.repaired_count",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.Examples.rogersRamanujan_first",
+        "Thesis.Examples.rogersRamanujan_first_row",
+        "Thesis.Examples.rogersRamanujan_second",
+        "Thesis.Examples.rogersRamanujan_second_row"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.alladi_lhs",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.Examples.rogersRamanujan_first",
+        "Thesis.Examples.rogersRamanujan_first_row",
+        "Thesis.Examples.rogersRamanujan_second",
+        "Thesis.Examples.rogersRamanujan_second_row"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.alladi_row_at",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.Examples.rogersRamanujan_first",
+        "Thesis.Examples.rogersRamanujan_first_row",
+        "Thesis.Examples.rogersRamanujan_second",
+        "Thesis.Examples.rogersRamanujan_second_row"
+      ]
+    },
+    {
+      "exposes": "Thesis.feasible_initial_parts",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.Examples.rogersRamanujan_first",
+        "Thesis.Examples.rogersRamanujan_first_row",
+        "Thesis.Examples.rogersRamanujan_second",
+        "Thesis.Examples.rogersRamanujan_second_row"
+      ]
+    }
+  ],
+  "tasks_sha256": "c7f7e69cc1ddf4918d476e87df0780ce91aa3d8a15394c39d57b1f0f94d59e5a"
 }
