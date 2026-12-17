@@ -168,3 +168,20 @@ public actions and source edits in execution order. Each tool result references
 its call by step number. Compiler output is filtered to diagnostics and build
 outcomes. The review JSONL records separately preserve the prompt and public
 response. An empty provider response is recorded as an unsuccessful review.
+
+## Public cross-family review sessions
+
+The continuation's `evidence/reviews.jsonl` files retain the prompt as presented
+to the reviewer, its public response, the model identifier, elapsed time and
+the provider's reported list cost. Authoring traces retain public tool actions,
+file edits, selected compiler diagnostics and the final response. These files
+exclude private reasoning and provider session credentials. A review may cover
+several source families and reveal their solutions. Such material is provenance
+for a public development corpus and cannot serve as blind evaluation input.
+
+`partition-algorithms/evidence/ruledesc-compiler.jsonl` reconstructs four
+failed RuleDesc summation proofs by applying each stored edit in order.
+`python3 tools/check_partition_repairs.py` re-elaborates them against the
+imports pinned by the partition-algorithms ledger and checks the expected
+diagnostic. The completed proofs of the sum and the transition are separate
+items in that ledger.

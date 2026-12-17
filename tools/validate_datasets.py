@@ -51,16 +51,20 @@ def elaborate(code):
     )
 
 
-def check_proof(code, *declarations, warnings_as_errors=True):
+def check_proof(code, *declarations, warnings_as_errors=True, options=None, timeout=120):
     # Candidate diagnostics are returned for tactic replay but never authorize an axiom.
+    # Project options may change elaboration, but not the treatment of warnings such as `sorry`.
+    options = {"autoImplicit": False} if options is None else {
+        name: value for name, value in options.items() if name.removeprefix("weak.") != "warningAsError"}
+    options["warningAsError"] = warnings_as_errors
+    flags = [f"-D{name}={str(value).lower() if isinstance(value, bool) else value}"
+             for name, value in options.items()]
     with tempfile.TemporaryDirectory(prefix="lean-proof-") as work:
         source = Path(work) / "Submission.lean"
         source.write_text(code)
-        warning_flag = "-DwarningAsError=" + str(warnings_as_errors).lower()
-        result = subprocess.run(["lean", "-DautoImplicit=false", warning_flag,
-                                 "-R", work, "-o", source.with_suffix(".olean"), source],
+        result = subprocess.run(["lean", *flags, "-R", work, "-o", source.with_suffix(".olean"), source],
                                 cwd=LEAN, text=True, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT, timeout=120)
+                                stderr=subprocess.STDOUT, timeout=timeout)
         check(result.returncode == 0, result.stdout)
         for name in declarations:
             check(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_'.]*\??", name) is not None, "invalid declaration")
@@ -108,7 +112,8 @@ def rejection_reason(prompt, candidate, declaration, strict_diagnostic):
 
 
 def records(path):
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    # JSON strings may contain Unicode line separators, which splitlines() would break.
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
 
 
 def replay(record, base):

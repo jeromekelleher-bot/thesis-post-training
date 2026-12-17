@@ -40,5 +40,17 @@
       "Thesis.Tabulate.exact_cost",
       "Thesis.Tabulate.quadratic_bound"
     ]
-  }
+  },
+  "source_overlaps": [],
+  "split_exposures": [
+    {
+      "exposes": "Thesis.feasible_initial_parts",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.Tabulate.exact_cost",
+        "Thesis.Tabulate.quadratic_bound"
+      ]
+    }
+  ],
+  "tasks_sha256": "f202e13ff5cd91c59fa12c6c59d26368b6394070a22c122fe91f13c0649a32e6"
 }
