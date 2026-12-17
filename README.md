@@ -46,10 +46,10 @@ Use uv, Python 3.10+ and elan with `lean` and `lake` on PATH. From the repositor
 cd lean
 lake exe cache get Mathlib.Combinatorics.Enumerative.Partition.Basic \
   Mathlib.Algebra.Order.BigOperators.Group.LocallyFinite
-lake build
+lake build Thesis.Algorithms.RuleAscLog Thesis.IRC.Alladi
 cd ..
 uv run tools/check_pilot.py
-uv run tools/validate_datasets.py
+uv run tools/validate_datasets.py --pilot-only
 uv run tools/validate_datasets.py --check-current
 ```
 

@@ -387,3 +387,45 @@ settings. The full library audit covered 3,941 thesis declarations. A separate o
 of the standalone `leanchecker` program terminated with a segmentation fault before producing
 a result. The retained evidence records the successful Lean builds and axiom checks and the
 failed standalone run separately.
+
+## Replay yield and cost of the continuation
+
+The 17 batch proof-task files contain 193 completions for 101 distinct source IDs. A source
+can contribute a main theorem and several supporting lemmas. The original six pilot records
+are separate. Of the 43 proofs in the first worked-example export, all replayed, but one
+question imported a theorem with exactly its own statement. The final export keeps the other
+42. The regression check rejects the retired prompt, and the original submission remains
+available in commit `6f62481`.
+
+| Derived record | Count | Verification |
+|---|---:|---|
+| Numeric question | 60 | Independent enumeration, Lean evaluation and a kernel-checked claim about the count, minimum or listing |
+| Statement | 104 | Source reading linked to its declarations and review scope |
+| Critic | 20 | Counterexample, correction or recorded decision, with the kind of evidence stated per item |
+| Augmentation | 30 | Includes 21 subgoal exercises checked both with a hole and with a verified completion |
+| Verified program | 11 | Listings run in Lean, in addition to the pilot's RuleAsc record |
+| Evidence index | 85 | Classification of published attempts, reviews and compiler ledgers |
+
+The numeric generator initially produced the right numbers under evaluation but could not
+prove them by reducing the library's well-founded recursion. A structurally recursive
+enumerator and a proof of its equality to the original enumeration made the numeric claims
+checkable by the kernel. The tests also change an answer and a claim independently and check
+that each is rejected. In the nine questions about the length of a minimum composition, the
+answers now take seven distinct values.
+
+The CLI reported **$112.7165143** across the 38 numbered review requests and 21 public
+authoring or review streams added since `a132d93`. Each session's final cumulative price
+is counted once. Ten streams or calls ended with a provider error. One other call returned a
+tool request without a verdict, and a follow-up supplied the review. This subtotal excludes
+coordinator usage, VM time and author effort. Proofs from these development sessions had
+access to earlier results, so the subtotal does not estimate a cost per blind success.
+
+The blueprint distinguishes proof coverage from acceptance of a reading. Nine source items
+meet its full acceptance criteria, and eight of those also carry a linked-proof mark. All
+15 historical approvals that covered Lean statements were recompiled. Fourteen still match
+the current statement and definition digests. The other three of the 18 historical approvals
+cover readings only. [Coverage and approval scope](blueprint/COVERAGE.md)
+
+The complete default validator ran in a clean checkout at `1b7fada`. It checked 528
+records in 32 files with zero structural errors, and all 25 replay groups passed.
+The corpus and blueprint regression suites passed 62 and 108 tests, respectively.
