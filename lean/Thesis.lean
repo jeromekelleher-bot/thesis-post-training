@@ -14,3 +14,5 @@ public import Thesis.Algorithms.RuleGen
 public import Thesis.Generation.LexSucc
 public import Thesis.Algorithms.RuleGenCorrect
 public import Thesis.Algorithms.RuleGenCost
+public import Thesis.Generation.Terminal
+public import Thesis.IRC.Feasibility
