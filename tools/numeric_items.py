@@ -67,19 +67,19 @@ def rational(numerator, denominator):
 # its split, and `exposes` lists the source families of the question which have another one. The
 # points are (n, m), and each one carries a single question.
 RESTRICTIONS = [
-    (offset(0), "example/unrestricted-partitions", [(26, 5), (30, 6), (34, 8)]),
+    (offset(0), "example/unrestricted-partitions", [(26, 5), (30, 6), (34, 4)]),
     (offset(1), "example/distinct-parts", [(27, 2), (30, 4), (35, 3)]),
     (offset(2), "example/rogers-ramanujan", [(28, 1), (33, 3), (38, 2)]),
-    (offset(3), "def-interpart-restriction", [(29, 1), (36, 2), (41, 4)]),
+    (offset(3), "def-interpart-restriction", [(29, 7), (36, 2), (41, 4)]),
     (offset(5), "def-interpart-restriction", [(31, 1), (40, 2), (47, 3)]),
-    (indicator(0, 2, 0), "tab-enumerative-dualities/even-no-repeat", [(26, 4), (29, 5), (33, 6)]),
+    (indicator(0, 2, 0), "tab-enumerative-dualities/even-no-repeat", [(26, 4), (29, 3), (33, 6)]),
     (indicator(0, 2, 1), "tab-enumerative-dualities/odd-no-repeat", [(27, 4), (31, 6), (32, 5)]),
-    (indicator(2, 2, 0), "tab-enumerative-dualities/gollnitz-gordon-1", [(28, 2), (34, 1), (39, 4)]),
+    (indicator(2, 2, 0), "tab-enumerative-dualities/gollnitz-gordon-1", [(28, 2), (34, 1), (39, 1)]),
     (indicator(2, 2, 1), "tab-enumerative-dualities/gollnitz-1", [(30, 1), (35, 2), (37, 3)]),
     (indicator(3, 3, 0), "tab-enumerative-dualities/schur-1", [(32, 1), (37, 2), (43, 5)]),
     (indicator(6, 2, 0), "tab-enumerative-dualities/alladi", [(36, 1), (44, 2), (52, 4)]),
     (indicator(6, 6, 0, 1, 3), "tab-enumerative-dualities/gollnitz-big", [(38, 2), (46, 1), (55, 3)]),
-    (multiple(2), "example/multiplicative", [(34, 1), (45, 2), (60, 5)]),
+    (multiple(2), "example/multiplicative", [(34, 1), (45, 1), (60, 5)]),
     (multiple(3), "example/multiplicative", [(40, 1), (58, 2), (75, 4)]),
     (multiple(4), "example/multiplicative", [(48, 1), (66, 2), (84, 3)]),
     (rational(4, 3), "example/multiplicative", [(28, 2), (33, 1), (42, 4)]),
@@ -262,7 +262,7 @@ def build(pins):
                         t=found["terminal"], f=found["compositions"] - 1)
             split = split_of(family, splits, str(spec))
             # The scorer alone imports the library. That must not reveal a held-out family either.
-            check_exposure(split, library_shows, splits, f"numeric verifier for {family}")
+            scorer_exposes = check_exposure(split, library_shows, splits, f"numeric verifier for {family}")
             tag = "-".join(str(v) if not isinstance(v, list) else "".join(map(str, v)) for v in spec.values())
             rows.append(dict(
                 id=f"numeric/{tag}/{n}-{m}/{quantity}", kind="numeric", family=family,
@@ -272,7 +272,7 @@ def build(pins):
                 sources=[dict(id=i, path=items[i]["file"], lines=items[i]["lines"]) for i in [family, *sources]],
                 restriction=spec, n=n, m=m, quantity=quantity,
                 prompt=question.format(**names_) + " Answer with one integer.", answer=found[quantity],
-                verifier=dict(imports=MODULES, open="Thesis", evaluate=evaluator.format(**lean),
+                verifier=dict(imports=MODULES, exposes=scorer_exposes, open="Thesis", evaluate=evaluator.format(**lean),
                               restriction=lean["s"], claim=claim.format(**lean), proof=proof.format(**lean))))
     check(all(row["answer"] > 1 for row in rows), "an item has a degenerate answer")
     return rows
