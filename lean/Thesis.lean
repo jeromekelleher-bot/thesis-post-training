@@ -19,3 +19,7 @@ public import Thesis.IRC.Feasibility
 public import Thesis.IRC.IdentityTable
 public import Thesis.Algorithms.LexMinPrime
 public import Thesis.Algorithms.AccelGenCost
+public import Thesis.PartitionTheory.LexOrder
+public import Thesis.PartitionTheory.Growth
+public import Thesis.PartitionTheory.PeripheralSum
+public import Thesis.Algorithms.TabulateCost
