@@ -321,3 +321,16 @@ recurrence. The terminal-count proof also passes through the Chapter 4
 recurrence. At n = 4 the two tail sums each equal one; the printed intermediate
 expression gives zero for both. Preserving that witness distinguishes an
 incorrect intermediate calculation from the valid equality of the sums.
+
+The RuleDesc result connects the partition sum to two observations of the
+listing. Its global proof counts trailing ones in bounded partitions. A
+separate transition lemma identifies the summand with the number of copies
+inserted in that step. The new live length minus the old live length, plus the
+number of trailing ones, gives that same summand. The recorded compiler edits
+include four unsuccessful submissions for these proofs.
+
+RecDesc required a different kind of source repair. Independent enumeration
+detects a stale cell in the printed run at n = 6. A transcription of the
+printed listing and a transcription with the leaf restoration share control
+flow, so the invocation theorem applies to both. A correct count alone cannot
+certify that the values handed to the visitor are partitions.
