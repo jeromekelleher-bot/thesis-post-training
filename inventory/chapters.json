@@ -792,10 +792,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [
-        "Thesis.Alladi.repaired_count"
+        "Thesis.Alladi.repaired_count",
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
       ],
       "status": "partial",
-      "statement_review": "author approved",
+      "statement_review": "partially approved",
       "coverage": "count-expression repair only",
       "bounded_evaluation": {
         "first_n": 1,

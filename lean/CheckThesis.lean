@@ -12,7 +12,7 @@ run_cmd Lean.Elab.Command.liftCoreM do
       let moduleName := String.toName (String.intercalate "." (path.withExtension "").components)
       unless env.header.moduleNames.contains moduleName do
         throwError "missing module {moduleName} for {path}"
-  let mut checked := 0
+  let mut checked : Nat := 0
   for (name, _) in env.constants.toList do
     let some index := env.getModuleIdxFor? name | continue
     unless `Thesis |>.isPrefixOf env.header.moduleNames[index.toNat]! do continue

@@ -27,3 +27,6 @@ public import Thesis.PartitionAlgorithms.RecAsc
 public import Thesis.PartitionAlgorithms.RuleDesc
 public import Thesis.PartitionAlgorithms.AccelAsc
 public import Thesis.PartitionAlgorithms.AccelDesc
+public import Thesis.PartitionAlgorithms.RecDescBoundaries
+public import Thesis.PartitionAlgorithms.RuleDescSum
+public import Thesis.Examples.Supplements

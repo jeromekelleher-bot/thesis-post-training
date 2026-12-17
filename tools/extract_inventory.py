@@ -159,7 +159,7 @@ FORMAL = {
     "lem-freq-alg-rule-asc-k=k-1": ["Thesis.RuleAsc.line_counts"],
     "lem-freq-alg-rule-asc-k=k+1": ["Thesis.RuleAsc.line_counts"],
     "the-tws-alg-rule-asc": ["Thesis.RuleAsc.charged_writes"],
-    "tab-enumerative-dualities/alladi": ["Thesis.Alladi.repaired_count"],
+    "tab-enumerative-dualities/alladi": ["Thesis.Alladi.repaired_count", "Thesis.Examples.alladi_lhs", "Thesis.Examples.alladi_row_at"],
 }
 
 
