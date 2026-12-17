@@ -342,3 +342,18 @@ supplied partition numbers, and the independent partition lists determined
 visit order, terminality and cursor frequencies. The checker compared charged
 and setup-inclusive writes separately. AccelDesc's singleton fault was also
 exercised on three buffer sizes.
+
+At n = 12, counting the archived circle marks independently reconciles the
+printed figures with the executors. Each entry below is a read/write pair.
+The write column for the tape includes initialization.
+
+| Generator | Figure caption | Marks in the archived tape | Charged by the theorems |
+|---|---:|---:|---:|
+| RuleAsc | 154 / 154 | 154 / 155 | 154 / 153 |
+| RuleDesc | 271 / 271 | 259 / 271 | 259 / 270 |
+| AccelAsc | 35 / 154 | 35 / 154 | 35 / 153 |
+| AccelDesc | 77 / 119 | 110 / 129 | 110 / 117 |
+
+The eight counts of marks agree with the physical totals in the formal
+executors. The caption totals come from the two figures in Chapter 5.
+[Archived tapes](thesis/graphics/algorithm-traces) · [Succession rule figure](thesis/gap/gap.tex#L1752) · [Accelerated figure](thesis/gap/gap.tex#L2921)
