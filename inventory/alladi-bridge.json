@@ -47,5 +47,357 @@
       "Thesis.Examples.alladi_row_at"
     ]
   },
-  "evaluation_scope": "Public derivative of the pilot family. Its imported and earlier development proofs are available. Exclude it from blind first-attempt measurements."
+  "evaluation_scope": "Public derivative of the pilot family. Its imported and earlier development proofs are available. Exclude it from blind first-attempt measurements.",
+  "source_overlaps": [],
+  "split_exposures": [
+    {
+      "exposes": "Thesis.Examples.distinct_eight",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.distinct_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.distinct_row",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.gollnitzGordon_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.gollnitzGordon_printed_feasibility",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.gollnitzGordon_thirteen",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.gollnitz_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.gollnitz_twelve",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.partitions_five",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.partitions_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.rogersRamanujan_first_row_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.rogersRamanujan_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.rogersRamanujan_second_row_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.rogersRamanujan_twelve",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.schur_feasible",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.schur_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.unrestrictedEquiv_blocks",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.unrestricted_count",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.unrestricted_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.C_above",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.C_diagonal",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.C_sum",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.C_two_term",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.conditional_nondecreasing",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.contiguity",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.counter_eq_C",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.feasible_backward",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.feasible_forward",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.fundamental_bijection",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.fundamental_image",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.generates_iff_counts",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.ircs_pairwise_lex",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.isIRC_iff_composition",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.length_ircs",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.mem_ircs_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.IRC.only_singleton",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.PartitionTheory.AFrom_eq_C",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.PartitionTheory.A_eq_partitionCount",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.PartitionTheory.isAscending_iff_isIRC",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.PartitionTheory.isDescending_reverse",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_lhs",
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.gollnitz_lhs",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.gollnitz_row_iff",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.rogersRamanujan_first_at",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_row_at"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.rogersRamanujan_second_at",
+      "split": "counting-development",
+      "tasks": [
+        "Thesis.Examples.alladi_row_at"
+      ]
+    }
+  ],
+  "tasks_sha256": "cf4d0ecf84fdf4cd8c0fc042dffc6f9806da13e0e6a15c6a72bcf72b2ed1df9f"
 }
