@@ -10,11 +10,12 @@ independent checks and the available cost measurements.
 
 Use elan and the committed Lake manifest. Mathlib and FormalPapers are pinned by commit.
 The two Rogers–Ramanujan rows use the latter's partition-cardinality theorems. The project
-audits transitive axioms across the compiled library.
+audits transitive axioms across the compiled library. The cache preparation command fetches
+the Mathlib modules needed by the thesis and builds the external partition theorems.
 
 ~~~sh
+python3 tools/prepare_cache.py
 cd lean
-lake exe cache get
 lake build Thesis
 lake env lean -DwarningAsError=true CheckThesis.lean
 lake env lean -DwarningAsError=true CheckRogersRamanujan.lean

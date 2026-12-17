@@ -357,3 +357,27 @@ The write column for the tape includes initialization.
 The eight counts of marks agree with the physical totals in the formal
 executors. The caption totals come from the two figures in Chapter 5.
 [Archived tapes](thesis/graphics/algorithm-traces) · [Succession rule figure](thesis/gap/gap.tex#L1752) · [Accelerated figure](thesis/gap/gap.tex#L2921)
+
+## From the three pilot results to the chapter inventory
+
+The chapter inventory has 123 source IDs. At the start of this continuation, 28 had a formal
+result, one had a partial result and 94 had only an index entry. There are now 112 formalized
+items, eight with bounded checks and three with partial results. These counts use source IDs.
+A helper, an alternative proof or another evaluation of the same identity does not increase
+the source count. The new readings are pending author review.
+
+| Measurement | Pilot | Subsequent chapter work |
+|---|---|---|
+| Source yield | Three author-approved source results and six curated records | Every previously index-only item now has evidence. The continuation received no new author approvals. |
+| First submission | Three of three original prompts accepted, including two that supplied proof lemmas. A separate RuleAsc invariant prompt was rejected. | The development sessions include library search, compiler feedback and earlier lemmas. Only separately identified fresh attempts support a first-submission measurement. A pooled first-pass rate is unavailable. |
+| Failed submissions | One fresh RuleAsc invariant attempt has a reproduced rejection. Two discarded authoring sessions have cost telemetry. | The RuleDesc summation alone has four rejected edits that can be replayed. The stale RecDesc leaf at total six and the AccelDesc singleton fault are counterexamples to printed listings. Neither is a compiler rejection. |
+| Human time | Under one active minute for the initial conventions and three readings together | Active author time was not recorded. The grouped decisions remain open. |
+| Proof origin | Definition-based induction, a set-count repair and composition of verified program lemmas | Direct induction for the floor sum, transition and operand proofs for generators, Mathlib for Euler’s equality, and FormalPapers for both Rogers–Ramanujan identities. |
+
+The two Rogers–Ramanujan rows use the thesis's own list counters, including their zero-total
+behavior. Lean identifies the gap predicate with FormalPapers’ predicate on ordinary partitions,
+then specializes the two imported cardinality theorems. Their guarded axiom checks return
+only `propext`, `Classical.choice` and `Quot.sound`. The Alladi and Göllnitz signed repairs
+still leave the universal residue-class equalities open. The third partial item is RecDesc's
+average invocation count. Its exact ratio and strict bound are formalized, while its asymptotic
+error estimate is outside the plan.
