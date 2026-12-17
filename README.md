@@ -1,9 +1,24 @@
 # Thesis post-training
 
-Phases 0 and 1 formalize three results from *Encoding Partitions as Ascending Compositions* and
-turn them into replayable Lean post-training records. The author-approved targets and source
-locations are in [the inventory](inventory/results.json). [LESSONS.md](LESSONS.md) reports the
-proofs, independent attempts, measured costs and remaining scope.
+The Lean project formalizes the mathematics, generators and operation counts in Chapters 3–5
+of *Encoding Partitions as Ascending Compositions*. The [chapter inventory](inventory/chapters.json)
+links each source passage to its formal result or bounded check. [DECISIONS.md](DECISIONS.md)
+collects the readings awaiting the author. [LESSONS.md](LESSONS.md) reports proof origins,
+independent checks and the available cost measurements.
+
+## Build the thesis
+
+Use elan and the committed Lake manifest. Mathlib and FormalPapers are pinned by commit.
+The two Rogers–Ramanujan rows use the latter's partition-cardinality theorems. The project
+audits transitive axioms across the compiled library.
+
+~~~sh
+cd lean
+lake exe cache get
+lake build Thesis
+lake env lean -DwarningAsError=true CheckThesis.lean
+lake env lean -DwarningAsError=true CheckRogersRamanujan.lean
+~~~
 
 ## Reproduce the pilot
 
@@ -126,9 +141,9 @@ The enumeration branch, empty and stop lemmas moved from RecGen to
 [Thesis.IRC.EnumerationSteps](lean/Thesis/IRC/EnumerationSteps.lean). The
 [migration record](inventory/migrations/enumeration-steps.json) pins the digests of each
 changed file before and after the move. Batch manifests keep their historical digests.
-`--check-current` accepts a changed file only as one of those pairs, audits the current
-module against its current imports, and compares the compiled declarations with the
-earlier ones. To compare the whole library, run
+`--check-current` verifies the recorded source changes and the exact package-lock extension
+for the two Rogers–Ramanujan rows. It audits the current module against its imports and
+compares the compiled declarations with the earlier ones. To compare the whole library, run
 
 ```sh
 uv run tools/test_source_migration.py

@@ -595,15 +595,16 @@
       "candidate_refs": [],
       "declarations": [
         "Thesis.Examples.rogersRamanujan_first_at",
-        "Thesis.Examples.rogersRamanujan_first_row_iff"
+        "Thesis.Examples.rogersRamanujan_first_row_iff",
+        "Thesis.Examples.rogersRamanujan_first",
+        "Thesis.Examples.rogersRamanujan_first_row"
       ],
-      "status": "partial",
+      "status": "formalized",
       "statement_review": "unreviewed",
       "inspected_source_dependencies": [
         "example/rogers-ramanujan",
         "def-nirc"
       ],
-      "coverage": "Both finite classes have been identified at every positive total. The unconditional Rogers–Ramanujan congruence identity is separate.",
       "bounded_evaluation": {
         "first_n": 1,
         "last_n": 25,
@@ -623,16 +624,17 @@
       "candidate_refs": [],
       "declarations": [
         "Thesis.Examples.rogersRamanujan_second_at",
-        "Thesis.Examples.rogersRamanujan_second_row_iff"
+        "Thesis.Examples.rogersRamanujan_second_row_iff",
+        "Thesis.Examples.rogersRamanujan_second",
+        "Thesis.Examples.rogersRamanujan_second_row"
       ],
-      "status": "partial",
+      "status": "formalized",
       "statement_review": "unreviewed",
       "inspected_source_dependencies": [
         "example/rogers-ramanujan",
         "def-nirc"
       ],
       "restriction_from": "tab-enumerative-dualities/rogers-ramanujan-1",
-      "coverage": "Both finite classes have been identified at every positive total. The unconditional Rogers–Ramanujan congruence identity is separate.",
       "bounded_evaluation": {
         "first_n": 1,
         "last_n": 25,
