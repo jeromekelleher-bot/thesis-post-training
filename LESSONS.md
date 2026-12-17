@@ -298,3 +298,12 @@ pending with the author. The terminal authoring trace stores public tool
 actions, edits and compiler outcomes. Its proof records retain the attempted
 kernel decision on the partitions of 12 and the explicit enumeration that
 replaced it.
+
+## Chapter 3 identity table
+
+For each of the thirteen rows, the Lean evaluator compares the signed restriction
+count with a list of ascending partitions filtered by residue and multiplicity.
+A separate coin-change calculation matched all 365 positive totals. Eleven
+rows run through 25. The two signed repairs run through 45 to include
+four-part cases. The first incorrect values are −1 at n = 1 for Alladi and
+n = 2 for the last Göllnitz row, where both congruence counts are 1.

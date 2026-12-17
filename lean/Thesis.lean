@@ -16,3 +16,4 @@ public import Thesis.Algorithms.RuleGenCorrect
 public import Thesis.Algorithms.RuleGenCost
 public import Thesis.Generation.Terminal
 public import Thesis.IRC.Feasibility
+public import Thesis.IRC.IdentityTable
