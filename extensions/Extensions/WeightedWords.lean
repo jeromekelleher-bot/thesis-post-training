@@ -216,6 +216,15 @@ theorem dual_dual {σ : ℕ → ℕ∞} (h : Mono σ) {x : ℕ} (hx : 0 < x) (po
       constructor <;> intro h <;> simp [h] at *
     · rw [dual_le_iff (dual_mono σ) hy, ← not_le, dual_le_iff h hx, not_lt]
 
+/-- Partitions are dual to partitions into distinct parts. -/
+theorem dual_id (y : ℕ) : dual (fun x => (x : ℕ∞)) y = (y + 1 : ℕ) :=
+  le_antisymm (iInf₂_le (y + 1) ⟨Nat.succ_pos y, Nat.cast_lt.mpr (Nat.lt_succ_self y)⟩)
+    (le_iInf₂ fun _ h => Nat.cast_le.mpr (Nat.succ_le_of_lt (Nat.cast_lt.mp h.2)))
+
+/-- All compositions are dual to single parts. -/
+theorem dual_one {y : ℕ} (hy : 0 < y) : dual (fun _ => 1) y = ⊤ :=
+  iInf₂_eq_top.mpr fun _ h => absurd h.2 (not_lt.mpr (Nat.one_le_cast.mpr hy))
+
 section DualRing
 
 variable {A : Type*} [CommRing A]

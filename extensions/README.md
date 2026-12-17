@@ -60,12 +60,21 @@ general class open.
 | F_m = F_{m+1} + z q^m F_{σ(m)}, and the coefficients of F_m(1) are C(n, m) | `gf_step`, `C_eq_sum_count` |
 | det(1 - zT) F = det(1 + zU) modulo q^(M+1), with T, U the M × M matrices of steps that keep and break the rule | `det_mul_gf` |
 | F_σ(z) F_σ*(-z) = 1 for nondecreasing σ, where σ*(y) is the least x with σ(x) > y | `gf_mul_dual` |
-| σ** = σ | `dual_dual` |
+| σ** = σ for nondecreasing σ with positive values | `dual_dual` |
 | The closed form for σ(x) = rx + d | `affine_coeff` |
+| F(1) = ∏ 1/(1 - q^(1 + r + ⋯ + r^(j-1))) over j ≥ 1, for σ(x) = rx | `hickerson_product` |
 | The continued fraction for F_m / F_{m+1} | `ratio_mul_prod` |
+| If σ is nondecreasing, σ(x) ≥ x and σ(p) = p, then F_m (1 - zq^p) is F_{p+1} times the polynomial for parts below p | `gf_fixed` |
+| If σ is nondecreasing and x < σ(x), then F(z) = ∏ (1 + z r_k), where r_k is an integer power series q^(σ^k(1)) (1 + O(q)) | `formal_product` |
+| (1 - q)(F(1) - 1) = q + ∑ W_a q^(S(a+1, j) - a) over a ≥ 0 and j ≥ 2 | `successor_identity` |
 
-The duality exchanges σ(x) = x with σ(x) = x + 1, which is Euler's pair of products for
-partitions and distinct partitions. It exchanges all compositions (σ = 1) with single parts (σ = ∞).
+In the last row W_a is the series for the words that end in a, W_0 = 1, and S(c, j) is the sum
+c + σ(c) + ⋯ with j terms. It holds for any σ with positive values, and it is the generating
+function of the succession rule.
+
+The duality exchanges σ(x) = x with σ(x) = x + 1 (`dual_id`), which is Euler's pair of products for
+partitions and distinct partitions. It exchanges all compositions (σ = 1) with single parts
+(σ = ∞, `dual_one`).
 
 ### Euler products
 
@@ -90,6 +99,8 @@ and these theorems only show that they exist.
 - `Extensions/TerminalCount.lean`: terminal compositions and leaves
 - `Extensions/WeightedWords.lean`: determinant form and duality on a finite alphabet, for any weights
 - `Extensions/GeneratingFunction.lean`: the generating function as a formal power series
+- `Extensions/FormalFactors.lean`: one formal factor for each term of the greedy chain
+- `Extensions/SuccessorSeries.lean`: the generating function of the succession rule
 - `Extensions/RealRooted.lean`: the generating polynomial of a strict class has only real zeros
 - `Extensions/EulerProduct.lean`: the infinite products
 - `Extensions/Background/`: definitions and lemmas copied from `../lean` at commit c2d415c on

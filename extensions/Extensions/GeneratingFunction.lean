@@ -25,6 +25,8 @@ a general class. The results below hold as identities of formal power series.
 | det(1 - zT) F = det(1 + zU) modulo q^(M+1), for the M × M matrices of steps | `det_mul_gf` |
 | F_σ(z) F_σ*(-z) = 1 for nondecreasing σ | `gf_mul_dual` |
 | the closed form for σ(x) = rx + d | `affine_coeff` |
+| F(1) = ∏ 1/(1 - q^[j]) for σ(x) = rx, with r ≥ 1 | `hickerson_product` |
+| F_m (1 - zq^p) = (words below p) F_{p+1} at a fixed point p | `gf_fixed` |
 | R_m R_{m+1} ⋯ R_{σ(m)-1} = R_{m+1} ⋯ R_{σ(m)-1} + zq^m, for R_m = F_m / F_{m+1} | `ratio_mul_prod` |
 -/
 
@@ -346,6 +348,64 @@ theorem affine_coeff (r d k : ℕ) {m : ℕ} (hm : 0 < m) (hrd : 0 < r + d) :
       ext n
       rw [far (n + 1), X_pow_dvd_iff.mp (small (m + (n + 1))) n (by omega), map_zero]
     exact sub_eq_zero.mp zero
+
+/-- For σ(x) = rx with r ≥ 1 the sum over the number of parts telescopes, and
+F(1) = ∏ 1 / (1 - q^[j]). With `C_eq_sum_count` this is the product for r-Hickerson partitions, and
+Euler's product for partitions when r = 1. -/
+theorem hickerson_product {r : ℕ} (hr : 0 < r) (K : ℕ) :
+    (∑ k ∈ range (K + 1), coeff k (gf (fun x => (r * x : ℕ)) 1)) *
+      ∏ j ∈ range K, (1 - X ^ geom r (j + 1)) = 1 := by
+  have chain : ∀ k m, PartitionTheory.chainSum (fun x => r * x) m k = m * geom r k := by
+    intro k
+    induction k with
+    | zero => simp [PartitionTheory.chainSum, geom]
+    | succ k ih =>
+      intro m
+      rw [PartitionTheory.chainSum, ih, geom_succ]
+      ring
+  induction K with
+  | zero => simp [coeff_zero_gf]
+  | succ K ih =>
+    have last := affine_coeff r 0 (K + 1) one_pos (by omega)
+    simp only [add_zero, chain, one_mul, Nat.cast_one] at last
+    rw [sum_range_succ, add_mul, last, prod_range_succ, ← mul_assoc, ih]
+    ring
+
+/-! ## Fixed points -/
+
+/-- A fixed point p contributes the factor 1 / (1 - zq^p) and separates the letters below it from
+those above it. The first factor on the right counts the words with letters below p. -/
+theorem gf_fixed {σ : ℕ → ℕ∞} (h : Mono σ) (ge : ∀ x : ℕ, 0 < x → (x : ℕ∞) ≤ σ x) {p : ℕ}
+    (hp : σ p = p) {m : ℕ} (hm : 0 < m) (hmp : m ≤ p) :
+    gf σ m * (1 - X * PowerSeries.C (X ^ p)) =
+      series σ qpow (p - 1) m * gf σ (p + 1 : ℕ) := by
+  induction d : p - m using Nat.strong_induction_on generalizing m with
+  | _ d ih =>
+    rcases Nat.eq_or_lt_of_le hmp with rfl | lt
+    · rw [series_of_lt σ qpow (by exact_mod_cast Nat.sub_lt hm one_pos), one_mul]
+      have e := gf_step σ hm
+      rw [hp] at e
+      linear_combination e
+    · have up := ih (p - (m + 1)) (by omega) (Nat.succ_pos m) lt rfl
+      have step := gf_step σ hm
+      have step' := series_step σ qpow hm (show m ≤ p - 1 by omega)
+      have top : σ m ≤ p := hp ▸ h m p hm hmp
+      obtain ⟨s, hs⟩ : ∃ s : ℕ, σ m = s := ⟨(σ m).toNat,
+        (ENat.natCast_toNat (ne_top_of_le_ne_top (ENat.natCast_ne_top p) top)).symm⟩
+      have low := ge m hm
+      rw [hs] at step step' top low
+      have top : s ≤ p := by exact_mod_cast top
+      have low : m ≤ s := by exact_mod_cast low
+      simp only [qpow] at step' up
+      rcases Nat.eq_or_lt_of_le low with rfl | low
+      · have unit : IsUnit (1 - (X : ℤ⟦X⟧⟦X⟧) * PowerSeries.C (X ^ m)) := by
+          rw [PowerSeries.isUnit_iff_constantCoeff]
+          simp
+        refine unit.mul_left_cancel ?_
+        linear_combination (1 - X * PowerSeries.C (X ^ p)) * step + up - gf σ (p + 1 : ℕ) * step'
+      · have over := ih (p - s) (by omega) (by omega) top rfl
+        linear_combination (1 - X * PowerSeries.C (X ^ p)) * step + up +
+          X * PowerSeries.C (X ^ m) * over - gf σ (p + 1 : ℕ) * step'
 
 /-! ## The continued fraction -/
 
