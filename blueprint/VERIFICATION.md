@@ -23,6 +23,6 @@ The build compared the generated pages with the inventory:
 - 233 declaration links use the line numbers reported by Lean
 - PDF: 60 pages, no undefined references or missing characters in the LaTeX log
 
-Outputs: 23 site files with combined SHA-256 `937f66cbfedbfa5124d1d8ab564b25d0f3f53fb9a09d6c899b5473a0d4acaf9f`. PDF SHA-256 `102ddfabc760753c90a2dc024ad0dc18af1c8b8c5ced67ed0224feffe1b3c6b7`.
+Outputs: 23 site files with combined SHA-256 `e51937ad24ce10057da92fc84378833e907ec8549ed409bc6de7a78e2441bd2b`. PDF SHA-256 `6229aee9286a2a8e3186f47bacd0070029288c717d4862d149b935cdfc0a19ea`.
 
 This build did not run Lean. [lean-audit.json](lean-audit.json) records the separate Lean run, and the generator checked its input digests. An approval or a question is shown as the ledgers and DECISIONS.md record it. The build does not judge the mathematics.

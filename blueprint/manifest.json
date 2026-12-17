@@ -3,7 +3,7 @@
   "inputs": {
     "blueprint/requirements.txt": "30944a1eb9bb825725085a6f0c798d518c650c501ed414cfdda1b0df80628210",
     "blueprint/src/extra_styles.css": "2a23f8062c8f914e10e80dccc64c6f07213ca24d79bcbb7197d636ea69ee6000",
-    "blueprint/src/generated/content.tex": "6bc95c42c06306780e98312ce6d930758654efb07218405ea757880e54de9b8b",
+    "blueprint/src/generated/content.tex": "640e0c1d3a67802ab51c7d48879c02a32594466ab565e6ee40c4194822f674f9",
     "blueprint/src/generated/macros.tex": "876e8b4d0d5042efce23ca25b6cbf120013bbbbfb07427851d563823fdfe5b74",
     "blueprint/src/latexmkrc": "0ae81f066fc0a3f1124a6707f94dd02271d943488ebb3c939852c5be6384b794",
     "blueprint/src/macros/common.tex": "abe860702c668001d85921d89ffeb1f8fe12e8aa37a0fd5705cb9c3ce42ad4a0",
@@ -44,8 +44,8 @@
   "outputs": {
     "web": {
       "files": 23,
-      "sha256": "937f66cbfedbfa5124d1d8ab564b25d0f3f53fb9a09d6c899b5473a0d4acaf9f"
+      "sha256": "e51937ad24ce10057da92fc84378833e907ec8549ed409bc6de7a78e2441bd2b"
     },
-    "pdf": "102ddfabc760753c90a2dc024ad0dc18af1c8b8c5ced67ed0224feffe1b3c6b7"
+    "pdf": "6229aee9286a2a8e3186f47bacd0070029288c717d4862d149b935cdfc0a19ea"
   }
 }
