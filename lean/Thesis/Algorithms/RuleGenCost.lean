@@ -57,6 +57,81 @@ def loggedAdvance (σ : Nat → Nat) (fuel : Nat) (b : Buffer) : Option (Buffer 
     return (next, ⟨(b.live - 1, z), (k, a), inner, last, next.parts⟩)
   else none
 
+/-- Dropping the operands gives the original buffer result even on failed calls. -/
+theorem loggedFill_erase (σ : Nat → Nat) (fuel x y k : Nat) (cells : Array Nat) :
+    (loggedFill σ fuel x y k cells).map Prod.fst = fill σ fuel x y k cells := by
+  induction fuel generalizing x y k cells with
+  | zero => rfl
+  | succ fuel ih =>
+    by_cases hk : k < cells.size
+    · by_cases hg : σ x ≤ y
+      · simp only [loggedFill, fill, dite_eq_left hk, ite_eq_left hg]
+        rw [← ih]
+        cases loggedFill σ fuel (σ x) (y - σ x) (k + 1) (cells.set k x hk) <;> rfl
+      · simp [loggedFill, fill, hk, hg]
+    · simp [loggedFill, fill, hk]
+
+theorem loggedAdvance_erase (σ : Nat → Nat) (fuel : Nat) (b : Buffer) :
+    (loggedAdvance σ fuel b).map Prod.fst = advance σ fuel b := by
+  by_cases ok : 2 ≤ b.live ∧ b.live ≤ b.cells.size
+  · simp only [loggedAdvance, advance, dite_eq_left ok]
+    rw [← loggedFill_erase]
+    cases loggedFill σ fuel _ _ _ b.cells <;> rfl
+  · simp [loggedAdvance, advance, ok]
+
+/-- Reapply the recorded writes to the physical array, in listing order. -/
+def replayWrites (cells : Array Nat) (writes : List (Nat × Nat)) :=
+  writes.foldl (fun a w => a.setIfInBounds w.1 w.2) cells
+
+theorem loggedFill_faithful (σ : Nat → Nat) (fuel x y k : Nat) (cells : Array Nat)
+    {b : Buffer} {inner : List (Nat × Nat)} {last : Nat × Nat}
+    (h : loggedFill σ fuel x y k cells = some (b, inner, last)) :
+    replayWrites cells (inner ++ [last]) = b.cells ∧
+      inner.map Prod.fst = List.range' k inner.length ∧
+      last.1 = k + inner.length ∧ last.1 < cells.size ∧ b.live = last.1 + 1 := by
+  induction fuel generalizing x y k cells inner with
+  | zero => simp [loggedFill] at h
+  | succ fuel ih =>
+    by_cases hk : k < cells.size
+    · by_cases hg : σ x ≤ y
+      · cases rec : loggedFill σ fuel (σ x) (y - σ x) (k + 1) (cells.set k x hk) with
+        | none => simp [loggedFill, hk, hg, rec] at h
+        | some result =>
+          obtain ⟨next, tail, final⟩ := result
+          simp [loggedFill, hk, hg, rec] at h
+          obtain ⟨rfl, rfl, rfl⟩ := h
+          obtain ⟨replay, indices, index, bound, live⟩ := ih _ _ _ _ rec
+          refine ⟨?_, by simp [indices, List.range'_succ], ?_, by simpa using bound, live⟩
+          · simpa [replayWrites, Array.setIfInBounds, hk] using replay
+          · simp only [List.length_cons]
+            omega
+      · simp [loggedFill, hk, hg] at h
+        obtain ⟨rfl, rfl, rfl⟩ := h
+        simp [replayWrites, Array.setIfInBounds, hk]
+    · simp [loggedFill, hk] at h
+
+theorem loggedAdvance_operands {σ : Nat → Nat} {fuel : Nat} {b next : Buffer} {i : Iteration}
+    (h : loggedAdvance σ fuel b = some (next, i)) :
+    i.lastRead.1 = b.live - 1 ∧ i.previousRead.1 = b.live - 2 ∧
+      b.cells[i.lastRead.1]? = some i.lastRead.2 ∧
+      b.cells[i.previousRead.1]? = some i.previousRead.2 ∧
+      replayWrites b.cells (i.innerWrites ++ [i.finalWrite]) = next.cells ∧
+      i.innerWrites.map Prod.fst = List.range' i.previousRead.1 i.innerWrites.length ∧
+      i.finalWrite.1 = i.previousRead.1 + i.innerWrites.length ∧ i.visited = next.parts := by
+  by_cases ok : 2 ≤ b.live ∧ b.live ≤ b.cells.size
+  · simp only [loggedAdvance, dite_eq_left ok] at h
+    cases run : loggedFill σ fuel (b.cells[b.live - 2]'(by omega) + 1)
+      (b.cells[b.live - 1]'(by omega) - 1) (b.live - 2) b.cells with
+    | none => simp [run] at h
+    | some result =>
+      obtain ⟨buf, inner, last⟩ := result
+      simp [run] at h
+      obtain ⟨rfl, rfl⟩ := h
+      obtain ⟨replay, indices, index, _⟩ := loggedFill_faithful _ _ _ _ _ _ run
+      exact ⟨rfl, rfl, Array.getElem?_eq_getElem (by dsimp; omega),
+        Array.getElem?_eq_getElem (by dsimp; omega), replay, indices, index, rfl⟩
+  · simp [loggedAdvance, ok] at h
+
 private theorem advance_log_of_success {σ : Nat → Nat} {fuel : Nat} {b next : Buffer}
     (h : advance σ fuel b = some next) :
     ∃ entry, loggedAdvance σ fuel b = some (next, entry) ∧
@@ -86,10 +161,34 @@ def logRun (σ : Nat → Nat) (n m : Nat) (fuelAfterFirst : Nat) : Option (List 
   let rest ← logAfter σ n fuelAfterFirst first
   return entry :: rest
 
+/-- Surplus fuel leaves a completed log unchanged. -/
+theorem logAfter_extra (σ : Nat → Nat) (n fuel extra : Nat) (b : Buffer) {log : List Iteration}
+    (h : logAfter σ n fuel b = some log) : logAfter σ n (fuel + extra) b = some log := by
+  induction fuel generalizing b log with
+  | zero =>
+    by_cases halt : b.live = 1
+    · simp [logAfter, halt] at h
+      subst log
+      cases extra <;> simp [logAfter, halt]
+    · simp [logAfter, halt] at h
+  | succ fuel ih =>
+    by_cases halt : b.live = 1
+    · simp [logAfter, halt] at h
+      simp [Nat.succ_add, logAfter, halt, h]
+    · cases step : loggedAdvance σ n b with
+      | none => simp [logAfter, halt, step] at h
+      | some pair =>
+        obtain ⟨next, entry⟩ := pair
+        cases rest : logAfter σ n fuel next with
+        | none => simp [logAfter, halt, step, rest] at h
+        | some tail =>
+          simp [logAfter, halt, step, rest] at h
+          simp [Nat.succ_add, logAfter, halt, step, ih next rest, h]
+
 /-- Occurrences of the cursor increment, one after each inner write. -/
 def increments (log : List Iteration) : Nat := (log.map (·.innerWrites.length)).sum
 
-private theorem log_after_trace (σ : Nat → Nat) (n : Nat) (b : Buffer)
+theorem log_after_trace (σ : Nat → Nat) (n : Nat) (b : Buffer)
     (visitedRev output : List (List Nat)) (h : trace σ n b visitedRev = some output) :
     ∃ log, logAfter σ n log.length b = some log ∧
       output = visitedRev.reverse ++ b.parts :: log.map Iteration.visited ∧
@@ -118,7 +217,7 @@ private theorem log_after_trace (σ : Nat → Nat) (n : Nat) (b : Buffer)
 /-- Source instruction categories. Reading a visit for observation and allocating the
 generation array incur no indexed access in the thesis model. -/
 inductive Operation where
-  | setupWrite | read | decrement | innerWrite | increment | finalWrite | visit
+  | read | decrement | innerWrite | increment | finalWrite | visit
   deriving DecidableEq, Repr
 
 /-- Line events of a completed iteration. The indexed operands and visited parts
@@ -172,6 +271,10 @@ theorem log_of_visits (σ : Nat → Nat) (n m : Nat) {output : List (List Nat)}
 /-- The seed executes the two indexed assignments before the loop. -/
 def setup (n m : Nat) : List (Nat × Nat) := [(0, m - 1), (1, n - m + 1)]
 
+theorem setup_replays (n m : Nat) :
+    replayWrites (Array.replicate (max 2 n) 0) (setup n m) = (seed n m).cells := by
+  simp [replayWrites, setup, seed, Array.setIfInBounds]
+
 def loopWrites (ops : List Operation) := ops.count .innerWrite + ops.count .finalWrite
 
 /-- The two RuleGen line-frequency lemmas and the exact read/write theorems,
@@ -179,7 +282,7 @@ including the write total when both indexed setup assignments are charged. -/
 theorem exact_cost (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
     (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b) {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) :
     ∃ log, logRun σ n m (IRC.C σ n m - 1) = some log ∧
-      log.map Iteration.visited = IRC.ircs σ n m ∧
+      log.map Iteration.visited = IRC.ircs σ n m ∧ 0 < IRC.C σ n m ∧
       (operations log).count .decrement = IRC.C σ n m ∧
       (operations log).count .increment = IRC.C σ n m - 1 ∧
       (operations log).count .read = 2 * IRC.C σ n m ∧
@@ -192,5 +295,37 @@ theorem exact_cost (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
   refine ⟨log, run, visitsEq, ?_⟩
   simp only [loopWrites, setup, List.length_cons, List.length_nil]
   omega
+
+/-- Measure a projection of the source operations on the completed loop. -/
+def measured (σ : Nat → Nat) (n m fuel : Nat) (f : List Operation → Nat) :=
+  (logRun σ n m fuel).map fun log => f (operations log)
+
+/-- Occurrences of the outer cursor decrement. -/
+theorem decrements_exact (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
+    (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b) {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) :
+    measured σ n m (IRC.C σ n m - 1) (·.count .decrement) = some (IRC.C σ n m) := by
+  obtain ⟨_, run, _, _, count, _, _, _, _⟩ := exact_cost σ hpos hmono hm hmn
+  simp [measured, run, count]
+
+/-- Occurrences of the inner cursor increment. -/
+theorem increments_exact (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
+    (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b) {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) :
+    measured σ n m (IRC.C σ n m - 1) (·.count .increment) = some (IRC.C σ n m - 1) := by
+  obtain ⟨_, run, _, _, _, count, _, _, _⟩ := exact_cost σ hpos hmono hm hmn
+  simp [measured, run, count]
+
+/-- Total reads from the generation array. -/
+theorem reads_exact (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
+    (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b) {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) :
+    measured σ n m (IRC.C σ n m - 1) (·.count .read) = some (2 * IRC.C σ n m) := by
+  obtain ⟨_, run, _, _, _, _, count, _, _⟩ := exact_cost σ hpos hmono hm hmn
+  simp [measured, run, count]
+
+/-- Charged writes, including the write immediately before each visit. -/
+theorem writes_exact (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
+    (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b) {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) :
+    measured σ n m (IRC.C σ n m - 1) loopWrites = some (2 * IRC.C σ n m - 1) := by
+  obtain ⟨_, run, _, _, _, _, _, count, _⟩ := exact_cost σ hpos hmono hm hmn
+  simp [measured, run, count]
 
 end Thesis.RuleGen
