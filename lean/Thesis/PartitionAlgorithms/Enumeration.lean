@@ -58,7 +58,7 @@ theorem C_id {n : Nat} (hn : 0 < n) : C id n 1 = partitionCount n := by
 
 theorem C_id_stop {n m : Nat} (hm : 0 < m) (hmn : m ≤ n) (h : n < 2 * m) : C id n m = 1 := by
   rw [← counter_eq_C id id_pos n m hm, ← length_ircs,
-    RecGen.recgen_ircs_stop id id_mono n m hm hmn (by simp only [id]; omega)]
+    IRC.ircs_eq_singleton id id_mono n m hm hmn (by simp only [id]; omega)]
   rfl
 
 /-- `the-ntac`, lines 2163–2211, in additive form. -/

@@ -1,6 +1,6 @@
 module
 
-public import Thesis.Algorithms.RecGen
+public import Thesis.IRC.EnumerationSteps
 
 @[expose] public section
 
@@ -195,11 +195,11 @@ A block is S(x + y, x), the set still to be generated when the locals hold x and
 theorem ircs_push (σ : Nat → Nat) {x y : Nat} (hx : 0 < x) (hy : 0 < y) :
     IRC.ircs σ (x + y) x =
       (IRC.ircs σ y (σ x)).map (x :: ·) ++ IRC.ircs σ (x + y) (x + 1) := by
-  rw [RecGen.recgen_ircs_branch σ (x + y) x ⟨hx, by omega⟩, show x + y - x = y by omega]
+  rw [IRC.ircs_eq_append σ (x + y) x ⟨hx, by omega⟩, show x + y - x = y by omega]
 
 theorem ircs_stop (σ : Nat → Nat) (hmono : ∀ a b, 0 < a → a ≤ b → σ a ≤ σ b)
     {x y : Nat} (hx : 0 < x) (h : y < σ x) : IRC.ircs σ (x + y) x = [[x + y]] :=
-  RecGen.recgen_ircs_stop σ hmono (x + y) x hx (by omega) (by omega)
+  IRC.ircs_eq_singleton σ hmono (x + y) x hx (by omega) (by omega)
 
 /-! ## Faults
 

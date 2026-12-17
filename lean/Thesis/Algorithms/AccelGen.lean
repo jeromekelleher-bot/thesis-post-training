@@ -166,7 +166,7 @@ theorem slide_run (σ : Nat → Nat) (hpos : ∀ x, 0 < x → 0 < σ x)
         rw [slide]
         simp [h, write_at, w2, out, minus_run (show 1 ≤ y + 1 by omega)]
         simpa using eq
-      · have single := RecGen.recgen_ircs_stop σ hmono (y + 1) (σ x) (hpos x hx) h (by omega)
+      · have single := ircs_eq_singleton σ hmono (y + 1) (σ x) (hpos x hx) h (by omega)
         rw [ircs_push σ hx (by omega), single, List.map_append, ← vis]
         simp [outputs]
       · simpa [outputs, outputsAt] using v18

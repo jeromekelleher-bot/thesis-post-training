@@ -179,7 +179,7 @@ theorem slide_run (y : Nat) :
         rw [slide]
         simp [h, write_at, w2, out, minus_run (show 1 ≤ y + 1 by omega)]
         simpa using eq
-      · have single := RecGen.recgen_ircs_stop id id_mono (y + 1) x hx h (by simp only [id]; omega)
+      · have single := IRC.ircs_eq_singleton id id_mono (y + 1) x hx h (by simp only [id]; omega)
         rw [push hx (by omega), single, List.map_append, ← vis]
         simp [outputs]
       · simpa [outputs, outputsAt] using v18
