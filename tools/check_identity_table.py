@@ -32,6 +32,8 @@ def main():
     run = subprocess.run(["lake", "env", "lean", "--run", "CheckIdentityTable.lean"],
                          cwd=LEAN, check=True, text=True, capture_output=True)
     outputs = iter(map(json.loads, run.stdout.splitlines()))
+    pilot = json.loads((ROOT / "inventory/results.json").read_text())
+    splits = {r["id"]: r["split"] for r in pilot["results"]}
     records = []
     for index, (name, modulus, allowed, distinct, limit) in enumerate(ROWS, 1):
         counts = [1] + [0] * limit
@@ -43,8 +45,9 @@ def main():
                 counts[n] += counts[n - part]
         for n in range(1, limit + 1):
             check(next(outputs, None) == [index, n, counts[n]], f"{name} at n={n}")
-        records.append(dict(family=f"tab-enumerative-dualities/{name}", kind="bounded evaluation",
-                            split="counting-development", first_n=1, last_n=limit,
+        family = f"tab-enumerative-dualities/{name}"
+        records.append(dict(family=family, kind="bounded evaluation",
+                            split=splits.get(family, "counting-development"), first_n=1, last_n=limit,
                             source_revision="702ccf5c40e862bd862f6e86bfa2a4d9200473c3",
                             counts=counts[1:]))
     check(next(outputs, None) is None, "unexpected trailing evaluator output")

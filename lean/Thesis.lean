@@ -23,3 +23,7 @@ public import Thesis.PartitionTheory.LexOrder
 public import Thesis.PartitionTheory.Growth
 public import Thesis.PartitionTheory.PeripheralSum
 public import Thesis.Algorithms.TabulateCost
+public import Thesis.PartitionAlgorithms.RecAsc
+public import Thesis.PartitionAlgorithms.RuleDesc
+public import Thesis.PartitionAlgorithms.AccelAsc
+public import Thesis.PartitionAlgorithms.AccelDesc
