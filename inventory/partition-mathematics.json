@@ -357,5 +357,39 @@
       "Thesis.PartitionTheory.cor_ntac",
       "Thesis.PartitionTheory.cor_nnac"
     ]
-  }
+  },
+  "source_overlaps": [],
+  "split_exposures": [
+    {
+      "exposes": "Thesis.feasible_initial_parts",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.PartitionTheory.isAscending_iff_isIRC",
+        "Thesis.PartitionTheory.AFrom_eq_C",
+        "Thesis.PartitionTheory.A_eq_partitionCount",
+        "Thesis.PartitionTheory.isDescending_reverse",
+        "Thesis.PartitionTheory.DFirst_eq_card",
+        "Thesis.PartitionTheory.D_eq_sum",
+        "Thesis.PartitionTheory.isMinimum_iff",
+        "Thesis.PartitionTheory.isSuccessor_iff",
+        "Thesis.PartitionTheory.minimum_eq_lexMinA",
+        "Thesis.PartitionTheory.lexsuccA",
+        "Thesis.PartitionTheory.ak_pn",
+        "Thesis.PartitionTheory.ak_pn_odd",
+        "Thesis.PartitionTheory.partitionCount_lt",
+        "Thesis.PartitionTheory.total_ones_printed",
+        "Thesis.PartitionTheory.isTerminal_iff",
+        "Thesis.PartitionTheory.isNonterminal_iff",
+        "Thesis.PartitionTheory.mul_le_iff_le_div",
+        "Thesis.PartitionTheory.nac_iter",
+        "Thesis.PartitionTheory.ntac_iter",
+        "Thesis.PartitionTheory.le_floor_sub_iff",
+        "Thesis.PartitionTheory.ascending_tail_ones",
+        "Thesis.PartitionTheory.ntac_sub",
+        "Thesis.PartitionTheory.cor_ntac",
+        "Thesis.PartitionTheory.cor_nnac"
+      ]
+    }
+  ],
+  "tasks_sha256": "0bd5334844fd34643d43d08f82049d3d85de289cdcafed9d13bd6e490583bdab"
 }
