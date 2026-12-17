@@ -149,6 +149,8 @@ def index(outliner):
     for manifest in manifests:
         for key in manifest.get("completed_targets", []):
             coverage.pop(key, None)
+    evaluation_file = ROOT / "datasets/identity-table/evaluations.jsonl"
+    evaluations = {r["family"]: r for r in map(json.loads, evaluation_file.read_text().splitlines())}
     items = []
     for chapter, stem in enumerate(("irc", "girc", "gap"), 3):
         path = Path(f"thesis/{stem}/{stem}.tex")
@@ -177,6 +179,14 @@ def index(outliner):
                 row["through_proof"] = proof_end
             if key in coverage:
                 row.update(status="partial", coverage=coverage[key])
+            if key in evaluations:
+                evidence = evaluations[key]
+                row["bounded_evaluation"] = {
+                    "first_n": evidence["first_n"], "last_n": evidence["last_n"],
+                    "records": "datasets/identity-table/evaluations.jsonl",
+                }
+                if row["status"] == "indexed":
+                    row["status"] = "finite check"
             items.append(row)
 
         for item in outline["items"]:

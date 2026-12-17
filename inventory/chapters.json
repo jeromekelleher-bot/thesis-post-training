@@ -463,7 +463,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed"
+      "status": "finite check",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/rogers-ramanujan-1",
@@ -477,7 +482,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed"
+      "status": "finite check",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/rogers-ramanujan-2",
@@ -491,8 +501,13 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed",
-      "restriction_from": "tab-enumerative-dualities/rogers-ramanujan-1"
+      "status": "finite check",
+      "restriction_from": "tab-enumerative-dualities/rogers-ramanujan-1",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/even-no-repeat",
@@ -506,7 +521,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed"
+      "status": "finite check",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/odd-no-repeat",
@@ -520,7 +540,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed"
+      "status": "finite check",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/gollnitz-gordon-1",
@@ -534,7 +559,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed"
+      "status": "finite check",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/gollnitz-gordon-2",
@@ -548,8 +578,13 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed",
-      "restriction_from": "tab-enumerative-dualities/gollnitz-gordon-1"
+      "status": "finite check",
+      "restriction_from": "tab-enumerative-dualities/gollnitz-gordon-1",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/gollnitz-1",
@@ -563,7 +598,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed"
+      "status": "finite check",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/gollnitz-2",
@@ -577,8 +617,13 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed",
-      "restriction_from": "tab-enumerative-dualities/gollnitz-1"
+      "status": "finite check",
+      "restriction_from": "tab-enumerative-dualities/gollnitz-1",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/schur-1",
@@ -592,7 +637,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed"
+      "status": "finite check",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/schur-2",
@@ -606,8 +656,13 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed",
-      "restriction_from": "tab-enumerative-dualities/schur-1"
+      "status": "finite check",
+      "restriction_from": "tab-enumerative-dualities/schur-1",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 25,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/alladi",
@@ -625,7 +680,12 @@
       ],
       "status": "partial",
       "statement_review": "author approved",
-      "coverage": "count-expression repair only"
+      "coverage": "count-expression repair only",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 45,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "tab-enumerative-dualities/gollnitz-big",
@@ -639,7 +699,12 @@
       "tier": "stretch",
       "candidate_refs": [],
       "declarations": [],
-      "status": "indexed"
+      "status": "finite check",
+      "bounded_evaluation": {
+        "first_n": 1,
+        "last_n": 45,
+        "records": "datasets/identity-table/evaluations.jsonl"
+      }
     },
     {
       "id": "def-lexicographic-order",
