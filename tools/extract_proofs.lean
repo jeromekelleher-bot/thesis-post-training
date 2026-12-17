@@ -135,6 +135,9 @@ def extractModule (request : Json) : IO Json := do
   let module ← get String "module"
   let input := mkInputContext (← get String "source") module
   let options := (← get LeanOptions "options").toOptions
+  -- The command-line frontend enables async elaboration unless the project overrides it.
+  -- This affects which kernel checks share the proof's heartbeat budget.
+  let options := Elab.async.setIfNotSet options true
   let (header, parser, messages) ← parseHeader input
   let (env, messages) ← processHeader header options messages input (mainModule := module.toName)
   requireNoErrors messages s!"{module}: imports failed"

@@ -389,6 +389,16 @@ class Extraction(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, message):
                         extract_one(body, target)
 
+    def test_async_matches_pinned_frontend(self):
+        body = ("import Lean\nopen Lean Elab Command\n"
+                "run_cmd unless Elab.async.get (← getOptions) do throwError \"async disabled\"\n"
+                "theorem t : True := trivial")
+        self.assertEqual(extract_one(body, "t")["completion"], " trivial")
+        with self.assertRaisesRegex(ValueError, "async disabled"):
+            extract_one(body, "t", {"Elab.async": False})
+        with self.assertRaisesRegex(ValueError, "source does not elaborate"):
+            extract_one("theorem invalid : False := by decide\ntheorem t : False := invalid", "t")
+
     def test_lake_options_reach_the_elaborator(self):
         body = "theorem t (h : p ∧ q) : q ∧ p := ⟨h.2, h.1⟩\n"
         options = {"autoImplicit": True, "maxRecDepth": "1000", "weak.not.defined": True}
