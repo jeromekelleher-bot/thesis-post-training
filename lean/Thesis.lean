@@ -30,3 +30,4 @@ public import Thesis.PartitionAlgorithms.AccelDesc
 public import Thesis.PartitionAlgorithms.RecDescBoundaries
 public import Thesis.PartitionAlgorithms.RuleDescSum
 public import Thesis.Examples.Supplements
+public import Thesis.Examples.RogersRamanujan
