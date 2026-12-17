@@ -193,7 +193,6 @@ class Structure(Copy):
                 self.assertRaisesRegex(ValueError, "lean/Copy.lean supplies the target"):
             corpus.check_context(row, split_registry.family_splits(), "row")
 
-
     def test_restated_target(self):
         row = rows_of(self.data / "lexmin/tasks.jsonl")[0]
         statement = row["statement"].replace(row["declaration"].rsplit(".", 1)[-1], "other_name", 1)
@@ -202,6 +201,14 @@ class Structure(Copy):
                 mock.patch.object(corpus, "show", side_effect=lambda r, p: f"{statement} :=\n  trivial\n" if "Copy" in p
                                   else real(r, p)), \
                 self.assertRaisesRegex(ValueError, "lean/Copy.lean proves the target as .'other_name'"):
+            corpus.check_context(row, split_registry.family_splits(), "row")
+
+    def test_retired_imported_restatement(self):
+        name = "Thesis.Examples.partitions_five"
+        path = "datasets/worked-examples/tasks.jsonl"
+        old = corpus.show("6f62481bf095b84613664989ceded71e700bf4a9", path)
+        row, = (r for r in map(json.loads, old.splitlines()) if r["declaration"] == name)
+        with self.assertRaisesRegex(ValueError, "proves the target as .*ascending_five"):
             corpus.check_context(row, split_registry.family_splits(), "row")
 
     def test_pilot_evidence(self):
@@ -462,6 +469,16 @@ class Numeric(unittest.TestCase):
         with mock.patch.object(numeric_items, "records", return_value=table), \
                 self.assertRaisesRegex(ValueError, "identity table publishes the count"):
             numeric_items.build(PINS)
+
+    def test_minimum_lengths_and_scorer_exposure(self):
+        answers = [r["answer"] for r in self.rows if r["quantity"] == "minimum_parts"]
+        self.assertEqual((len(answers), len(set(answers))), (9, 7))
+        self.assertLessEqual(max(answers.count(n) for n in answers), 2)
+        shown = split_registry.library_families(PINS["formal_revision"], tuple(numeric_items.MODULES))
+        splits = split_registry.family_splits()
+        for row in self.rows:
+            expected = split_registry.check_exposure(row["split"], shown, splits, row["id"])
+            self.assertEqual(row["verifier"]["exposes"], expected)
 
     def test_reward(self):
         row = self.rows[0]

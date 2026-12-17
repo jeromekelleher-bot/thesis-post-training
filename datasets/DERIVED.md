@@ -63,6 +63,9 @@ count or the actual run. `verifier.proof` is not complete alone. `numeric_items.
 the facts it uses about σ and a step-bounded enumeration which the kernel can evaluate, proved equal
 to the one in the library. `numeric_items.reward(item, response)` scores a bare decimal integer.
 
+The nine minimum-length questions span seven distinct answers. The verifier records cross-split
+exposures from its imported library separately from the prompt.
+
 Give a solver only the `prompt` field. The answer and the verifier belong to the scorer.
 
 ## Splits and exposure
@@ -76,6 +79,10 @@ and `counting-development` are both published, so neither is held out. Evidence 
 sources, context or imports. A split named in `HELD_OUT` in `tools/split_registry.py` makes any such
 crossing an error. The test goes by declaration and family. It also rejects a context which states
 the target in the same words under another name, but not an equivalent theorem in other words.
+The initial worked-example export included `Thesis.Examples.partitions_five`, whose exact answer
+was already imported as `Thesis.PartitionTheory.ascending_five`. The current proof tasks omit it.
+The earlier export remains in Git at `6f62481`, and the regression check rejects its saved context.
+The Lean declaration remains linked to its thesis passage.
 
 Evidence rows state their split, and the opening request does so for an authoring stream. Files from
 before that rule are listed by digest in `split_registry.py` and cannot change without stating one.

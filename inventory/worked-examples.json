@@ -46,8 +46,7 @@
     "example/unrestricted-partitions": {
       "file": "Thesis/Examples/Additive.lean",
       "declarations": [
-        "Thesis.Examples.partitions_iff",
-        "Thesis.Examples.partitions_five"
+        "Thesis.Examples.partitions_iff"
       ],
       "reading": "The identity restriction describes ascending partitions, with a part-preserving equivalence to ordinary partitions.",
       "source": {
@@ -252,7 +251,6 @@
       "Thesis.Examples.unrestrictedEquiv_blocks",
       "Thesis.Examples.unrestricted_count",
       "Thesis.Examples.partitions_iff",
-      "Thesis.Examples.partitions_five",
       "Thesis.Examples.distinct_iff",
       "Thesis.Examples.distinct_eight",
       "Thesis.Examples.rogersRamanujan_iff",
@@ -305,7 +303,6 @@
         "Thesis.Examples.unrestrictedEquiv_blocks",
         "Thesis.Examples.unrestricted_count",
         "Thesis.Examples.partitions_iff",
-        "Thesis.Examples.partitions_five",
         "Thesis.Examples.partitionsEquiv_parts",
         "Thesis.Examples.partitionsEquiv_symm_val",
         "Thesis.Examples.distinct_iff",
@@ -401,7 +398,60 @@
         "Thesis.Examples.gollnitz_row_iff",
         "Thesis.Examples.gollnitz_twelve_counts"
       ]
+    },
+    {
+      "exposes": "Thesis.Examples.alladi_lhs",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.Examples.partitionsEquiv_parts",
+        "Thesis.Examples.partitionsEquiv_symm_val",
+        "Thesis.Examples.distinctEquiv_parts",
+        "Thesis.Examples.rogersRamanujanEquiv_parts",
+        "Thesis.Examples.gollnitzGordonEquiv_parts",
+        "Thesis.Examples.schurEquiv_parts",
+        "Thesis.Examples.gollnitzEquiv_parts",
+        "Thesis.Examples.gollnitz_gap_only_partition",
+        "Thesis.Examples.gollnitz_no_initial_bound",
+        "Thesis.Examples.printedRatio_nondecreasing",
+        "Thesis.Examples.printedRatio_class_iff",
+        "Thesis.Examples.printed_golden_sixteen",
+        "Thesis.Examples.strictRatioEquiv_parts",
+        "Thesis.Examples.multipleEquiv_parts",
+        "Thesis.Examples.rogersRamanujan_first_at",
+        "Thesis.Examples.rogersRamanujan_second_at",
+        "Thesis.Examples.gollnitz_lhs",
+        "Thesis.Examples.gollnitz_row_iff",
+        "Thesis.Examples.gollnitz_twelve_counts"
+      ]
+    },
+    {
+      "exposes": "Thesis.Examples.alladi_row_at",
+      "split": "pilot",
+      "tasks": [
+        "Thesis.Examples.partitionsEquiv_parts",
+        "Thesis.Examples.partitionsEquiv_symm_val",
+        "Thesis.Examples.distinctEquiv_parts",
+        "Thesis.Examples.rogersRamanujanEquiv_parts",
+        "Thesis.Examples.gollnitzGordonEquiv_parts",
+        "Thesis.Examples.schurEquiv_parts",
+        "Thesis.Examples.gollnitzEquiv_parts",
+        "Thesis.Examples.gollnitz_gap_only_partition",
+        "Thesis.Examples.gollnitz_no_initial_bound",
+        "Thesis.Examples.printedRatio_nondecreasing",
+        "Thesis.Examples.printedRatio_class_iff",
+        "Thesis.Examples.printed_golden_sixteen",
+        "Thesis.Examples.strictRatioEquiv_parts",
+        "Thesis.Examples.multipleEquiv_parts",
+        "Thesis.Examples.gollnitz_twelve_counts"
+      ]
     }
   ],
-  "tasks_sha256": "a5d24b2e68e49c2d5ed991b061b1f2af82a42e79951b9b9a1994dffafe991389"
+  "tasks_sha256": "fb36a209cb97445922061b8a9a1e18819c78af0b1b823ee976add1bd6be1b4a4",
+  "omitted_proof_tasks": {
+    "Thesis.Examples.partitions_five": {
+      "reason": "The imported theorem has exactly the target statement.",
+      "imported_declaration": "Thesis.PartitionTheory.ascending_five",
+      "previous_export": "6f62481bf095b84613664989ceded71e700bf4a9"
+    }
+  }
 }

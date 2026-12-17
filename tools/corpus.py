@@ -121,8 +121,8 @@ def theorems(text):
 def check_context(row, splits, where):
     """Authenticate a pre-declaration context, its imports and what follows it.
 
-    Neither may declare the target, or state it again in the same words under another name. An
-    equivalent theorem in other words is not detected here."""
+    Neither may declare the target or repeat its statement under another name. The check
+    recognizes syntactically matching statements."""
     ref, revision = row["context"], row["formal_revision"]
     text = show(revision, ref["path"])
     check(text is not None, f"{where}: {ref['path']} is missing at {revision}")
@@ -144,7 +144,8 @@ def check_context(row, splits, where):
     check(restated not in theorems(prefix), f"{where}: the context proves the target as {theorems(prefix).get(restated)}")
     for path in import_closure(module, revision):
         imported = show(revision, path)
-        check(restated not in theorems(imported), f"{where}: {path} proves the target as {theorems(imported).get(restated)}")
+        names = theorems(imported).get(restated, [])
+        check(not names, f"{where}: {path} proves the target as {names}")
         check(row["declaration"] not in dict(parse_module(path, imported, False)),
               f"{where}: {path} supplies the target itself")
         shown |= shown_families(imported)
